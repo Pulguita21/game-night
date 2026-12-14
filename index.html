@@ -125,6 +125,16 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .sz span{display:block;border-radius:50%;background:var(--ink)}
 .tool{padding:0 12px}
 .tool.ico{width:44px;padding:0;display:grid;place-items:center}
+.brushes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+.ask{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.ask small{display:block;font-size:14px;font-weight:700;color:var(--ink-2)}
+.ask b{display:block;font:700 30px/1.1 var(--f-ui);color:var(--ink);overflow-wrap:anywhere}
+.tr{font-size:17px;color:var(--ink-2);margin-top:4px}.tr:empty{display:none}
+.ent .trs{font-size:17px;color:var(--ink-2);text-align:center;margin-top:-2px}.ent .trs:empty{display:none}
+.chipb{flex:none;display:flex;flex-direction:column;align-items:center;gap:0;padding:3px 5px 2px;min-height:44px;border-radius:10px;font-size:12px;font-weight:700}
+.chipb canvas{width:50px;height:24px;display:block;background:#fff;border-radius:6px}
+.chipb[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.clr{color:#c0392b;font-size:14px;min-height:40px}.clr.armed{background:#d8473a;color:#fff;border-color:#d8473a}
 .sep{width:1px;height:30px;background:var(--line);margin:0 2px}
 .sw.custom{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(#e53935,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935);display:block}
 .sw.custom::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--pc,#0e6e62);border:2px solid #fff}
@@ -151,6 +161,17 @@ const COLORS=['#e85d4a','#2f7fd8','#e8a23a','#3aa676','#9b59d0','#e0559a','#14a3
 const INK=['#1b1b1b','#ffffff','#e53935','#fb8c00','#fdd835','#43a047','#0e9f8e','#1e88e5','#8e24aa','#ec6aa0','#8d6e63','#9e9e9e'];
 const SIZES=[4,10,22,44];
 const IDEAS=['a cat stuck in a tree','pizza delivery robot','haunted bathtub','grandma on a skateboard','a very nervous volcano','spaghetti monster','alien at a barbecue','dog wearing sunglasses','the moon eating cheese','snowman in summer','a shark at the dentist','rainy picnic','dragon with hiccups','ninja librarian','a lighthouse in love','tiny horse, big hat','superhero laundry day','penguin on vacation','broken time machine','a cactus giving a hug','pirate karaoke','mermaid at the gym','ghost learning to drive','cowboy riding a turtle','banana phone','wizard losing their keys','a tornado of cats','sleepy octopus','a bee doing taxes','birthday cake explosion','yeti at the beach','toaster with feelings','camping with a bear','haircut gone wrong','robot falling in love','space burrito','dinosaur at prom','zombie gardener','the world\'s tallest sandwich','unicorn traffic jam','vampire at the dentist','chicken crossing the road','a moose in a hot tub','a cloud that rains soup','frog prince','snail race','king of the couch','monday morning','first day of school','a fish riding a bike','hot dog on a date','bigfoot selfie','cat-astrophe','rubber duck army','a sock puppet show','alarm clock rebellion','lost in IKEA','dancing broccoli','the floor is lava','marshmallow campfire','bowling with pumpkins','a whale in a bathtub','grumpy sunflower','surfing a pancake','the last cookie'];
+// English <-> Spanish hint for prompts and guesses (free MyMemory service; only the word itself is sent)
+const trCache={};
+async function translate(text){
+  const t=String(text||'').trim();if(!t||t.length>60)return null;
+  if(t in trCache)return trCache[t];
+  const one=async pair=>{try{const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(t)+'&langpair='+pair);const j=await r.json();const out=(j&&j.responseData&&j.responseData.translatedText||'').trim();return out&&out.toLowerCase()!==t.toLowerCase()&&!/MYMEMORY|QUERY LENGTH|INVALID/i.test(out)?out:null}catch(e){return null}};
+  const [es,en]=await Promise.all([one('en|es'),one('es|en')]);
+  const res=es&&!en?{lang:'Español',text:es}:en&&!es?{lang:'English',text:en}:es&&en?{lang:'Español',text:es,alt:en}:null;
+  trCache[t]=res;return res;
+}
+function showTr(el,text){if(!el)return;translate(text).then(r=>{if(!r||!el.isConnected)return;el.textContent=r.lang+': '+r.text+(r.alt?' · English: '+r.alt:'')})}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 
@@ -185,6 +206,31 @@ function floodFill(ctx,W,H,fx,fy,hexc){
     if(x>0&&!done[i-1])d[i-1]=fc;if(x<W-1&&!done[i+1])d[i+1]=fc;if(i>=W&&!done[i-W])d[i-W]=fc;if(i+W<d.length&&!done[i+W])d[i+W]=fc}
   ctx.putImageData(img,0,0);
 }
+const BRUSHES=['pen','crayon','spray','marker','neon'];
+function rng(seed){let x=(seed|0)^0x9e3779b9;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}}
+// Paint one piece of a stroke from point i-1 to point i (canvas pixels). Textured brushes are
+// stamped with a seeded random so the phone and the TV draw exactly the same picture.
+function paintSeg(ctx,k,i,s){
+  const p=k.p,b=k.b||'pen',w=k.w*s;
+  const x1=p[i*2]*s,y1=p[i*2+1]*s,x0=i?p[i*2-2]*s:x1,y0=i?p[i*2-1]*s:y1;
+  const seed=p[0]*7919+p[1]*31+i*104729;
+  ctx.fillStyle=k.c;ctx.strokeStyle=k.c;
+  if(b==='pen'){
+    if(!i){ctx.beginPath();ctx.arc(x1,y1,w/2,0,7);ctx.fill();return}
+    ctx.lineCap='round';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();return}
+  if(b==='neon'){
+    ctx.save();ctx.lineCap='round';ctx.shadowColor=k.c;ctx.shadowBlur=w*1.3;ctx.lineWidth=w;
+    ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1+(i?0:.01),y1);ctx.stroke();
+    ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=Math.max(1,w*.3);
+    ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1+(i?0:.01),y1);ctx.stroke();ctx.restore();return}
+  const d=Math.hypot(x1-x0,y1-y0),step=Math.max(1,w*(b==='spray'?.5:b==='marker'?.15:.3)),n=Math.max(1,Math.ceil(d/step));
+  for(let j=i?1:0;j<=n;j++){
+    const t=j/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,R=rng(seed+j*977);
+    if(b==='marker'){ctx.beginPath();ctx.ellipse(x,y,w/2,Math.max(1,w/7),-Math.PI/4,0,7);ctx.fill()}
+    else if(b==='crayon'){ctx.globalAlpha=.75;const sz=Math.max(1,w*.14);for(let m=0;m<7;m++){const a=R()*6.283,r=Math.sqrt(R())*w/2;ctx.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r,sz,sz)}ctx.globalAlpha=1}
+    else{const sz=Math.max(1,s*1.3);for(let m=0;m<12;m++){const a=R()*6.283,r=Math.sqrt(R())*w*.9;ctx.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r,sz,sz)}}
+  }
+}
 function makeDrawer(ctx,ops,W,H){
   ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.restore();
   const s=W/800;let oi=0,pi=0;
@@ -194,7 +240,9 @@ function makeDrawer(ctx,ops,W,H){
     while(units>0&&oi<ops.length){
       const k=ops[oi];
       if(k.f){floodFill(ctx,W,H,k.p[0]*s,k.p[1]*s,k.c);oi++;pi=0;units--;continue}
-      const n=k.p.length/2;ctx.strokeStyle=k.c;ctx.fillStyle=k.c;ctx.lineWidth=k.w*s;
+      const n=k.p.length/2;
+      if(k.b&&k.b!=='pen'){const end=Math.min(n,pi+units);for(let i=pi;i<end;i++)paintSeg(ctx,k,i,s);units-=Math.max(1,end-pi);pi=end;if(pi>=n){oi++;pi=0}continue}
+      ctx.strokeStyle=k.c;ctx.fillStyle=k.c;ctx.lineWidth=k.w*s;
       if(pi===0){ctx.beginPath();ctx.arc(k.p[0]*s,k.p[1]*s,k.w*s/2,0,7);ctx.fill();pi=1;units--;if(pi>=n){oi++;pi=0}continue}
       const end=Math.min(n,pi+units);
       ctx.beginPath();ctx.moveTo(k.p[(pi-1)*2]*s,k.p[(pi-1)*2+1]*s);
@@ -433,7 +481,7 @@ function host(){
   function entryHTML(e,i){
     const p=P(e.by)||{name:'?',color:'#999'};
     const lbl=i===0?'started with':e.kind==='draw'?'drew':'guessed';
-    return `<div class="ent"><span class="n">${i+1}</span><div class="who"><i style="background:${p.color}"></i>${esc(p.name)} ${lbl}</div>${e.kind==='draw'?`<canvas data-i="${i}"></canvas>`:`<div class="txt fun">${esc(e.text)}</div>`}</div>`;
+    return `<div class="ent"><span class="n">${i+1}</span><div class="who"><i style="background:${p.color}"></i>${esc(p.name)} ${lbl}</div>${e.kind==='draw'?`<canvas data-i="${i}"></canvas>`:`<div class="txt fun">${esc(e.text)}</div><div class="trs" data-tr="${i}"></div>`}</div>`;
   }
   function viewReveal(animateLast=true){
     const b=G.books[G.reveal.b];const owner=P(b.owner)||{name:'?'};
@@ -445,6 +493,7 @@ function host(){
       <div class="chain" id="chain">${shown.map(entryHTML).join('')}</div>
       <p class="muted">Press Space or → for next. The first player can also tap Next on their phone.</p>
     </div>`);
+    app.querySelectorAll('#chain [data-tr]').forEach(el=>showTr(el,b.entries[+el.dataset.tr].text));
     app.querySelectorAll('#chain canvas').forEach(cv=>{const i=+cv.dataset.i;paintCanvas(cv,b.entries[i].strokes,animateLast&&i===G.reveal.e)});
     $('#next').onclick=revealNext;$('#prev').onclick=revealPrev;
     const last=app.querySelector('#chain .ent:last-child');if(last)last.scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -504,7 +553,7 @@ function host(){
     const t=taskFor(id);if(!t)return;
     let e;
     if(t.kind==='draw'){
-      const strokes=Array.isArray(d.strokes)?d.strokes.slice(0,800).map(k=>{const o={c:/^#[0-9a-f]{6}$/i.test(k.c)?k.c:'#1b1b1b',w:Math.max(1,Math.min(60,+k.w||4)),p:(Array.isArray(k.p)?k.p:[]).slice(0,k.f?2:4000).map(v=>Math.round(+v)||0)};if(k.f)o.f=1;return o}).filter(k=>k.p.length>=2):[];
+      const strokes=Array.isArray(d.strokes)?d.strokes.slice(0,800).map(k=>{const o={c:/^#[0-9a-f]{6}$/i.test(k.c)?k.c:'#1b1b1b',w:Math.max(1,Math.min(60,+k.w||4)),p:(Array.isArray(k.p)?k.p:[]).slice(0,k.f?2:4000).map(v=>Math.round(+v)||0)};if(k.f)o.f=1;else if(BRUSHES.includes(k.b)&&k.b!=='pen')o.b=k.b;return o}).filter(k=>k.p.length>=2):[];
       e={kind:'draw',by:id,strokes};
     }else{
       let text=String(d.text||'').trim().slice(0,60);
@@ -727,16 +776,18 @@ function phone(){
     fill:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 11l7-7 7 7-7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 11h14" stroke="currentColor" stroke-width="2"/><path d="M20 15c0 0 2 2.6 2 4a2 2 0 01-4 0c0-1.4 2-4 2-4z" fill="currentColor"/></svg>'};
   function renderDraw(){
     const txt=S.prompt&&S.prompt.text||'';
-    pad={strokes:[],color:INK[0],size:SIZES[1],tool:'pen',cur:null,pts:0};
-    app.innerHTML=`<div class="ph">${bar()}<div class="drawwrap"><h2>Draw this</h2><div class="prompt fun" style="margin-bottom:8px">${esc(txt)}</div>
+    pad={strokes:[],color:INK[0],size:SIZES[1],tool:'pen',brush:'pen',cur:null,pts:0};
+    app.innerHTML=`<div class="ph">${bar()}<div class="drawwrap"><div class="ask"><small>Draw this · Dibuja esto</small><b>${esc(txt)}</b><div class="tr" id="tr"></div></div>
       <div class="pad" id="pad"><canvas id="cv"></canvas></div>
       <div class="tools" id="sw">${INK.map((c,i)=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="Colour ${i+1}" aria-pressed="${i===0}"></button>`).join('')}
         <label class="sw custom" aria-label="Pick any colour"><input type="color" id="pick" value="#0e6e62"></label></div>
       <div class="tools">${['pen','erase','fill'].map(t=>`<button class="tool ico" data-t="${t}" aria-label="${{pen:'Pen',erase:'Eraser',fill:'Fill bucket'}[t]}" aria-pressed="${t==='pen'}">${ICON[t]}</button>`).join('')}
         <span class="sep"></span>${SIZES.map((s,i)=>`<button class="sz" data-s="${s}" aria-label="Brush ${i+1}" aria-pressed="${i===1}"><span style="width:${Math.min(28,s*.7+4)}px;height:${Math.min(28,s*.7+4)}px"></span></button>`).join('')}</div>
-      <div class="tools"><button class="tool" id="undo">Undo</button><button class="tool" id="clr">Clear</button><span class="muted" id="hint" style="font-size:14px"></span></div>
+      <div class="tools brushes" id="br">${BRUSHES.map(b=>`<button class="chipb" data-b="${b}" aria-pressed="${b==='pen'}"><canvas width="88" height="40" data-bp="${b}"></canvas><span>${{pen:'Pen',crayon:'Crayon',spray:'Spray',marker:'Marker',neon:'Neon'}[b]}</span></button>`).join('')}</div>
+      <div class="tools"><button class="tool" id="undo">Undo</button><span class="muted" id="hint" style="font-size:14px;flex:1"></span><button class="tool clr" id="clr">Clear all</button></div>
       <div class="grow" style="min-height:12px"></div>
       <button id="done" class="pri" style="min-height:56px;font-size:20px">Done drawing</button></div></div>`;
+    showTr($('#tr'),txt);
     const cv=$('#cv');let W=0,H=0,ctx;
     const size=()=>{const r=cv.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);W=Math.round(r.width*dpr);H=Math.round(r.height*dpr);cv.width=W;cv.height=H;ctx=cv.getContext('2d',{willReadFrequently:true});redraw()};
     const redraw=()=>drawStrokes(ctx,pad.strokes,W,H);
@@ -746,22 +797,29 @@ function phone(){
     cv.onpointerdown=e=>{if(submitted)return;e.preventDefault();const[x,y]=pt(e);const s=W/800;
       if(pad.tool==='fill'){if(pad.strokes.length>=800)return;const op={c:pad.color,w:1,f:1,p:[x,y]};pad.strokes.push(op);floodFill(ctx,W,H,x*s,y*s,op.c);return}
       try{cv.setPointerCapture(e.pointerId)}catch(_){}
-      pad.cur={c:inkColor(),w:pad.size,p:[x,y]};
-      ctx.fillStyle=pad.cur.c;ctx.beginPath();ctx.arc(x*s,y*s,pad.cur.w*s/2,0,7);ctx.fill()};
+      pad.cur={c:inkColor(),w:pad.size,p:[x,y]};if(pad.tool==='pen'&&pad.brush!=='pen')pad.cur.b=pad.brush;
+      paintSeg(ctx,pad.cur,0,s)};
     cv.onpointermove=e=>{if(!pad.cur)return;e.preventDefault();let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];
       const p=pad.cur.p,s=W/800;const from=p.length;
       for(const ev of evs){const[x,y]=pt(ev);const dx=x-p[p.length-2],dy=y-p[p.length-1];if(dx*dx+dy*dy>=9&&pad.pts<15000){p.push(x,y);pad.pts++}}
-      if(p.length>from){ctx.strokeStyle=pad.cur.c;ctx.lineWidth=pad.cur.w*s;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(p[from-2]*s,p[from-1]*s);for(let i=from;i<p.length;i+=2)ctx.lineTo(p[i]*s,p[i+1]*s);ctx.stroke()}};
+      for(let i=from/2;i<p.length/2;i++)paintSeg(ctx,pad.cur,i,s)};
     const end=()=>{if(!pad.cur)return;if(pad.strokes.length<800)pad.strokes.push(pad.cur);pad.cur=null};
     cv.onpointerup=end;cv.onpointercancel=end;cv.onpointerleave=end;
-    const pickColor=(c,el)=>{pad.color=c;if(pad.tool==='erase'){pad.tool='pen';app.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t==='pen'));hint()}
+    const pickColor=(c,el)=>{pad.color=c;brushPreview();if(pad.tool==='erase'){pad.tool='pen';app.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t==='pen'));hint()}
       app.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===el))};
     $('#sw').onclick=e=>{const b=e.target.closest('[data-c]');if(b)pickColor(b.dataset.c,b)};
     $('#pick').oninput=e=>{const l=e.target.closest('.sw');l.style.setProperty('--pc',e.target.value);pickColor(e.target.value.toLowerCase(),l)};
+    const brushPreview=()=>app.querySelectorAll('[data-bp]').forEach(c=>{const x=c.getContext('2d');x.clearRect(0,0,88,40);const k={c:pad.color==='#ffffff'?'#1b1b1b':pad.color,w:9,b:c.dataset.bp,p:[]};for(let i=0;i<=16;i++)k.p.push(10+i*4.25,20+Math.sin(i/2.6)*9);for(let i=0;i<k.p.length/2;i++)paintSeg(x,k,i,1)});
+    brushPreview();
+    $('#br').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;pad.brush=b.dataset.b;app.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+      if(pad.tool!=='pen'){pad.tool='pen';app.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t==='pen'));hint()}};
     app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{pad.tool=b.dataset.t;app.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));hint()});
     app.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{pad.size=+b.dataset.s;if(pad.tool==='fill'){pad.tool='pen';app.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t==='pen'));hint()}app.querySelectorAll('.sz').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-    $('#undo').onclick=()=>{const k=pad.strokes.pop();if(k&&!k.f)pad.pts-=k.p.length/2;redraw()};
-    $('#clr').onclick=()=>{pad.strokes=[];pad.pts=0;redraw()};
+    $('#undo').onclick=()=>{if(!pad.strokes.length&&pad.cleared){pad.strokes=pad.cleared;pad.cleared=null}else{const k=pad.strokes.pop();if(k&&!k.f)pad.pts-=k.p.length/2}redraw()};
+    let armed=0;const clr=$('#clr');
+    clr.onclick=()=>{if(!pad.strokes.length)return;
+      if(Date.now()-armed>3000){armed=Date.now();clr.textContent='Tap again to clear';clr.classList.add('armed');setTimeout(()=>{if(Date.now()-armed>=3000){clr.textContent='Clear all';clr.classList.remove('armed')}},3050);return}
+      armed=0;pad.cleared=pad.strokes;pad.strokes=[];pad.pts=0;redraw();clr.textContent='Clear all';clr.classList.remove('armed');$('#hint').textContent='Cleared. Undo brings it back.'};
     $('#done').onclick=sendDraw;
     const ro=new ResizeObserver(size);ro.observe(cv);
   }
