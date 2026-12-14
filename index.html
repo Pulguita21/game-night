@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Doodle Relay</title>
 <meta name="description" content="Doodle Relay is a draw-and-guess party game. The host screen runs on a TV; players scan a QR code and play from their phones, passing words and drawings down a chain, then watch every chain unfold.">
 <meta name="theme-color" content="#0e6e62">
@@ -25,6 +25,10 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 var(--f-ui);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.ph{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.ph input{-webkit-user-select:text;user-select:text}
+body.drawing{touch-action:pan-y;overscroll-behavior:none}
+.pad,.pad *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:600 16px var(--f-ui);cursor:pointer;border-radius:10px;min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 button:disabled{opacity:.45;cursor:default}
@@ -96,6 +100,7 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .gcard b{font-size:20px}
 .gcard .flow{font-size:15px;color:var(--ink-2)}
 .gcard canvas{width:100%;aspect-ratio:4/3;background:#fff;border-radius:8px;border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(90vw,720px);font-size:20px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:40;border:2px solid var(--accent)}
 .notice{background:var(--accent-soft);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:15px}
 
 /* ---------- Phone ---------- */
@@ -162,7 +167,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const COLORS=['#e85d4a','#2f7fd8','#e8a23a','#3aa676','#9b59d0','#e0559a','#14a3a3','#7a5a3a','#5865f2','#c0392b','#6b8e23','#ff7f50'];
 const INK=['#1b1b1b','#ffffff','#e53935','#fb8c00','#fdd835','#43a047','#0e9f8e','#1e88e5','#8e24aa','#ec6aa0','#8d6e63','#9e9e9e'];
 const SIZES=[4,10,22,44];
-const IDEAS=['a cat stuck in a tree','pizza delivery robot','haunted bathtub','grandma on a skateboard','a very nervous volcano','spaghetti monster','alien at a barbecue','dog wearing sunglasses','the moon eating cheese','snowman in summer','a shark at the dentist','rainy picnic','dragon with hiccups','ninja librarian','a lighthouse in love','tiny horse, big hat','superhero laundry day','penguin on vacation','broken time machine','a cactus giving a hug','pirate karaoke','mermaid at the gym','ghost learning to drive','cowboy riding a turtle','banana phone','wizard losing their keys','a tornado of cats','sleepy octopus','a bee doing taxes','birthday cake explosion','yeti at the beach','toaster with feelings','camping with a bear','haircut gone wrong','robot falling in love','space burrito','dinosaur at prom','zombie gardener','the world\'s tallest sandwich','unicorn traffic jam','vampire at the dentist','chicken crossing the road','a moose in a hot tub','a cloud that rains soup','frog prince','snail race','king of the couch','monday morning','first day of school','a fish riding a bike','hot dog on a date','bigfoot selfie','cat-astrophe','rubber duck army','a sock puppet show','alarm clock rebellion','lost in IKEA','dancing broccoli','the floor is lava','marshmallow campfire','bowling with pumpkins','a whale in a bathtub','grumpy sunflower','surfing a pancake','the last cookie'];
+const IDEAS=["cat", "dog", "house", "tree", "sun", "moon", "star", "car", "bus", "boat", "fish", "bird", "apple", "banana", "pizza", "ice cream", "cake", "flower", "snowman", "rocket", "robot", "ghost", "rainbow", "umbrella", "hat", "shoe", "glasses", "guitar", "drum", "ball", "balloon", "kite", "train", "airplane", "bicycle", "castle", "dragon", "dinosaur", "snake", "spider", "turtle", "rabbit", "elephant", "giraffe", "monkey", "lion", "penguin", "owl", "frog", "horse", "cow", "pig", "duck", "bee", "butterfly", "cactus", "mushroom", "volcano", "island", "mountain", "beach", "clock", "phone", "computer", "lamp", "chair", "bed", "door", "key", "crown", "sword", "pirate", "king", "baby", "tooth", "eye", "hand", "heart", "cloud", "lightning", "fire", "tornado", "egg", "cookie", "hot dog", "taco", "burger", "carrot", "pumpkin", "candle", "gift", "bell", "teddy bear", "sock", "toothbrush", "book", "pencil", "camera", "bridge", "tent", "whale", "octopus", "shark", "crab", "snail", "worm", "ladder", "broom", "witch", "alien", "mermaid", "unicorn", "angel", "skateboard", "football", "soccer ball", "basketball", "sleeping", "dancing", "swimming", "fishing", "crying", "laughing"];
 // English <-> Spanish hint for prompts and guesses (free MyMemory service; only the word itself is sent)
 const trCache={};
 async function translate(text){
@@ -361,7 +366,7 @@ if(LOCAL){
       else if(m.k==='msg')h.onData(l,m.d);
     });
     c.subscribe(R.base+'/h');
-    setInterval(()=>{const now=Date.now();for(const cid in links){if(now-links[cid].seen>15000){const l=links[cid];delete links[cid];h.onClose(l)}}},3000);
+    setInterval(()=>{const now=Date.now();for(const cid in links){if(now-links[cid].seen>45000){const l=links[cid];delete links[cid];h.onClose(l)}}},3000);
     return code;
   };
   T.connect=(code,h)=>{
@@ -394,6 +399,36 @@ if(LOCAL){
 }
 
 
+/* ---------- sound (made on the fly, no audio files) ---------- */
+const SND=(()=>{
+  let ac=null,master=null,musicGain=null,timer=null,nextT=0,beat=0,on=store.get('dr-sound')!=='off';
+  const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.5;master.connect(ac.destination);musicGain=ac.createGain();musicGain.gain.value=0;musicGain.connect(master)}catch(e){return null}}if(ac.state==='suspended')ac.resume();return ac};
+  const tone=(f,t,d,{type='triangle',vol=.2,to=master,slide=0}={})=>{const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(to);o.start(t);o.stop(t+d+.05)};
+  const noise=(t,d,vol=.15,hp=800)=>{const a=ctx();if(!a)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f);f.connect(g);g.connect(master);n.start(t)};
+  const N=m=>440*Math.pow(2,(m-69)/12);
+  // cheerful 4-chord loop: C G Am F
+  const CH=[[48,60,64,67],[43,59,62,67],[45,60,64,69],[41,60,65,69]];
+  function schedule(){const a=ac;if(!a)return;while(nextT<a.currentTime+.4){const bar=Math.floor(beat/8)%4,st=beat%8,c=CH[bar],len=.16;
+      if(st%4===0)tone(N(c[0]),nextT,.34,{type:'sine',vol:.28,to:musicGain});
+      tone(N(c[1+(st%3)]+12),nextT,.14,{type:'square',vol:.035,to:musicGain});
+      if(st%2===1)noise(nextT,.03,.03,6000);
+      nextT+=len;beat++}}
+  return{
+    get on(){return on},
+    toggle(){on=!on;store.set('dr-sound',on?'on':'off');if(!on)this.stopMusic();return on},
+    unlock(){if(on)ctx()},
+    pop(){if(!on||!ctx())return;const t=ac.currentTime;tone(520,t,.12,{type:'sine',vol:.25,slide:2});noise(t,.08,.06,2500)},
+    whoosh(){if(!on||!ctx())return;const t=ac.currentTime;noise(t,.35,.12,400);tone(220,t,.3,{type:'sine',vol:.08,slide:3})},
+    ding(){if(!on||!ctx())return;const t=ac.currentTime;tone(N(84),t,.5,{type:'sine',vol:.18});tone(N(91),t+.08,.6,{type:'sine',vol:.12})},
+    laugh(){if(!on||!ctx())return;const t=ac.currentTime;for(let i=0;i<4;i++)tone(N(76-i*2),t+i*.09,.08,{type:'square',vol:.04})},
+    fanfare(){if(!on||!ctx())return;const t=ac.currentTime+.05;[[60,0],[64,.12],[67,.24],[72,.36],[67,.6],[72,.72]].forEach(([m,d],i)=>{tone(N(m),t+d,i>4?.9:.22,{type:'square',vol:.07});tone(N(m+12),t+d,i>4?.9:.22,{type:'triangle',vol:.06})});
+      for(let i=0;i<14;i++)noise(t+.9+i*.05+Math.random()*.03,.06,.05,3000)},
+    startMusic(){if(!on||!ctx()||timer)return;nextT=ac.currentTime+.1;musicGain.gain.cancelScheduledValues(ac.currentTime);musicGain.gain.setTargetAtTime(.5,ac.currentTime,.6);timer=setInterval(schedule,100)},
+    stopMusic(){if(!timer||!ac)return;musicGain.gain.setTargetAtTime(0,ac.currentTime,.3);const t=timer;timer=null;setTimeout(()=>{if(!timer)clearInterval(t)},1500)}
+  };
+})();
+addEventListener('pointerdown',()=>SND.unlock());addEventListener('keydown',()=>SND.unlock());
+
 /* ======================================================
    HOST (TV)
    ====================================================== */
@@ -411,8 +446,9 @@ function host(){
   function shell(inner){
     app.innerHTML=`<div class="tv"><header><div class="logo fun">${LOGO}Doodle Relay</div>${G.code?`<span class="pill">Room ${G.code}</span>`:''}<span class="sp"></span>
     <label class="muted" style="font-size:14px">Theme <select id="theme" aria-label="Theme">${[['','Auto'],['th-light','Light'],['th-white','White'],['th-dark','Dark'],['th-blue','Blue'],['th-green','Green'],['th-red','Red'],['th-pink','Pink'],['th-purple','Purple']].map(([v,n])=>`<option value="${v}"${v===G.theme?' selected':''}>${n}</option>`).join('')}</select></label>
-    <button id="fs" title="Full screen">Full screen</button></header><main>${inner}</main></div>`;
+    <button id="snd" aria-pressed="${SND.on}">${SND.on?'Sound on':'Sound off'}</button><button id="fs" title="Full screen">Full screen</button></header><main>${inner}</main></div>`;
     $('#theme').onchange=e=>{G.theme=e.target.value;store.set('dr-theme',G.theme);setTheme(G.theme);pushAll()};
+    $('#snd').onclick=e=>{const on=SND.toggle();e.target.textContent=on?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',on);if(on&&(G.phase==='reveal'||G.phase==='done'))SND.startMusic()};
     $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
   }
   const chip=(p,extra='')=>`<span class="chip ${p.connected?'':'off'} ${extra}"><i style="background:${p.color}">${esc(p.name[0]||'?').toUpperCase()}</i>${esc(p.name)}${G.phase==='lobby'?`<button data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>`:''}</span>`;
@@ -453,6 +489,7 @@ function host(){
     bindKick();
   }
   function bindKick(){app.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;const p=P(id);if(p&&p.link)p.link.send({t:'kicked'});G.players=G.players.filter(x=>x.id!==id);fixVip();viewLobby();pushAll()})}
+  function notice(t){let n=$('#notice');if(!n){n=document.createElement('div');n.id='notice';n.className='notice toast';document.body.appendChild(n)}n.textContent=t;clearTimeout(notice.t);notice.t=setTimeout(()=>n.remove(),6000)}
   function fixVip(){G.players.forEach((p,i)=>p.vip=i===0)}
 
   function viewPhase(){
@@ -486,6 +523,7 @@ function host(){
     return `<div class="ent"><span class="n">${i+1}</span><div class="who"><i style="background:${p.color}"></i>${esc(p.name)} ${lbl}</div>${e.kind==='draw'?`<canvas data-i="${i}"></canvas>`:`<div class="txt fun">${esc(e.text)}</div><div class="trs" data-tr="${i}"></div>`}</div>`;
   }
   function viewReveal(animateLast=true){
+    SND.startMusic();if(animateLast){G.reveal.e===0?SND.whoosh():(G.books[G.reveal.b].entries[G.reveal.e].kind==='draw'?SND.pop():SND.ding())}
     const b=G.books[G.reveal.b];const owner=P(b.owner)||{name:'?'};
     const shown=b.entries.slice(0,G.reveal.e+1);
     const lastBook=G.reveal.b===G.books.length-1,lastEnt=G.reveal.e===b.entries.length-1;
@@ -501,6 +539,7 @@ function host(){
     const last=app.querySelector('#chain .ent:last-child');if(last)last.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
   function viewDone(){
+    SND.startMusic();SND.fanfare();
     shell(`<div class="reveal">
       <div class="top"><h1 class="fun">That's a wrap!</h1><span style="flex:1"></span><div class="navrow"><button id="again" class="pri bigbtn">Play again</button><button id="lobby" class="bigbtn">Back to lobby</button></div></div>
       <p class="muted" style="margin:0">Every chain, start to finish. Click one to replay it, or save it as a picture.</p>
@@ -509,7 +548,7 @@ function host(){
     </div>`);
     app.querySelectorAll('[data-g]').forEach(cv=>paintCanvas(cv,G.books[+cv.dataset.g].entries.find(e=>e.kind==='draw').strokes,false));
     $('#again').onclick=()=>startGame();
-    $('#lobby').onclick=()=>{G.phase='lobby';G.players=G.players.filter(p=>p.connected);fixVip();viewLobby();pushAll()};
+    $('#lobby').onclick=()=>{SND.stopMusic();G.phase='lobby';G.players=G.players.filter(p=>p.connected);fixVip();viewLobby();pushAll()};
     app.querySelectorAll('[data-replay]').forEach(b=>b.onclick=()=>{G.phase='reveal';G.reveal={b:+b.dataset.replay,e:0};viewReveal();pushAll()});
     app.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>saveBook(+b.dataset.save));
   }
@@ -531,7 +570,7 @@ function host(){
   /* ----- game flow ----- */
   function startGame(){
     const ps=G.players.filter(p=>p.connected);
-    if(ps.length<2)return;
+    if(ps.length<2){notice(`Need at least 2 phones connected to start. ${ps.length} connected right now. Ask players to open the game on their phone again.`);return}
     G.order=ps.map(p=>p.id);
     // shuffle seating so chains mix people up
     for(let i=G.order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[G.order[i],G.order[j]]=[G.order[j],G.order[i]]}
@@ -539,6 +578,7 @@ function host(){
     G.phase='chain';beginStep(0);
   }
   function beginStep(s){
+    SND.stopMusic();
     G.step=s;G.subs={};G.grace=0;
     const k=stepKind(s);const secs=k==='write'?G.set.write:k==='draw'?G.set.draw:G.set.guess;
     G.deadline=Date.now()+secs*1000;
@@ -645,7 +685,7 @@ function host(){
       else if(d.t==='start'&&p.vip&&G.phase==='done')startGame();
       else if(d.t==='next'&&p.vip)revealNext();
       else if(d.t==='react'&&(G.phase==='reveal'||G.phase==='done')){const now=Date.now();if(now-(p.lastR||0)<700)return;p.lastR=now;
-        const f=document.createElement('div');f.className='float';f.textContent=`${['Ha!','LOL','Wow','No way!','Genius','Huh?'][Math.max(0,Math.min(5,d.i|0))]} · ${p.name}`;f.style.left=(5+Math.random()*80)+'vw';document.body.appendChild(f);setTimeout(()=>f.remove(),3100)}
+        const f=document.createElement('div');f.className='float';f.textContent=`${['Ha!','LOL','Wow','No way!','Genius','Huh?'][Math.max(0,Math.min(5,d.i|0))]} · ${p.name}`;f.style.left=(5+Math.random()*80)+'vw';document.body.appendChild(f);SND.laugh();setTimeout(()=>f.remove(),3100)}
     }
   };
 
@@ -665,6 +705,11 @@ function host(){
    PHONE
    ====================================================== */
 function phone(){
+  // stop pinch / double-tap zoom and text selection while playing (iOS Safari ignores user-scalable=no)
+  for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
+  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+  let lastTouch=0;document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouch<350&&!e.target.closest('input'))e.preventDefault();lastTouch=now},{passive:false});
+  document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input'))e.preventDefault()});
   const app=$('#app');
   let code=JOIN,link=null,S=null,viewKey='',status='',deadline=0,submitted=false;
   const pid=(()=>{let v=store.get('dr-pid');if(!v){v=uid();store.set('dr-pid',v)}return v})();
@@ -721,7 +766,7 @@ function phone(){
     const key=S.view+':'+(S.step??'')+':'+(S.chain??'');
     if(key===viewKey){refresh();return}
     viewKey=key;submitted=false;
-    const v=S.view;
+    const v=S.view;document.body.classList.toggle('drawing',v==='draw');
     if(v==='lobby'){
       app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1 class="fun">You're in!</h1><p class="muted" style="font-size:18px">${S.me.vip?'You\'re the first player. Start when everyone is on the TV.':'Waiting for the host to start the game.'}<br><span style="font-size:15px">Tap your name at the top to change it.</span></p>
       ${doodleSVG('pencil').replace('<svg','<svg style="width:180px"')}<div id="cnt" class="pill">${S.players} player${S.players===1?'':'s'} in the room</div>
@@ -833,6 +878,8 @@ function phone(){
       if(Date.now()-armed>3000){armed=Date.now();clr.textContent='Tap again to clear';clr.classList.add('armed');setTimeout(()=>{if(Date.now()-armed>=3000){clr.textContent='Clear all';clr.classList.remove('armed')}},3050);return}
       armed=0;pad.cleared=pad.strokes;pad.strokes=[];pad.pts=0;redraw();clr.textContent='Clear all';clr.classList.remove('armed');$('#hint').textContent='Cleared. Undo brings it back.'};
     $('#done').onclick=sendDraw;
+    for(const t of ['touchstart','touchmove'])cv.addEventListener(t,e=>e.preventDefault(),{passive:false});
+    cv.addEventListener('contextmenu',e=>e.preventDefault());
     const ro=new ResizeObserver(size);ro.observe(cv);
   }
 
