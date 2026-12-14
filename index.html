@@ -628,8 +628,8 @@ function phone(){
     const size=()=>{const r=cv.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);W=Math.round(r.width*dpr);H=Math.round(r.height*dpr);cv.width=W;cv.height=H;ctx=cv.getContext('2d');redraw()};
     const redraw=()=>drawStrokes(ctx,pad.strokes.concat(pad.cur?[pad.cur]:[]),W,H);
     const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*800),Math.round((e.clientY-r.top)/r.height*600)]};
-    cv.onpointerdown=e=>{if(submitted)return;e.preventDefault();cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);pad.cur={c:pad.color,w:pad.size,p:[x,y]};redraw()};
-    cv.onpointermove=e=>{if(!pad.cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    cv.onpointerdown=e=>{if(submitted)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=pt(e);pad.cur={c:pad.color,w:pad.size,p:[x,y]};redraw()};
+    cv.onpointermove=e=>{if(!pad.cur)return;e.preventDefault();let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];
       for(const ev of evs){const[x,y]=pt(ev);const p=pad.cur.p;const dx=x-p[p.length-2],dy=y-p[p.length-1];if(dx*dx+dy*dy>=9)p.push(x,y)}
       // incremental draw of last segment
       const p=pad.cur.p,n=p.length;if(n>=4){const s=W/800;ctx.strokeStyle=pad.cur.c;ctx.lineWidth=pad.cur.w*s;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(p[n-4]*s,p[n-3]*s);ctx.lineTo(p[n-2]*s,p[n-1]*s);ctx.stroke()}};
