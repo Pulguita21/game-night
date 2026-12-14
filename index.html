@@ -101,7 +101,9 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 /* ---------- Phone ---------- */
 .ph{min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
 .ph .bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.ph .bar .me{display:flex;align-items:center;gap:8px;font-weight:700}
+.ph .bar .me{display:flex;align-items:center;gap:8px;font-weight:700;background:none;border:1px dashed var(--line);padding:0 10px 0 4px;min-height:40px;border-radius:999px;color:var(--ink)}
+.ph .bar .me svg{color:var(--ink-3)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:30}
 .ph .bar .me i{width:26px;height:26px;border-radius:50%;display:inline-block}
 .ph .bar .sp{flex:1}
 .timer{font-weight:800;font-size:20px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-variant-numeric:tabular-nums}
@@ -636,6 +638,8 @@ function host(){
         return;
       }
       const pid=links.get(l.id);const p=pid&&P(pid);if(!p)return;
+      if(d.t==='rename'){let n=String(d.name||'').trim().slice(0,16);if(!n)return;let base=n,k=2;while(G.players.some(x=>x!==p&&x.name.toLowerCase()===n.toLowerCase()))n=base.slice(0,13)+' '+k++;
+        p.name=n;if(G.phase==='lobby')viewLobby();else if(G.phase==='chain')updatePhase();else if(G.phase==='reveal')viewReveal(false);else if(G.phase==='done')viewDone();pushAll();return}
       if(d.t==='submit')submit(p.id,d);
       else if(d.t==='start'&&p.vip&&G.phase==='lobby')startGame();
       else if(d.t==='start'&&p.vip&&G.phase==='done')startGame();
@@ -668,7 +672,7 @@ function phone(){
 
   function bar(){
     if(!S||!S.me)return '';
-    return `<div class="bar"><span class="me"><i style="background:${S.me.color}"></i>${esc(S.me.name)}</span><span class="sp"></span>${S.round?`<span class="muted">Round ${S.round}/${S.rounds}</span>`:''}<span class="timer" id="timer" ${['write','draw','guess'].includes(S.view)?'':'hidden'}>–</span></div>`;
+    return `<div class="bar"><button class="me" id="me" aria-label="Change your name"><i style="background:${S.me.color}"></i><span id="myname">${esc(S.me.name)}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="sp"></span>${S.round?`<span class="muted">Round ${S.round}/${S.rounds}</span>`:''}<span class="timer" id="timer" ${['write','draw','guess'].includes(S.view)?'':'hidden'}>–</span></div>`;
   }
   function joinForm(msg){
     app.innerHTML=`<div class="ph"><div class="center" style="justify-content:flex-start;padding-top:6vh">
@@ -719,7 +723,7 @@ function phone(){
     viewKey=key;submitted=false;
     const v=S.view;
     if(v==='lobby'){
-      app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1 class="fun">You're in!</h1><p class="muted" style="font-size:18px">${S.me.vip?'You\'re the first player. Start when everyone is on the TV.':'Waiting for the host to start the game.'}</p>
+      app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1 class="fun">You're in!</h1><p class="muted" style="font-size:18px">${S.me.vip?'You\'re the first player. Start when everyone is on the TV.':'Waiting for the host to start the game.'}<br><span style="font-size:15px">Tap your name at the top to change it.</span></p>
       ${doodleSVG('pencil').replace('<svg','<svg style="width:180px"')}<div id="cnt" class="pill">${S.players} player${S.players===1?'':'s'} in the room</div>
       ${S.me.vip?`<button class="pri" id="go" style="width:100%;max-width:360px;min-height:56px;font-size:20px" ${S.players<2?'disabled':''}>Everyone's in, start!</button>`:''}</div></div>`;
       const g=$('#go');if(g)g.onclick=()=>link.send({t:'start'});
@@ -753,7 +757,15 @@ function phone(){
     }
     refresh();
   }
+  app.addEventListener('click',e=>{if(!e.target.closest('#me')||!S||!link)return;
+    const d=document.createElement('div');d.className='modal';
+    d.innerHTML=`<form class="card" style="width:100%;max-width:380px"><h2>Change your name</h2><input id="nn" maxlength="16" value="${esc(S.me.name)}" autocomplete="nickname"><div class="row"><button type="button" id="nc">Cancel</button><button class="pri">Save</button></div></form>`;
+    document.body.appendChild(d);const i=d.querySelector('#nn');i.focus();i.select();
+    d.querySelector('#nc').onclick=()=>d.remove();d.onclick=ev=>{if(ev.target===d)d.remove()};
+    d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const n=i.value.trim();if(n){name=n;store.set('dr-name',n);link.send({t:'rename',name:n});const m=$('#myname');if(m)m.textContent=n}d.remove()};
+  });
   function refresh(){
+    const mn=$('#myname');if(mn&&S.me&&mn.textContent!==S.me.name)mn.textContent=S.me.name;
     const c=$('#cnt');if(c)c.textContent=`${S.players} player${S.players===1?'':'s'} in the room`;
     const g=$('#go');if(g)g.disabled=S.players<2;
     const w=$('#wt');if(w&&S.waiting)w.textContent=S.waiting.length?`Waiting on ${S.waiting.join(', ')}`:'Passing it along…';
