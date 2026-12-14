@@ -120,10 +120,15 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .sw{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
 .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--accent)}
-.sz{width:44px;padding:0;display:grid;place-items:center}
+.sz{width:40px;padding:0;display:grid;place-items:center}
 .sz[aria-pressed=true],.tool[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
 .sz span{display:block;border-radius:50%;background:var(--ink)}
 .tool{padding:0 12px}
+.tool.ico{width:44px;padding:0;display:grid;place-items:center}
+.sep{width:1px;height:30px;background:var(--line);margin:0 2px}
+.sw.custom{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(#e53935,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935);display:block}
+.sw.custom::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--pc,#0e6e62);border:2px solid #fff}
+.sw.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
 .drawwrap{display:flex;flex-direction:column;flex:1}
 .err{color:#c0392b;font-weight:600}
 .netbar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:#d8473a;color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;z-index:20;text-align:center}
@@ -132,7 +137,6 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 </head>
 <body class="paper">
 <div id="app"><p style="padding:24px">Loading Doodle Relay…</p></div>
-<script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script>
 {
@@ -156,29 +160,59 @@ setTheme(store.get('dr-theme')||'');
 
 /* ---------- drawing helpers ---------- */
 // strokes: [{c:color,w:size,p:[x0,y0,x1,y1,...]}] in a 800x600 space
-function drawStrokes(ctx,strokes,W,H,frac=1){
-  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
-  const s=W/800;ctx.lineCap='round';ctx.lineJoin='round';
-  let total=0;for(const k of strokes)total+=k.p.length/2;
-  let budget=frac>=1?Infinity:Math.floor(total*frac);
-  for(const k of strokes){
-    if(budget<=0)break;
-    const n=Math.min(k.p.length/2,budget);budget-=n;
-    ctx.strokeStyle=k.c;ctx.fillStyle=k.c;ctx.lineWidth=k.w*s;
-    if(n===1||k.p.length===2){ctx.beginPath();ctx.arc(k.p[0]*s,k.p[1]*s,k.w*s/2,0,7);ctx.fill();continue}
-    ctx.beginPath();ctx.moveTo(k.p[0]*s,k.p[1]*s);
-    for(let i=1;i<n;i++)ctx.lineTo(k.p[i*2]*s,k.p[i*2+1]*s);
-    ctx.stroke();
+// A drawing is a list of ops in an 800x600 space:
+//   stroke {c:color,w:size,p:[x0,y0,x1,y1,...]}   fill {c:color,f:1,p:[x,y]}
+function floodFill(ctx,W,H,fx,fy,hexc){
+  const x0=Math.floor(fx),y0=Math.floor(fy);if(x0<0||y0<0||x0>=W||y0>=H)return;
+  const img=ctx.getImageData(0,0,W,H),d=new Uint32Array(img.data.buffer);
+  const r=parseInt(hexc.slice(1,3),16),g=parseInt(hexc.slice(3,5),16),b=parseInt(hexc.slice(5,7),16);
+  const fc=((255<<24)|(b<<16)|(g<<8)|r)>>>0;
+  const t=d[y0*W+x0],tr=t&255,tg=(t>>>8)&255,tb=(t>>>16)&255;
+  const near=v=>Math.abs((v&255)-tr)+Math.abs(((v>>>8)&255)-tg)+Math.abs(((v>>>16)&255)-tb)<=90;
+  const done=new Uint8Array(W*H);const st=[x0,y0];
+  while(st.length){
+    const y=st.pop();let x=st.pop();let i=y*W+x;
+    while(x>0&&!done[i-1]&&near(d[i-1])){x--;i--}
+    let up=false,dn=false;
+    for(;x<W&&!done[i]&&near(d[i]);x++,i++){
+      done[i]=1;
+      if(y>0){const j=i-W;if(!done[j]&&near(d[j])){if(!up){st.push(x,y-1);up=true}}else up=false}
+      if(y<H-1){const j=i+W;if(!done[j]&&near(d[j])){if(!dn){st.push(x,y+1);dn=true}}else dn=false}
+    }
   }
-  ctx.restore();
+  // paint, and grow 1px so no pale halo is left against anti-aliased lines
+  for(let i=0;i<d.length;i++)if(done[i]){d[i]=fc;const x=i%W;
+    if(x>0&&!done[i-1])d[i-1]=fc;if(x<W-1&&!done[i+1])d[i+1]=fc;if(i>=W&&!done[i-W])d[i-W]=fc;if(i+W<d.length&&!done[i+W])d[i+W]=fc}
+  ctx.putImageData(img,0,0);
 }
-function paintCanvas(cv,strokes,animate){
+function makeDrawer(ctx,ops,W,H){
+  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.restore();
+  const s=W/800;let oi=0,pi=0;
+  const total=ops.reduce((a,k)=>a+(k.f?1:k.p.length/2),0);
+  function step(units){
+    ctx.lineCap='round';ctx.lineJoin='round';
+    while(units>0&&oi<ops.length){
+      const k=ops[oi];
+      if(k.f){floodFill(ctx,W,H,k.p[0]*s,k.p[1]*s,k.c);oi++;pi=0;units--;continue}
+      const n=k.p.length/2;ctx.strokeStyle=k.c;ctx.fillStyle=k.c;ctx.lineWidth=k.w*s;
+      if(pi===0){ctx.beginPath();ctx.arc(k.p[0]*s,k.p[1]*s,k.w*s/2,0,7);ctx.fill();pi=1;units--;if(pi>=n){oi++;pi=0}continue}
+      const end=Math.min(n,pi+units);
+      ctx.beginPath();ctx.moveTo(k.p[(pi-1)*2]*s,k.p[(pi-1)*2+1]*s);
+      for(let i=pi;i<end;i++)ctx.lineTo(k.p[i*2]*s,k.p[i*2+1]*s);
+      ctx.stroke();units-=end-pi;pi=end;if(pi>=n){oi++;pi=0}
+    }
+  }
+  return{total,step};
+}
+function drawStrokes(ctx,ops,W,H){makeDrawer(ctx,ops,W,H).step(Infinity)}
+function paintCanvas(cv,ops,animate){
   const r=cv.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);
   const W=Math.max(200,Math.round((r.width||400)*dpr));const H=Math.round(W*.75);
   cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
-  if(!animate||matchMedia('(prefers-reduced-motion:reduce)').matches){drawStrokes(ctx,strokes,W,H,1);return}
-  const t0=performance.now(),dur=Math.min(2600,700+strokes.reduce((a,k)=>a+k.p.length,0)/2);
-  const tick=t=>{const f=Math.min(1,(t-t0)/dur);drawStrokes(ctx,strokes,W,H,f);if(f<1)requestAnimationFrame(tick)};
+  const dr=makeDrawer(ctx,ops,W,H);
+  if(!animate||matchMedia('(prefers-reduced-motion:reduce)').matches){dr.step(Infinity);return}
+  const t0=performance.now(),dur=Math.min(2600,700+dr.total*1.5);let did=0;
+  const tick=t=>{const f=Math.min(1,(t-t0)/dur);const want=f>=1?Infinity:Math.floor(dr.total*f);if(want>did){dr.step(want-did);did=want}if(f<1)requestAnimationFrame(tick)};
   requestAnimationFrame(tick);
 }
 const doodleSVG=(kind)=>({
@@ -221,11 +255,42 @@ if(LOCAL){
       async seal(o){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(o))));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return out},
       async open(buf){const u=new Uint8Array(buf);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))))}};
   }
+  // Tiny MQTT 3.1.1 client over WebSocket (QoS 0): connect, subscribe, publish.
   function dial(url){return new Promise((res,rej)=>{
-    if(!window.mqtt){rej(new Error('Connection library failed to load'));return}
-    const c=mqtt.connect(url,{clientId:'dr_'+uid(),reconnectPeriod:2000,connectTimeout:8000,keepalive:20,clean:true});
-    const t=setTimeout(()=>{c.end(true);rej(new Error('timeout'))},9000);
-    c.once('connect',()=>{clearTimeout(t);res(c)});
+    const subs=new Set(),ev={message:[],connect:[]};let ws=null,buf=new Uint8Array(0),ping=null,first=true,closed=false,pid=1;
+    const str=t=>{const b=enc.encode(t);return[b.length>>8,b.length&255,...b]};
+    const pkt=(h,body)=>{const len=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n)d|=128;len.push(d)}while(n);const o=new Uint8Array(1+len.length+body.length);o[0]=h;o.set(len,1);o.set(body,1+len.length);return o};
+    const tx=p=>{try{if(ws&&ws.readyState===1)ws.send(p)}catch(e){}};
+    const sub=t=>{const id=pid++&65535||1;tx(pkt(0x82,new Uint8Array([id>>8,id&255,...str(t),0])))};
+    const api={
+      on(k,f){ev[k].push(f)},
+      subscribe(t){subs.add(t);sub(t)},
+      publish(t,payload){const tb=str(t);const body=new Uint8Array(tb.length+payload.length);body.set(tb);body.set(payload,tb.length);tx(pkt(0x30,body))},
+      end(){closed=true;clearInterval(ping);try{ws.close()}catch(e){}}};
+    const open=()=>{
+      try{ws=new WebSocket(url,'mqtt')}catch(e){if(first){first=false;rej(e)}return}
+      ws.binaryType='arraybuffer';buf=new Uint8Array(0);
+      const t=setTimeout(()=>{if(first){first=false;try{ws.close()}catch(e){}rej(new Error('timeout'))}},8000);
+      ws.onopen=()=>tx(pkt(0x10,new Uint8Array([...str('MQTT'),4,2,0,40,...str('dr_'+uid())])));
+      ws.onmessage=e=>{
+        const nb=new Uint8Array(buf.length+e.data.byteLength);nb.set(buf);nb.set(new Uint8Array(e.data),buf.length);buf=nb;
+        for(;;){
+          if(buf.length<2)break;let mul=1,len=0,i=1,d;
+          do{if(i>=buf.length)return;d=buf[i++];len+=(d&127)*mul;mul*=128}while(d&128);
+          if(buf.length<i+len)break;
+          const type=buf[0]>>4,flags=buf[0]&15,body=buf.slice(i,i+len);buf=buf.slice(i+len);
+          if(type===2){clearTimeout(t);if(body[1]!==0){if(first){first=false;rej(new Error('refused'))}return}
+            subs.forEach(sub);clearInterval(ping);ping=setInterval(()=>tx(new Uint8Array([0xC0,0])),25000);
+            if(first){first=false;res(api)}else ev.connect.forEach(f=>f())}
+          else if(type===3){const tl=(body[0]<<8)|body[1];const topic=dec.decode(body.slice(2,2+tl));let o=2+tl;
+            const q=(flags>>1)&3;if(q){const id=[body[o],body[o+1]];o+=2;if(q===1)tx(new Uint8Array([0x40,2,...id]))}
+            ev.message.forEach(f=>f(topic,body.slice(o)))}
+        }
+      };
+      ws.onclose=()=>{clearTimeout(t);clearInterval(ping);if(first){first=false;rej(new Error('closed'));return}if(!closed)setTimeout(open,2000)};
+      ws.onerror=()=>{};
+    };
+    open();
   })}
   T.broker=0;
   T.listen=async(code,h)=>{
@@ -233,8 +298,8 @@ if(LOCAL){
     for(let i=0;i<BROKERS.length&&!c;i++){try{c=await dial(BROKERS[i]);T.broker=i}catch(e){}}
     if(!c)throw new Error("Can't reach the game relay");
     const links={};
-    const mk=cid=>({id:cid,send:async d=>{try{c.publish(R.base+'/p/'+cid,await R.seal({k:'msg',d}),{qos:1})}catch(e){}}});
-    const pong=async cid=>{try{c.publish(R.base+'/p/'+cid,await R.seal({k:'pong'}),{qos:0})}catch(e){}};
+    const mk=cid=>({id:cid,send:async d=>{try{c.publish(R.base+'/p/'+cid,await R.seal({k:'msg',d}))}catch(e){}}});
+    const pong=async cid=>{try{c.publish(R.base+'/p/'+cid,await R.seal({k:'pong'}))}catch(e){}};
     c.on('message',async(topic,buf)=>{
       let m;try{m=await R.open(buf)}catch(e){return}
       const cid=String(m.f||'').slice(0,40);if(!cid)return;
@@ -242,18 +307,17 @@ if(LOCAL){
       if(m.k==='bye'){if(l){delete links[cid];h.onClose(l)}return}
       if(!l){l=links[cid]=mk(cid);h.onConnect(l)}
       l.seen=Date.now();
-      if(m.k==='ping')pong(cid);
+      if(m.k==='ping'){pong(cid);h.onPing&&h.onPing(l,m.d)}
       else if(m.k==='msg')h.onData(l,m.d);
     });
-    c.on('connect',()=>c.subscribe(R.base+'/h',{qos:1}));
-    await new Promise(r=>c.subscribe(R.base+'/h',{qos:1},r));
+    c.subscribe(R.base+'/h');
     setInterval(()=>{const now=Date.now();for(const cid in links){if(now-links[cid].seen>15000){const l=links[cid];delete links[cid];h.onClose(l)}}},3000);
     return code;
   };
   T.connect=(code,h)=>{
     const me=uid();const fixed=Q.get('b');let order=fixed!==null&&BROKERS[+fixed]?[+fixed]:[0,1];
     let c=null,R=null,heard=0,open=false,tries=0,bi=0,started=Date.now();
-    const send=async(k,d,qos=1)=>{if(!c||!R)return;try{c.publish(R.base+'/h',await R.seal({f:me,k,d}),{qos})}catch(e){}};
+    const send=async(k,d)=>{if(!c||!R)return;try{c.publish(R.base+'/h',await R.seal({f:me,k,d}))}catch(e){}};
     const go=async()=>{
       tries++;h.onStatus('server',tries);
       if(!R)try{R=await room(code)}catch(e){h.onStatus('error');return}
@@ -263,18 +327,17 @@ if(LOCAL){
         heard=Date.now();
         if(!open){open=true;h.onStatus('open')}
         if(m.k==='msg')h.onData(m.d)});
-      c.on('connect',()=>c.subscribe(R.base+'/p/'+me,{qos:1}));
-      await new Promise(r=>c.subscribe(R.base+'/p/'+me,{qos:1},r));
-      h.onStatus('tv',tries);send('ping',null,0);
+      c.subscribe(R.base+'/p/'+me);
+      h.onStatus('tv',tries);send('ping',h.ping?h.ping():null);
     };
     setInterval(()=>{
-      if(!c)return;send('ping',null,0);
+      if(!c)return;send('ping',h.ping?h.ping():null);
       const now=Date.now();
       if(open&&now-heard>12000){open=false;h.onStatus('lost',++tries)}
       // never heard the TV on this relay: try the other one
-      if(!open&&!heard&&now-started>8000&&order.length>1){h.onStatus('nohost',tries);try{c.end(true)}catch(e){}c=null;bi++;tries++;go()}
+      if(!open&&!heard&&now-started>8000&&order.length>1){h.onStatus('nohost',tries);try{c.end()}catch(e){}c=null;bi++;tries++;go()}
     },4000);
-    addEventListener('pagehide',()=>send('bye',null,0));
+    addEventListener('pagehide',()=>send('bye'));
     go();
     return{send:d=>send('msg',d)};
   };
@@ -441,7 +504,7 @@ function host(){
     const t=taskFor(id);if(!t)return;
     let e;
     if(t.kind==='draw'){
-      const strokes=Array.isArray(d.strokes)?d.strokes.slice(0,600).map(k=>({c:/^#[0-9a-f]{6}$/i.test(k.c)?k.c:'#1b1b1b',w:Math.max(1,Math.min(60,+k.w||4)),p:(Array.isArray(k.p)?k.p:[]).slice(0,4000).map(v=>Math.round(+v)||0)})).filter(k=>k.p.length>=2):[];
+      const strokes=Array.isArray(d.strokes)?d.strokes.slice(0,800).map(k=>{const o={c:/^#[0-9a-f]{6}$/i.test(k.c)?k.c:'#1b1b1b',w:Math.max(1,Math.min(60,+k.w||4)),p:(Array.isArray(k.p)?k.p:[]).slice(0,k.f?2:4000).map(v=>Math.round(+v)||0)};if(k.f)o.f=1;return o}).filter(k=>k.p.length>=2):[];
       e={kind:'draw',by:id,strokes};
     }else{
       let text=String(d.text||'').trim().slice(0,60);
@@ -501,6 +564,7 @@ function host(){
   /* ----- network ----- */
   const handlers={
     onConnect(l){},
+    onPing(l,k){const pid=links.get(l.id);const p=pid&&P(pid);if(!p||p.link!==l)return;const st=stateFor(p);if(typeof k==='string'&&k!==st.view+':'+(st.step??'')+':'+(st.chain??''))pushOne(p)},
     onClose(l){const pid=links.get(l.id);links.delete(l.id);const p=pid&&P(pid);if(p&&p.link===l){p.connected=false;p.link=null;
       if(G.phase==='lobby')viewLobby();else updatePhase();
       if(G.phase==='chain'&&G.order.every(i=>G.subs[i]||!P(i)||!P(i).connected)&&G.order.some(i=>P(i)?.connected))finishStep();}},
@@ -589,6 +653,7 @@ function phone(){
         if(!S){const el=$('#cstat');if(el)el.textContent=msg+(n>1?` (try ${n})`:'')+hint}
         else{let b=$('#netbar');if(!b){b=document.createElement('div');b.id='netbar';b.className='netbar';document.body.appendChild(b)}b.textContent=msg+hint}
       },
+      ping(){return viewKey},
       onData(d){if(!d||typeof d!=='object')return;
         if(d.t==='kicked'){S=null;viewKey='';joinForm('The host removed you from the room.');return}
         if(d.t==='full'){joinForm('That room is full (12 players).');return}
@@ -647,36 +712,55 @@ function phone(){
   }
   setInterval(()=>{const t=$('#timer');if(!t||t.hidden)return;const s=Math.max(0,Math.ceil((deadline-Date.now())/1000));t.textContent=s+'s';t.classList.toggle('low',s<=10)},250);
 
-  function sendText(v){if(submitted)return;submitted=true;link.send({t:'submit',step:S.step,text:v||''})}
+  let lastSub=null;
+  const submitMsg=m=>{lastSub=m;link.send(m)};
+  setInterval(()=>{if(lastSub&&S&&['write','draw','guess'].includes(S.view)&&S.step===lastSub.step&&submitted)link.send(lastSub)},3000);
+  function sendText(v){if(submitted)return;submitted=true;submitMsg({t:'submit',step:S.step,text:v||''})}
   function autoSubmit(){
     if(S.view==='draw')sendDraw();else{const t=$('#tx');sendText(t?t.value:'')}
   }
-  function sendDraw(){if(submitted||!pad)return;submitted=true;link.send({t:'submit',step:S.step,strokes:pad.strokes})}
+  function sendDraw(){if(submitted||!pad)return;submitted=true;submitMsg({t:'submit',step:S.step,strokes:pad.strokes})}
 
+  const ICON={
+    pen:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 6l4 4" stroke="currentColor" stroke-width="2"/></svg>',
+    erase:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 20h12M5 15l9-9 6 6-7 7H9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11l6 6" stroke="currentColor" stroke-width="2"/></svg>',
+    fill:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 11l7-7 7 7-7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 11h14" stroke="currentColor" stroke-width="2"/><path d="M20 15c0 0 2 2.6 2 4a2 2 0 01-4 0c0-1.4 2-4 2-4z" fill="currentColor"/></svg>'};
   function renderDraw(){
     const txt=S.prompt&&S.prompt.text||'';
-    pad={strokes:[],color:INK[0],size:SIZES[1],cur:null};
+    pad={strokes:[],color:INK[0],size:SIZES[1],tool:'pen',cur:null,pts:0};
     app.innerHTML=`<div class="ph">${bar()}<div class="drawwrap"><h2>Draw this</h2><div class="prompt fun" style="margin-bottom:8px">${esc(txt)}</div>
       <div class="pad" id="pad"><canvas id="cv"></canvas></div>
-      <div class="tools" id="sw">${INK.map((c,i)=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="Colour ${i+1}" aria-pressed="${i===0}"></button>`).join('')}</div>
-      <div class="tools">${SIZES.map((s,i)=>`<button class="sz" data-s="${s}" aria-label="Brush ${i+1}" aria-pressed="${i===1}"><span style="width:${Math.min(28,s*.7+4)}px;height:${Math.min(28,s*.7+4)}px"></span></button>`).join('')}
-        <button class="tool" id="undo">Undo</button><button class="tool" id="clr">Clear</button></div>
+      <div class="tools" id="sw">${INK.map((c,i)=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="Colour ${i+1}" aria-pressed="${i===0}"></button>`).join('')}
+        <label class="sw custom" aria-label="Pick any colour"><input type="color" id="pick" value="#0e6e62"></label></div>
+      <div class="tools">${['pen','erase','fill'].map(t=>`<button class="tool ico" data-t="${t}" aria-label="${{pen:'Pen',erase:'Eraser',fill:'Fill bucket'}[t]}" aria-pressed="${t==='pen'}">${ICON[t]}</button>`).join('')}
+        <span class="sep"></span>${SIZES.map((s,i)=>`<button class="sz" data-s="${s}" aria-label="Brush ${i+1}" aria-pressed="${i===1}"><span style="width:${Math.min(28,s*.7+4)}px;height:${Math.min(28,s*.7+4)}px"></span></button>`).join('')}</div>
+      <div class="tools"><button class="tool" id="undo">Undo</button><button class="tool" id="clr">Clear</button><span class="muted" id="hint" style="font-size:14px"></span></div>
       <div class="grow" style="min-height:12px"></div>
       <button id="done" class="pri" style="min-height:56px;font-size:20px">Done drawing</button></div></div>`;
     const cv=$('#cv');let W=0,H=0,ctx;
-    const size=()=>{const r=cv.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);W=Math.round(r.width*dpr);H=Math.round(r.height*dpr);cv.width=W;cv.height=H;ctx=cv.getContext('2d');redraw()};
-    const redraw=()=>drawStrokes(ctx,pad.strokes.concat(pad.cur?[pad.cur]:[]),W,H);
-    const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*800),Math.round((e.clientY-r.top)/r.height*600)]};
-    cv.onpointerdown=e=>{if(submitted)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=pt(e);pad.cur={c:pad.color,w:pad.size,p:[x,y]};redraw()};
+    const size=()=>{const r=cv.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);W=Math.round(r.width*dpr);H=Math.round(r.height*dpr);cv.width=W;cv.height=H;ctx=cv.getContext('2d',{willReadFrequently:true});redraw()};
+    const redraw=()=>drawStrokes(ctx,pad.strokes,W,H);
+    const pt=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(799,Math.round((e.clientX-r.left)/r.width*800))),Math.max(0,Math.min(599,Math.round((e.clientY-r.top)/r.height*600)))]};
+    const inkColor=()=>pad.tool==='erase'?'#ffffff':pad.color;
+    const hint=()=>{$('#hint').textContent={pen:'',erase:'Eraser: paints white',fill:'Tap an area to fill it'}[pad.tool]};
+    cv.onpointerdown=e=>{if(submitted)return;e.preventDefault();const[x,y]=pt(e);const s=W/800;
+      if(pad.tool==='fill'){if(pad.strokes.length>=800)return;const op={c:pad.color,w:1,f:1,p:[x,y]};pad.strokes.push(op);floodFill(ctx,W,H,x*s,y*s,op.c);return}
+      try{cv.setPointerCapture(e.pointerId)}catch(_){}
+      pad.cur={c:inkColor(),w:pad.size,p:[x,y]};
+      ctx.fillStyle=pad.cur.c;ctx.beginPath();ctx.arc(x*s,y*s,pad.cur.w*s/2,0,7);ctx.fill()};
     cv.onpointermove=e=>{if(!pad.cur)return;e.preventDefault();let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];
-      for(const ev of evs){const[x,y]=pt(ev);const p=pad.cur.p;const dx=x-p[p.length-2],dy=y-p[p.length-1];if(dx*dx+dy*dy>=9&&(pad.pts=(pad.pts||0)+1)<15000)p.push(x,y)}
-      // incremental draw of last segment
-      const p=pad.cur.p,n=p.length;if(n>=4){const s=W/800;ctx.strokeStyle=pad.cur.c;ctx.lineWidth=pad.cur.w*s;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(p[n-4]*s,p[n-3]*s);ctx.lineTo(p[n-2]*s,p[n-1]*s);ctx.stroke()}};
-    const end=()=>{if(!pad.cur)return;if(pad.strokes.length<600)pad.strokes.push(pad.cur);pad.cur=null;redraw()};
+      const p=pad.cur.p,s=W/800;const from=p.length;
+      for(const ev of evs){const[x,y]=pt(ev);const dx=x-p[p.length-2],dy=y-p[p.length-1];if(dx*dx+dy*dy>=9&&pad.pts<15000){p.push(x,y);pad.pts++}}
+      if(p.length>from){ctx.strokeStyle=pad.cur.c;ctx.lineWidth=pad.cur.w*s;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(p[from-2]*s,p[from-1]*s);for(let i=from;i<p.length;i+=2)ctx.lineTo(p[i]*s,p[i+1]*s);ctx.stroke()}};
+    const end=()=>{if(!pad.cur)return;if(pad.strokes.length<800)pad.strokes.push(pad.cur);pad.cur=null};
     cv.onpointerup=end;cv.onpointercancel=end;cv.onpointerleave=end;
-    $('#sw').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;pad.color=b.dataset.c;app.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b))};
-    app.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{pad.size=+b.dataset.s;app.querySelectorAll('.sz').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-    $('#undo').onclick=()=>{const k=pad.strokes.pop();if(k)pad.pts-=k.p.length/2;redraw()};
+    const pickColor=(c,el)=>{pad.color=c;if(pad.tool==='erase'){pad.tool='pen';app.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t==='pen'));hint()}
+      app.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===el))};
+    $('#sw').onclick=e=>{const b=e.target.closest('[data-c]');if(b)pickColor(b.dataset.c,b)};
+    $('#pick').oninput=e=>{const l=e.target.closest('.sw');l.style.setProperty('--pc',e.target.value);pickColor(e.target.value.toLowerCase(),l)};
+    app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{pad.tool=b.dataset.t;app.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));hint()});
+    app.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{pad.size=+b.dataset.s;if(pad.tool==='fill'){pad.tool='pen';app.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t==='pen'));hint()}app.querySelectorAll('.sz').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+    $('#undo').onclick=()=>{const k=pad.strokes.pop();if(k&&!k.f)pad.pts-=k.p.length/2;redraw()};
     $('#clr').onclick=()=>{pad.strokes=[];pad.pts=0;redraw()};
     $('#done').onclick=sendDraw;
     const ro=new ResizeObserver(size);ro.observe(cv);
