@@ -126,12 +126,13 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .tool{padding:0 12px}
 .drawwrap{display:flex;flex-direction:column;flex:1}
 .err{color:#c0392b;font-weight:600}
+.netbar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:#d8473a;color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;z-index:20;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="paper">
 <div id="app"><p style="padding:24px">Loading Doodle Relay…</p></div>
-<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/mqtt.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script>
 {
@@ -141,7 +142,6 @@ const Q=new URLSearchParams(location.search);
 const LOCAL=Q.has('local');
 const JOIN=(Q.get('join')||'').toUpperCase().replace(/[^A-Z]/g,'');
 const IS_PHONE=Q.has('join')||Q.has('play');
-const PREFIX='doodlerelay-v1-';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const COLORS=['#e85d4a','#2f7fd8','#e8a23a','#3aa676','#9b59d0','#e0559a','#14a3a3','#7a5a3a','#5865f2','#c0392b','#6b8e23','#ff7f50'];
 const INK=['#1b1b1b','#ffffff','#e53935','#fb8c00','#fdd835','#43a047','#0e9f8e','#1e88e5','#8e24aa','#ec6aa0','#8d6e63','#9e9e9e'];
@@ -208,42 +208,78 @@ if(LOCAL){
     addEventListener('pagehide',()=>bc.postMessage({to:'host',from:me,bye:1}));
     return{send:d=>bc.postMessage({to:'host',from:me,d:JSON.parse(JSON.stringify(d))})}};
 }else{
-  T.listen=(code,h)=>new Promise((res,rej)=>{
-    if(!window.Peer){rej(new Error('Connection library failed to load'));return}
-    let peer=new Peer(PREFIX+code,{debug:0});let ok=false;
-    peer.on('open',()=>{ok=true;res(code)});
-    peer.on('connection',conn=>{
-      const l={id:conn.connectionId,send:d=>{try{if(conn.open)conn.send(d)}catch(e){}}};
-      conn.on('open',()=>h.onConnect(l));
-      conn.on('data',d=>h.onData(l,d));
-      conn.on('close',()=>h.onClose(l));
-      conn.on('error',()=>h.onClose(l));
+  // Relay through a public MQTT broker over secure WebSockets. Everything is
+  // encrypted with a key made from the room code, so the broker only sees noise.
+  const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+  const enc=new TextEncoder(),dec=new TextDecoder();
+  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  async function room(code){
+    const raw=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('doodle-relay-v2'),iterations:100000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    const base='doodlerelay2/'+hex(await crypto.subtle.digest('SHA-256',enc.encode('dr2-topic:'+code))).slice(0,24);
+    return{base,
+      async seal(o){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(o))));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return out},
+      async open(buf){const u=new Uint8Array(buf);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))))}};
+  }
+  function dial(url){return new Promise((res,rej)=>{
+    if(!window.mqtt){rej(new Error('Connection library failed to load'));return}
+    const c=mqtt.connect(url,{clientId:'dr_'+uid(),reconnectPeriod:2000,connectTimeout:8000,keepalive:20,clean:true});
+    const t=setTimeout(()=>{c.end(true);rej(new Error('timeout'))},9000);
+    c.once('connect',()=>{clearTimeout(t);res(c)});
+  })}
+  T.broker=0;
+  T.listen=async(code,h)=>{
+    const R=await room(code);let c=null;
+    for(let i=0;i<BROKERS.length&&!c;i++){try{c=await dial(BROKERS[i]);T.broker=i}catch(e){}}
+    if(!c)throw new Error("Can't reach the game relay");
+    const links={};
+    const mk=cid=>({id:cid,send:async d=>{try{c.publish(R.base+'/p/'+cid,await R.seal({k:'msg',d}),{qos:1})}catch(e){}}});
+    const pong=async cid=>{try{c.publish(R.base+'/p/'+cid,await R.seal({k:'pong'}),{qos:0})}catch(e){}};
+    c.on('message',async(topic,buf)=>{
+      let m;try{m=await R.open(buf)}catch(e){return}
+      const cid=String(m.f||'').slice(0,40);if(!cid)return;
+      let l=links[cid];
+      if(m.k==='bye'){if(l){delete links[cid];h.onClose(l)}return}
+      if(!l){l=links[cid]=mk(cid);h.onConnect(l)}
+      l.seen=Date.now();
+      if(m.k==='ping')pong(cid);
+      else if(m.k==='msg')h.onData(l,m.d);
     });
-    peer.on('disconnected',()=>{setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
-    peer.on('error',e=>{if(!ok)rej(e)});
-  });
+    c.on('connect',()=>c.subscribe(R.base+'/h',{qos:1}));
+    await new Promise(r=>c.subscribe(R.base+'/h',{qos:1},r));
+    setInterval(()=>{const now=Date.now();for(const cid in links){if(now-links[cid].seen>15000){const l=links[cid];delete links[cid];h.onClose(l)}}},3000);
+    return code;
+  };
   T.connect=(code,h)=>{
-    let peer=null,conn=null,dead=false,timer=null;
-    const start=()=>{
-      clearTimeout(timer);
-      if(!window.Peer){h.onStatus('error');return}
-      try{peer&&peer.destroy()}catch(e){}
-      h.onStatus('connecting');
-      peer=new Peer({debug:0});
-      peer.on('open',()=>{
-        conn=peer.connect(PREFIX+code,{reliable:true});
-        conn.on('open',()=>h.onStatus('open'));
-        conn.on('data',d=>h.onData(d));
-        conn.on('close',retry);conn.on('error',retry);
-      });
-      peer.on('error',e=>{if(e&&e.type==='peer-unavailable')h.onStatus('nohost');retry()});
+    const me=uid();const fixed=Q.get('b');let order=fixed!==null&&BROKERS[+fixed]?[+fixed]:[0,1];
+    let c=null,R=null,heard=0,open=false,tries=0,bi=0,started=Date.now();
+    const send=async(k,d,qos=1)=>{if(!c||!R)return;try{c.publish(R.base+'/h',await R.seal({f:me,k,d}),{qos})}catch(e){}};
+    const go=async()=>{
+      tries++;h.onStatus('server',tries);
+      if(!R)try{R=await room(code)}catch(e){h.onStatus('error');return}
+      try{c=await dial(BROKERS[order[bi%order.length]])}catch(e){bi++;setTimeout(go,1500);return}
+      started=Date.now();
+      c.on('message',async(t,buf)=>{let m;try{m=await R.open(buf)}catch(e){return}
+        heard=Date.now();
+        if(!open){open=true;h.onStatus('open')}
+        if(m.k==='msg')h.onData(m.d)});
+      c.on('connect',()=>c.subscribe(R.base+'/p/'+me,{qos:1}));
+      await new Promise(r=>c.subscribe(R.base+'/p/'+me,{qos:1},r));
+      h.onStatus('tv',tries);send('ping',null,0);
     };
-    const retry=()=>{if(dead)return;h.onStatus('lost');clearTimeout(timer);timer=setTimeout(start,2500)};
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!conn||!conn.open))start()});
-    start();
-    return{send:d=>{if(conn&&conn.open)try{conn.send(d)}catch(e){}},reconnect:start};
+    setInterval(()=>{
+      if(!c)return;send('ping',null,0);
+      const now=Date.now();
+      if(open&&now-heard>12000){open=false;h.onStatus('lost',++tries)}
+      // never heard the TV on this relay: try the other one
+      if(!open&&!heard&&now-started>8000&&order.length>1){h.onStatus('nohost',tries);try{c.end(true)}catch(e){}c=null;bi++;tries++;go()}
+    },4000);
+    addEventListener('pagehide',()=>send('bye',null,0));
+    go();
+    return{send:d=>send('msg',d)};
   };
 }
+
 
 /* ======================================================
    HOST (TV)
@@ -253,7 +289,7 @@ function host(){
     set:{write:+(store.get('dr-tw')||45),draw:+(store.get('dr-td')||80),guess:+(store.get('dr-tg')||40)},theme:store.get('dr-theme')||''};
   const links=new Map(); // link.id -> player id
   const app=$('#app');
-  const joinURL=()=>{const u=new URL(location.href);u.search='';u.hash='';return u.href+'?join='+G.code+(LOCAL?'&local=1':'')};
+  const joinURL=()=>{const u=new URL(location.href);u.search='';u.hash='';return u.href+'?join='+G.code+(LOCAL?'&local=1':'')+(T.broker?'&b='+T.broker:'')};
   const P=id=>G.players.find(p=>p.id===id);
   const N=()=>G.order.length;
   const stepKind=s=>s===0?'write':(s%2?'draw':'guess');
@@ -502,7 +538,7 @@ function host(){
     for(let tries=0;tries<5;tries++){
       const code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
       try{G.code=await T.listen(code,handlers);viewLobby();return}
-      catch(e){if(!(e&&e.type==='unavailable-id')){shell(`<div class="phase"><h1 class="fun">Can't open a room</h1><h2>${esc(e&&e.message||'Connection failed')}. Check the internet connection and reload.</h2><button class="pri bigbtn" onclick="location.reload()">Try again</button></div>`);return}}
+      catch(e){{shell(`<div class="phase"><h1 class="fun">Can't open a room</h1><h2>${esc(e&&e.message||'Connection failed')}. Check the internet connection and reload.</h2><button class="pri bigbtn" onclick="location.reload()">Try again</button></div>`);return}}
     }
   }
   boot();
@@ -540,16 +576,19 @@ function phone(){
       const u=new URL(location.href);u.searchParams.set('join',c);history.replaceState(null,'',u);
       connect();};
   }
-  function connecting(text){app.innerHTML=`<div class="ph"><div class="center"><div class="logo fun" style="font-size:34px">${LOGO}Doodle Relay</div><h1 class="fun">${esc(text)}</h1>${AMBIENT}<button id="back">Change name or code</button></div></div>`;$('#back').onclick=()=>{link=null;joinForm()}}
+  function connecting(text){app.innerHTML=`<div class="ph"><div class="center"><div class="logo fun" style="font-size:34px">${LOGO}Doodle Relay</div><h1 class="fun">${esc(text)}</h1><p class="muted" id="cstat" style="font-size:17px;max-width:30em">Starting…</p>${AMBIENT}<button id="back">Change name or code</button></div></div>`;$('#back').onclick=()=>{link=null;joinForm()}}
 
   function connect(){
     connecting('Joining room '+code+'…');
     let helloSent=false;
     link=T.connect(code,{
-      onStatus(s){status=s;
-        if(s==='open'){link.send({t:'hello',pid,name});helloSent=true}
-        else if(s==='nohost'&&!S)connecting("Can't find room "+code+". Check the code on the TV.");
-        else if(s==='lost'&&S){const t=$('#timer');} },
+      onStatus(s,n){status=s;
+        if(s==='open'){link.send({t:'hello',pid,name});helloSent=true;const b=$('#netbar');if(b)b.remove();return}
+        const msg={server:'Reaching the game server…',tv:'Connecting to the TV…',nohost:"Can't find room "+code+". Check the code on the TV and that the TV page is still open.",lost:'Connection dropped, retrying…',error:"The game didn't load fully. Reload this page."}[s]||'Connecting…';
+        const hint=n>=3?' If this keeps happening, try switching between Wi-Fi and mobile data.':'';
+        if(!S){const el=$('#cstat');if(el)el.textContent=msg+(n>1?` (try ${n})`:'')+hint}
+        else{let b=$('#netbar');if(!b){b=document.createElement('div');b.id='netbar';b.className='netbar';document.body.appendChild(b)}b.textContent=msg+hint}
+      },
       onData(d){if(!d||typeof d!=='object')return;
         if(d.t==='kicked'){S=null;viewKey='';joinForm('The host removed you from the room.');return}
         if(d.t==='full'){joinForm('That room is full (12 players).');return}
@@ -630,15 +669,15 @@ function phone(){
     const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*800),Math.round((e.clientY-r.top)/r.height*600)]};
     cv.onpointerdown=e=>{if(submitted)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=pt(e);pad.cur={c:pad.color,w:pad.size,p:[x,y]};redraw()};
     cv.onpointermove=e=>{if(!pad.cur)return;e.preventDefault();let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];
-      for(const ev of evs){const[x,y]=pt(ev);const p=pad.cur.p;const dx=x-p[p.length-2],dy=y-p[p.length-1];if(dx*dx+dy*dy>=9)p.push(x,y)}
+      for(const ev of evs){const[x,y]=pt(ev);const p=pad.cur.p;const dx=x-p[p.length-2],dy=y-p[p.length-1];if(dx*dx+dy*dy>=9&&(pad.pts=(pad.pts||0)+1)<15000)p.push(x,y)}
       // incremental draw of last segment
       const p=pad.cur.p,n=p.length;if(n>=4){const s=W/800;ctx.strokeStyle=pad.cur.c;ctx.lineWidth=pad.cur.w*s;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(p[n-4]*s,p[n-3]*s);ctx.lineTo(p[n-2]*s,p[n-1]*s);ctx.stroke()}};
     const end=()=>{if(!pad.cur)return;if(pad.strokes.length<600)pad.strokes.push(pad.cur);pad.cur=null;redraw()};
     cv.onpointerup=end;cv.onpointercancel=end;cv.onpointerleave=end;
     $('#sw').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;pad.color=b.dataset.c;app.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b))};
     app.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{pad.size=+b.dataset.s;app.querySelectorAll('.sz').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-    $('#undo').onclick=()=>{pad.strokes.pop();redraw()};
-    $('#clr').onclick=()=>{if(!pad.strokes.length)return;pad.lastClear=pad.strokes;pad.strokes=[];redraw()};
+    $('#undo').onclick=()=>{const k=pad.strokes.pop();if(k)pad.pts-=k.p.length/2;redraw()};
+    $('#clr').onclick=()=>{pad.strokes=[];pad.pts=0;redraw()};
     $('#done').onclick=sendDraw;
     const ro=new ResizeObserver(size);ro.observe(cv);
   }
