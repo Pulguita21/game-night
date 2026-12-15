@@ -1,10 +1,15 @@
-# Doodle Relay
+# Game Night
 
-A draw-and-guess party game for a TV and phones.
+Party games for a TV and phones. Open a game on the computer connected to the TV; friends scan the QR code and play from their phones. No apps, no accounts.
 
-1. Open the game on a computer connected to the TV.
-2. Friends scan the QR code on screen and type their names.
-3. Everyone writes a starter word, then it's passed along: draw it, guess it, draw that...
-4. Watch every chain unfold on the TV at the end.
+| Folder | Game |
+| --- | --- |
+| `doodle-relay/` | Doodle Relay: write, draw and guess chains |
+| `paint-pile/` | Paint Pile: match colors and numbers |
+| `poker-night/` | Poker Night: Texas Hold'em with play chips |
+| `casino-night/` | Casino Night: blackjack, roulette and dice with play chips |
+| `couch-crew/` | Couch Crew pack: Odd Brush Out, Tall Tales, Mole Hunt, Cup & Bluff, Thin Ice |
 
-Phones and the TV pass messages through a free public relay (MQTT over secure WebSockets). Messages are encrypted with a key made from the room code, and nothing is stored.
+The root `index.html` is the game menu.
+
+Phones and the TV pass messages through a free public relay (MQTT over secure WebSockets). Messages are encrypted with a key made from the room code, and nothing is stored. Play chips only, never real money.
