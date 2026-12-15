@@ -108,6 +108,12 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .ph .bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .ph .bar .me{display:flex;align-items:center;gap:8px;font-weight:700;background:none;border:1px dashed var(--line);padding:0 10px 0 4px;min-height:40px;border-radius:999px;color:var(--ink)}
 .ph .bar .me svg{color:var(--ink-3)}
+.ideas{display:grid;gap:8px}
+.idea{display:flex;align-items:center;gap:10px;text-align:left;min-height:52px}
+.idea small{flex:none;width:62px;font-size:13px;font-weight:800;border-radius:999px;padding:2px 0;text-align:center;color:#fff}
+.idea b{font-size:18px}
+.lv0 small{background:#3aa676}.lv1 small{background:#e8a23a}.lv2 small{background:#d8473a}
+.idea[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:30}
 .ph .bar .me i{width:26px;height:26px;border-radius:50%;display:inline-block}
 .ph .bar .sp{flex:1}
@@ -168,6 +174,8 @@ const COLORS=['#e85d4a','#2f7fd8','#e8a23a','#3aa676','#9b59d0','#e0559a','#14a3
 const INK=['#1b1b1b','#ffffff','#e53935','#fb8c00','#fdd835','#43a047','#0e9f8e','#1e88e5','#8e24aa','#ec6aa0','#8d6e63','#9e9e9e'];
 const SIZES=[4,10,22,44];
 const IDEAS=["cat", "dog", "house", "tree", "sun", "moon", "star", "car", "bus", "boat", "fish", "bird", "apple", "banana", "pizza", "ice cream", "cake", "flower", "snowman", "rocket", "robot", "ghost", "rainbow", "umbrella", "hat", "shoe", "glasses", "guitar", "drum", "ball", "balloon", "kite", "train", "airplane", "bicycle", "castle", "dragon", "dinosaur", "snake", "spider", "turtle", "rabbit", "elephant", "giraffe", "monkey", "lion", "penguin", "owl", "frog", "horse", "cow", "pig", "duck", "bee", "butterfly", "cactus", "mushroom", "volcano", "island", "mountain", "beach", "clock", "phone", "computer", "lamp", "chair", "bed", "door", "key", "crown", "sword", "pirate", "king", "baby", "tooth", "eye", "hand", "heart", "cloud", "lightning", "fire", "tornado", "egg", "cookie", "hot dog", "taco", "burger", "carrot", "pumpkin", "candle", "gift", "bell", "teddy bear", "sock", "toothbrush", "book", "pencil", "camera", "bridge", "tent", "whale", "octopus", "shark", "crab", "snail", "worm", "ladder", "broom", "witch", "alien", "mermaid", "unicorn", "angel", "skateboard", "football", "soccer ball", "basketball", "sleeping", "dancing", "swimming", "fishing", "crying", "laughing"];
+const IDEAS_MED=["cat wearing a hat", "dog on a skateboard", "pizza with legs", "snowman melting", "fish in a bowl", "house on fire", "tree with apples", "car with wings", "robot dancing", "ghost eating ice cream", "frog on a log", "bird in a cage", "cake with candles", "spider on a web", "monkey eating a banana", "pirate ship", "rainy day", "birthday party", "camping trip", "shark with sunglasses", "giraffe in a car", "king on a throne", "mermaid singing", "dragon sleeping", "baby crying", "alien spaceship", "dinosaur egg", "bee on a flower", "penguin sliding", "lion roaring", "witch on a broom", "cowboy on a horse", "snail racing", "owl reading a book", "teddy bear picnic", "cactus in a pot", "clown juggling", "boat in a storm", "astronaut on the moon", "burger with fries"];
+const IDEAS_HARD=["monday morning", "a dragon with hiccups", "lost in the supermarket", "the floor is lava", "a cat stuck in a tree", "grandma on a skateboard", "a very nervous volcano", "alien at a barbecue", "the moon eating cheese", "a shark at the dentist", "ninja librarian", "superhero laundry day", "ghost learning to drive", "wizard losing their keys", "a bee doing taxes", "yeti at the beach", "toaster with feelings", "haircut gone wrong", "robot falling in love", "dinosaur at prom", "zombie gardener", "unicorn traffic jam", "a cloud that rains soup", "first day of school", "hot dog on a date", "bigfoot taking a selfie", "rubber duck army", "alarm clock rebellion", "dancing broccoli", "a whale in a bathtub", "time travel", "homesick", "stage fright", "sugar rush", "brain freeze", "déjà vu", "daydreaming", "jet lag", "beginner's luck", "the last cookie"];
 // English <-> Spanish hint for prompts and guesses (free MyMemory service; only the word itself is sent)
 const trCache={};
 async function translate(text){
@@ -685,7 +693,7 @@ function host(){
       else if(d.t==='start'&&p.vip&&G.phase==='done')startGame();
       else if(d.t==='next'&&p.vip)revealNext();
       else if(d.t==='react'&&(G.phase==='reveal'||G.phase==='done')){const now=Date.now();if(now-(p.lastR||0)<700)return;p.lastR=now;
-        const f=document.createElement('div');f.className='float';f.textContent=`${['Ha!','LOL','Wow','No way!','Genius','Huh?'][Math.max(0,Math.min(5,d.i|0))]} · ${p.name}`;f.style.left=(5+Math.random()*80)+'vw';document.body.appendChild(f);SND.laugh();setTimeout(()=>f.remove(),3100)}
+        const f=document.createElement('div');f.className='float';f.textContent=`${['Ha!','LOL','Wow','No way!','Genius','Huh?'][Math.max(0,Math.min(5,d.i|0))]} · ${p.name}`;f.style.left=(5+Math.random()*80)+'vw';document.body.appendChild(f);setTimeout(()=>f.remove(),3100)}
     }
   };
 
@@ -775,8 +783,11 @@ function phone(){
     }else if(v==='write'){
       app.innerHTML=`<div class="ph">${bar()}<div class="card"><h2>Round 1: write a starter</h2><h1 class="fun">Pick something to draw</h1><p class="muted" style="margin:0">A word, a phrase, a silly scene. It'll be passed along the couch.</p>
         <input id="tx" maxlength="60" placeholder="e.g. a cat stuck in a tree" autocomplete="off" enterkeyhint="done">
-        <div class="row"><button id="idea" type="button">Inspire me</button><button id="ok" class="pri">Lock it in</button></div></div></div>`;
-      $('#idea').onclick=()=>{$('#tx').value=IDEAS[Math.floor(Math.random()*IDEAS.length)]};
+        <div class="row"><button id="idea" type="button">Inspire me</button><button id="ok" class="pri">Lock it in</button></div><div class="ideas" id="ideas" hidden></div></div></div>`;
+      const pick=a=>a[Math.floor(Math.random()*a.length)];
+      $('#idea').onclick=()=>{const box=$('#ideas');box.hidden=false;$('#idea').textContent='More ideas';
+        box.innerHTML=[['Easy',IDEAS],['Medium',IDEAS_MED],['Hard',IDEAS_HARD]].map(([l,a],i)=>`<button type="button" class="idea lv${i}"><small>${l}</small><b>${esc(pick(a))}</b></button>`).join('');
+        box.querySelectorAll('.idea').forEach(b=>b.onclick=()=>{$('#tx').value=b.querySelector('b').textContent;box.querySelectorAll('.idea').forEach(x=>x.setAttribute('aria-pressed',x===b))})};
       $('#ok').onclick=()=>sendText($('#tx').value);
       $('#tx').onkeydown=e=>{if(e.key==='Enter')sendText($('#tx').value)};
     }else if(v==='guess'){
