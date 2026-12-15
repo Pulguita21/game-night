@@ -17,6 +17,7 @@
 .g-mole{--g:#2f7d46;--g-soft:#dcefe1}
 .g-dice{--g:#c0392b;--g-soft:#f9dedb}
 .g-ice{--g:#1f86b8;--g-soft:#d9eef8}
+.g-likely{--g:#d6336c;--g-soft:#fbdfe9}
 :root.th-dark .g-brush,:root:not([class*=th-]) .g-brush{}
 @media (prefers-color-scheme:dark){:root:not([class*=th-]) body[class*=g-]{--g-soft:color-mix(in srgb,var(--g) 22%,var(--surface))}}
 :root.th-dark body[class*=g-]{--g-soft:color-mix(in srgb,var(--g) 22%,var(--surface))}

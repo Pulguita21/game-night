@@ -87,4 +87,10 @@ Object.assign(I18N,{
 'Play {n} as {k}':'Jugar {n} como {k}','Pick cards to play':'Elige cartas para jugar','Uh oh, you were wrong. Stepping onto the ice… ({n} in 6)':'Uy, te equivocaste. Avanzas sobre el hielo… ({n} entre 6)',
 '{p} was wrong. Watch the ice…':'{p} se equivocó. Mira el hielo…','Splash! You fell through.':'¡Chapuzón! Te hundiste.','Phew! The ice held.':'¡Uf! El hielo aguantó.','{p} fell through!':'¡{p} se hundió!','The ice held for {p}.':'El hielo aguantó a {p}.',
 'You fell through the ice!':'¡Te hundiste en el hielo!','Dry off and watch the rest on the TV.':'Sécate y mira el resto en la tele.','{p} is the last one standing!':'¡{p} es el último en pie!','The ice held for them':'El hielo le aguantó',
+// Most Likely To
+'Who in the room would most likely… Point a finger!':'¿Quién del grupo sería el más probable…? ¡Señala!','Voting time':'Tiempo para votar','Show who voted for whom':'Mostrar quién votó a quién','No (secret votes)':'No (votos secretos)',
+'12 rounds':'12 rondas','16 rounds':'16 rondas','Skip question':'Saltar pregunta','Who is most likely to…':'¿Quién tiene más probabilidades de…','Vote on your phone. You can pick yourself!':'Vota en tu teléfono. ¡Puedes elegirte a ti mismo!',
+'The room says: {p}!':'El grupo dice: ¡{p}!',"It's a tie: {p}":'Empate: {p}','Nobody voted!':'¡Nadie votó!','1 vote':'1 voto','{n} votes':'{n} votos','Best at reading the room':'Quién mejor conoce al grupo',
+'Vote locked in!':'¡Voto registrado!','You picked {p}.':'Elegiste a {p}.','Pick someone':'Elige a alguien','you':'tú','1 person picked you!':'¡1 persona te eligió!','{n} people picked you!':'¡{n} personas te eligieron!',
+'Nobody picked you this time.':'Esta vez nadie te eligió.','You read the room: +1':'Conoces al grupo: +1','No point this round':'Sin punto esta ronda',
 });
