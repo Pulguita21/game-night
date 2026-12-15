@@ -2,13 +2,15 @@
    berries or pinecones). Players lay 1-3 cards face down and claim they're all that treat. The next player can call
    "Bluff!". Whoever was wrong steps out further on the ice: every step makes it likelier to break. */
 (()=>{
-const FISH={T:{en:'Acorn',p:'Acorns',es:'Bellota',c:'#8d5a2b'},S:{en:'Berry',p:'Berries',es:'Baya',c:'#c2185b'},P:{en:'Pinecone',p:'Pinecones',es:'Piña de pino',c:'#6d4c2f'},L:{en:'Golden Snowflake',p:'Golden Snowflakes',es:'Copo dorado',c:'#d4a017'}};
+const FISH={T:{en:'Acorn',p:'Acorns',es:'Bellota',ps:'Bellotas',c:'#8d5a2b'},S:{en:'Berry',p:'Berries',es:'Baya',ps:'Bayas',c:'#c2185b'},P:{en:'Pinecone',p:'Pinecones',es:'Piña de pino',ps:'Piñas de pino',c:'#6d4c2f'},L:{en:'Golden Snowflake',p:'Golden Snowflakes',es:'Copo dorado',ps:'Copos dorados',c:'#d4a017'}};
 const fishSVG=k=>({
   T:`<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M18 16c0-8 24-8 24 0z" fill="#6d4c2f"/><path d="M18 15h24v3H18z" fill="#5a3d22"/><path d="M30 6v-4" stroke="#5a3d22" stroke-width="3" stroke-linecap="round"/><path d="M20 18h20c0 10-4 18-10 20-6-2-10-10-10-20z" fill="#b07a3e"/><path d="M24 22c1 6 3 10 5 12" stroke="#fff6" stroke-width="2" fill="none"/></svg>`,
   S:`<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M30 10c4-6 10-6 14-4-4 1-8 3-10 6z" fill="#3aa676"/><circle cx="22" cy="24" r="9" fill="#c2185b"/><circle cx="36" cy="22" r="9" fill="#d81b60"/><circle cx="29" cy="31" r="8" fill="#ad1457"/><circle cx="19" cy="21" r="2" fill="#fff9"/><circle cx="33" cy="19" r="2" fill="#fff9"/><path d="M29 16l1-6" stroke="#3aa676" stroke-width="2"/></svg>`,
   P:`<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M30 2c8 4 12 14 12 22s-6 14-12 14-12-6-12-14 4-18 12-22z" fill="#8d5a2b"/><path d="M20 14h20M18 22h24M19 30h22M26 6l-6 30M34 6l6 30M30 2v36" stroke="#5a3d22" stroke-width="1.6" fill="none"/></svg>`,
   L:`<svg viewBox="0 0 60 40" aria-hidden="true"><g stroke="#d4a017" stroke-width="3.4" stroke-linecap="round"><path d="M30 3v34M15 11l30 18M45 11L15 29"/><path d="M30 9l-4-4M30 9l4-4M30 31l-4 4M30 31l4 4M19 13l-5 0M19 13l-1-5M41 27l5 0M41 27l1 5M41 13l5 0M41 13l1-5M19 27l-5 0M19 27l-1 5" stroke-width="2.4"/></g><circle cx="30" cy="20" r="4" fill="#f4c542"/></svg>`}[k]);
 const card=(k,cls='',w)=>k?`<div class="fcard ${cls}"${w?` style="--w:${w}px"`:''}>${fishSVG(k)}<span>${FISH[k].en}</span></div>`:`<div class="fcard back ${cls}"${w?` style="--w:${w}px"`:''}></div>`;
+const ONE=k=>LANG==='es'?FISH[k].es:FISH[k].en,MANY=k=>LANG==='es'?FISH[k].ps:FISH[k].p,NK=(k,n)=>(n===1?ONE(k):MANY(k)).toLowerCase();
+const CNAME=i=>{const c=CRIT[i%CRIT.length];return LANG==='es'?c[1]:c[0]};
 const CRIT=[['Otter','Nutria','#8d6e63','round'],['Moose','Alce','#6d4c41','antler'],['Arctic hare','Liebre ártica','#b0bec5','long'],['Lynx','Lince','#c49a6c','point'],['Walrus','Morsa','#a1887f','none'],['Beaver','Castor','#795548','round'],['Snowy owl','Búho nival','#cfd8dc','tuft'],['Fox','Zorro','#e07b39','point']];
 function critter(i,size=64){
   const [, ,c,e]=CRIT[i%CRIT.length];
@@ -67,7 +69,7 @@ function create(ctx,roster,set){
     const a=alive();
     if(a.length<=1){
       const rest=G.order.filter(id=>id!==a[0]).sort((x,y)=>(G.outAt[y]||0)-(G.outAt[x]||0));
-      ctx.over({title:`${name(a[0])} is the last one standing!`,sub:'The ice held for them',rows:[a[0],...rest].map((id,i)=>({id,score:i===0?'Winner':'#'+(i+1),win:i===0}))});return}
+      ctx.over({title:'{p} is the last one standing!',v:{p:name(a[0])},sub:'The ice held for them',rows:[a[0],...rest].map((id,i)=>({id,score:i===0?'Winner':'#'+(i+1),win:i===0}))});return}
     deal(G.res.loser);ctx.draw();ctx.push();
   }
   function auto(){
@@ -77,29 +79,29 @@ function create(ctx,roster,set){
   }
   const floes=()=>`<div class="floes">${G.order.map(id=>{const out=G.out[id]&&!(G.phase==='reveal'&&G.res.loser===id&&G.res.stage<2);
     const n=G.cracks[id];
-    return`<div class="floe ${G.phase==='play'&&id===curId()?'turn':''} ${out?'out':''} ${G.phase==='reveal'&&G.res.loser===id&&G.res.stage===2?'shake':''}">${crackSVG(n)}${critter(G.crit[id])}<b>${esc(name(id))}${P(id)&&!P(id).connected?' <em class="muted" style="font-size:14px">(away)</em>':''}</b>
-      <small>${out?'Fell through!':`${CRIT[G.crit[id]%CRIT.length][0]} · ${G.hand[id]?G.hand[id].length:0} cards`}</small>
-      <div class="cracks" title="Cracks">${Array.from({length:6},(_,j)=>`<span class="${j<n?'on':''}"></span>`).join('')}</div></div>`}).join('')}</div>`;
+    return`<div class="floe ${G.phase==='play'&&id===curId()?'turn':''} ${out?'out':''} ${G.phase==='reveal'&&G.res.loser===id&&G.res.stage===2?'shake':''}">${crackSVG(n)}${critter(G.crit[id])}<b>${esc(name(id))}${P(id)&&!P(id).connected?` <em class="muted" style="font-size:14px">(${t('away')})</em>`:''}</b>
+      <small>${out?t('Fell through!'):`${CNAME(G.crit[id])} · ${t('{n} cards',{n:G.hand[id]?G.hand[id].length:0})}`}</small>
+      <div class="cracks" title="${t('Cracks')}">${Array.from({length:6},(_,j)=>`<span class="${j<n?'on':''}"></span>`).join('')}</div></div>`}).join('')}</div>`;
   return{
     start(){deal(pick(roster))},
     destroy(){clearTimeout(G.t)},
     render(){
-      const es=ctx.es;const T=FISH[G.table];
-      const head=`<div class="topline"><span class="pill" style="font-size:18px">Round ${G.round}</span><span class="sp"></span>${G.phase==='play'?ctx.clock():''}${G.phase==='reveal'&&G.res.stage===2?`<button class="pri bigbtn" id="next">${alive().length<=1?'See the winner':'Next round'}</button>`:''}</div>`;
+      const K=G.table;
+      const head=`<div class="topline"><span class="pill" style="font-size:18px">${t('Round {n}',{n:G.round})}</span><span class="sp"></span>${G.phase==='play'?ctx.clock():''}${G.phase==='reveal'&&G.res.stage===2?`<button class="pri bigbtn" id="next">${t(alive().length<=1?'See the winner':'Next round')}</button>`:''}</div>`;
       const table=`<div class="lake" style="display:flex;align-items:center;gap:26px;justify-content:center;flex-wrap:wrap;width:min(100%,1000px)">
-        <div style="text-align:center"><div class="fun" style="font-size:20px">Today's treat</div>${card(G.table,'',110)}<div class="fun" style="font-size:28px">${T.p}${es?`<div class="tr">${T.es}</div>`:''}</div></div>
-        <div style="text-align:center;min-width:260px"><div class="fun" style="font-size:20px">Stash: ${G.pile} card${G.pile===1?'':'s'}</div>
-          ${G.phase==='reveal'?`<div class="pile">${G.res.cards.map(k=>card(k,k===G.table||k==='L'?'good':'bad',80)).join('')}</div>`:G.last?`<div class="pile">${G.last.cards.map(()=>card(null,'',70)).join('')}</div><div class="fun" style="font-size:24px">${esc(name(G.last.by))} says: ${G.last.cards.length} ${G.last.cards.length===1?T.en:T.p}</div>`:'<div class="fun" style="font-size:24px;opacity:.7">Nothing played yet</div>'}</div></div>`;
+        <div style="text-align:center"><div class="fun" style="font-size:20px">${t("Today's treat")}</div>${card(G.table,'',110)}<div class="fun" style="font-size:28px">${MANY(K)}</div></div>
+        <div style="text-align:center;min-width:260px"><div class="fun" style="font-size:20px">${t(G.pile===1?'Stash: 1 card':'Stash: {n} cards',{n:G.pile})}</div>
+          ${G.phase==='reveal'?`<div class="pile">${G.res.cards.map(k=>card(k,k===G.table||k==='L'?'good':'bad',80)).join('')}</div>`:G.last?`<div class="pile">${G.last.cards.map(()=>card(null,'',70)).join('')}</div><div class="fun" style="font-size:24px">${t('{p} says: {n} {k}',{p:esc(name(G.last.by)),n:G.last.cards.length,k:NK(K,G.last.cards.length)})}</div>`:`<div class="fun" style="font-size:24px;opacity:.7">${t('Nothing played yet')}</div>`}</div></div>`;
       if(G.phase==='play'){const c=curId();
         return`${head}<div class="stage" style="gap:16px">${table}
-          <h1 style="font-size:clamp(28px,3vw,52px)"><span style="color:${P(c)?.color}">${esc(name(c))}</span>${G.forced?` has no cards left to play… must call “Bluff!”`:G.last?`: play cards, or call “Bluff!” on ${esc(name(G.last.by))}`:': play 1 to 3 cards'}</h1>
+          <h1 style="font-size:clamp(28px,3vw,52px)">${t(G.forced?'{p} has no cards left to play… must call “Bluff!”':G.last?'{p}: play cards, or call “Bluff!” on {q}':'{p}: play 1 to 3 cards',{p:`<span style="color:${P(c)?.color}">${esc(name(c))}</span>`,q:G.last?esc(name(G.last.by)):''})}</h1>
           ${floes()}</div>`}
       const R=G.res;
-      const verdict=R.lie?`${esc(name(R.bidder))} was bluffing!`:`${esc(name(R.bidder))} told the truth!`;
-      const stageTxt=R.stage===0?'':R.stage===1?`<h1 class="pop" style="font-size:clamp(30px,3.4vw,56px)">${esc(name(R.loser))} steps further onto the ice… <span style="color:var(--g)">${R.odds} in 6</span> chance it breaks</h1>`
-        :R.broke?`<h1 class="pop" style="color:#d8473a;font-size:clamp(30px,3.4vw,56px)">CRACK! SPLASH! ${esc(name(R.loser))} fell through!</h1>`:`<h1 class="pop" style="color:#3aa676;font-size:clamp(30px,3.4vw,56px)">Creak… the ice holds! ${esc(name(R.loser))} is safe.</h1>`;
+      const verdict=t(R.lie?'{p} was bluffing!':'{p} told the truth!',{p:esc(name(R.bidder))});
+      const stageTxt=R.stage===0?'':R.stage===1?`<h1 class="pop" style="font-size:clamp(30px,3.4vw,56px)">${t('{p} steps further onto the ice… {o} chance it breaks',{p:esc(name(R.loser)),o:`<span style="color:var(--g)">${t('{n} in 6',{n:R.odds})}</span>`})}</h1>`
+        :R.broke?`<h1 class="pop" style="color:#d8473a;font-size:clamp(30px,3.4vw,56px)">${t('CRACK! SPLASH! {p} fell through!',{p:esc(name(R.loser))})}</h1>`:`<h1 class="pop" style="color:#3aa676;font-size:clamp(30px,3.4vw,56px)">${t('Creak… the ice holds! {p} is safe.',{p:esc(name(R.loser))})}</h1>`;
       return`${head}<div class="stage" style="gap:14px">
-        <div class="banner pop">${esc(name(R.by))} called “Bluff!”: ${verdict}</div>${table}${stageTxt}${floes()}
+        <div class="banner pop">${t('{p} called “Bluff!”:',{p:esc(name(R.by))})} ${verdict}</div>${table}${stageTxt}${floes()}
 </div>`;
     },
     mounted(){const n=$('#next');if(n)n.onclick=next},
@@ -127,31 +129,31 @@ function create(ctx,roster,set){
 
 const phone={
   render(S,api,el){
-    const es=api.es,T=FISH[S.table];
-    const top=`<div class="lake" style="display:flex;align-items:center;gap:12px;padding:12px 14px">${critter(S.crit,48)}<div style="flex:1"><div style="font-size:13px;font-weight:700;opacity:.8">You're the ${esc(S.critName[0])}${es?' · '+esc(S.critName[1]):''}</div>
-      <div class="fun" style="font-size:20px">Today's treat: ${T.p}${es?`<span class="tr" style="display:block">${T.es}</span>`:''}</div>
-      <div class="cracks" style="display:flex;gap:4px;margin-top:4px">${Array.from({length:6},(_,j)=>`<span style="width:18px;height:7px;border-radius:4px;background:${j<S.cracks?'#1f86b8':'#fff'}"></span>`).join('')}<small style="margin-left:6px;font-weight:700">${S.cracks} crack${S.cracks===1?'':'s'}</small></div></div></div>`;
-    const handH=sel=>`<div class="secret" style="background:#0f5f86;padding:10px 10px 14px"><span class="cover">Tap to peek</span><small>Your hand (${S.hand.length}) · Golden Snowflakes count as anything</small><div class="hand">${S.hand.map((k,i)=>`<button class="fcard ${sel&&sel.has(i)?'sel':''}" data-i="${i}">${fishSVG(k)}<span>${FISH[k].en}</span></button>`).join('')||'<small>No cards left</small>'}</div></div>`;
+    const K=S.table,tk=n=>NK(K,n);
+    const top=`<div class="lake" style="display:flex;align-items:center;gap:12px;padding:12px 14px">${critter(S.crit,48)}<div style="flex:1"><div style="font-size:13px;font-weight:700;opacity:.8">${t("You're the {c}",{c:esc(CNAME(S.crit))})}</div>
+      <div class="fun" style="font-size:20px">${t("Today's treat")}: ${MANY(K)}</div>
+      <div class="cracks" style="display:flex;gap:4px;margin-top:4px">${Array.from({length:6},(_,j)=>`<span style="width:18px;height:7px;border-radius:4px;background:${j<S.cracks?'#1f86b8':'#fff'}"></span>`).join('')}<small style="margin-left:6px;font-weight:700">${t(S.cracks===1?'1 crack':'{n} cracks',{n:S.cracks})}</small></div></div></div>`;
+    const handH=sel=>`<div class="secret" style="background:#0f5f86;padding:10px 10px 14px"><span class="cover">${t('Tap to peek')}</span><small>${t('Your hand ({n}) · Golden Snowflakes count as anything',{n:S.hand.length})}</small><div class="hand">${S.hand.map((k,i)=>`<button class="fcard ${sel&&sel.has(i)?'sel':''}" data-i="${i}">${fishSVG(k)}<span>${ONE(k)}</span></button>`).join('')||`<small>${t('No cards left')}</small>`}</div></div>`;
     if(S.v==='play'){
-      if(!S.my){el.innerHTML=`${top}${handH()}<div class="center"><h1 style="font-size:26px">${esc(S.who)}'s turn</h1>${S.last?`<p class="muted" style="font-size:17px">${S.last.mine?'You':esc(S.last.by)} played ${S.last.n} ${S.last&&S.last.n===1?T.en.toLowerCase():T.p.toLowerCase()}.</p>`:''}</div>`;phone._hid(el,api);return}
-      if(S.forced){el.innerHTML=`${top}<div class="center"><h1>You're out of cards to play</h1><p class="muted" style="font-size:18px">${esc(S.last.by)} played ${S.last.n} ${S.last&&S.last.n===1?T.en.toLowerCase():T.p.toLowerCase()}. You must check them.</p><button class="warn wide" id="call">Bluff!</button></div>`;
+      if(!S.my){el.innerHTML=`${top}${handH()}<div class="center"><h1 style="font-size:26px">${t("{p}'s turn",{p:esc(S.who)})}</h1>${S.last?`<p class="muted" style="font-size:17px">${t(S.last.mine?'You played {n} {k}.':'{p} played {n} {k}.',{p:esc(S.last.by),n:S.last.n,k:tk(S.last.n)})}</p>`:''}</div>`;phone._hid(el,api);return}
+      if(S.forced){el.innerHTML=`${top}<div class="center"><h1>${t("You're out of cards to play")}</h1><p class="muted" style="font-size:18px">${t('{p} played {n} {k}.',{p:esc(S.last.by),n:S.last.n,k:tk(S.last.n)})} ${t('You must check them.')}</p><button class="warn wide" id="call">${t('Bluff!')}</button></div>`;
         el.querySelector('#call').onclick=e=>{e.target.disabled=true;api.sure({a:'call',r:S.r})};return}
       const sel=new Set();
       const draw=()=>{
-        el.innerHTML=`${top}<h1 style="font-size:26px">Your turn!</h1>${S.last&&!S.last.mine?`<div class="card" style="padding:10px 14px"><b>${esc(S.last.by)} played ${S.last.n} ${S.last&&S.last.n===1?T.en.toLowerCase():T.p.toLowerCase()}.</b> Believe them?</div><button class="warn wide" id="call">Bluff! Flip their cards</button>`:''}
-          ${handH(sel)}<p class="muted" style="margin:0;text-align:center">Tap 1 to 3 cards. You'll claim they're all ${T.p.toLowerCase()}.</p>
-          <button class="pri wide" id="play" ${sel.size?'':'disabled'}>${sel.size?`Play ${sel.size} as ${sel.size===1?T.en.toLowerCase():T.p.toLowerCase()}`:'Pick cards to play'}</button>`;
+        el.innerHTML=`${top}<h1 style="font-size:26px">${t('Your turn!')}</h1>${S.last&&!S.last.mine?`<div class="card" style="padding:10px 14px"><b>${t('{p} played {n} {k}.',{p:esc(S.last.by),n:S.last.n,k:tk(S.last.n)})}</b> ${t('Believe them?')}</div><button class="warn wide" id="call">${t('Bluff! Flip their cards')}</button>`:''}
+          ${handH(sel)}<p class="muted" style="margin:0;text-align:center">${t("Tap 1 to 3 cards. You'll claim they're all {k}.",{k:tk(2)})}</p>
+          <button class="pri wide" id="play" ${sel.size?'':'disabled'}>${sel.size?t('Play {n} as {k}',{n:sel.size,k:tk(sel.size)}):t('Pick cards to play')}</button>`;
         el.querySelectorAll('[data-i]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const i=+b.dataset.i;if(sel.has(i))sel.delete(i);else if(sel.size<3)sel.add(i);draw()});
         el.querySelector('#play').onclick=()=>{if(!sel.size)return;el.querySelectorAll('button').forEach(b=>b.disabled=true);api.sure({a:'play',idx:[...sel],r:S.r})};
         const c=el.querySelector('#call');if(c)c.onclick=()=>{el.querySelectorAll('button').forEach(b=>b.disabled=true);api.sure({a:'call',r:S.r})};
       };
       draw();
     }else if(S.v==='rev'){
-      const msg=S.stage<2?(S.loser?`Uh oh, you were wrong. Stepping onto the ice… (${S.odds} in 6)`:`${esc(S.loserName)} was wrong. Watch the ice…`):(S.loser?(S.broke?'Splash! You fell through.':'Phew! The ice held.'):(S.broke?`${esc(S.loserName)} fell through!`:`The ice held for ${esc(S.loserName)}.`));
-      el.innerHTML=`${top}<div class="center"><h1>${msg}</h1><p class="muted">Look at the TV!</p>${S.stage===2&&S.me.vip?'<button class="pri wide" id="nx">Next round</button>':''}</div>`;
+      const msg=t(S.stage<2?(S.loser?'Uh oh, you were wrong. Stepping onto the ice… ({n} in 6)':'{p} was wrong. Watch the ice…'):(S.loser?(S.broke?'Splash! You fell through.':'Phew! The ice held.'):(S.broke?'{p} fell through!':'The ice held for {p}.')),{n:S.odds,p:esc(S.loserName)});
+      el.innerHTML=`${top}<div class="center"><h1>${msg}</h1><p class="muted">${t('Look at the TV!')}</p>${S.stage===2&&S.me.vip?`<button class="pri wide" id="nx">${t('Next round')}</button>`:''}</div>`;
       const n=el.querySelector('#nx');if(n)n.onclick=()=>{n.disabled=true;api.send({a:'next'})};
     }else{
-      el.innerHTML=`<div class="center"><h1>You fell through the ice!</h1><p class="muted" style="font-size:18px">Dry off and watch the rest on the TV.</p>${critter(S.crit,140)}</div>`;
+      el.innerHTML=`<div class="center"><h1>${t('You fell through the ice!')}</h1><p class="muted" style="font-size:18px">${t('Dry off and watch the rest on the TV.')}</p>${critter(S.crit,140)}</div>`;
     }
   },
   _hid(el,api){if(api.mem.hid){const s=el.querySelector('.secret');if(s)s.classList.add('hidden')}}
@@ -159,5 +161,6 @@ const phone={
 registerGame({id:'ice',name:'Thin Ice',tag:'Bluff your cards. Wrong calls crack the ice.',players:[2,6],art:ART,
   how:['Each round names <b>today\'s treat</b>: acorns, berries or pinecones. Your phone shows your secret hand (Golden Snowflakes count as anything).','On your turn, lay 1 to 3 cards face down and claim they\'re all today\'s treat. Or first call <b>Bluff!</b> on the last player.','Whoever was wrong steps further out on the ice: <b>1 in 6</b> chance it breaks the first time, <b>2 in 6</b> the next, and so on. Last critter standing wins.'],
   settings:[{k:'turn',label:'Time per turn',opts:[[30,'30 sec'],[40,'40 sec'],[60,'60 sec']],def:40}],
+  howEs:['Cada ronda anuncia el <b>premio del día</b>: bellotas, bayas o piñas de pino. Tu teléfono muestra tu mano secreta (los Copos dorados valen como cualquier carta).','En tu turno, pon de 1 a 3 cartas boca abajo y di que todas son el premio del día. O antes grita <b>¡Farol!</b> al jugador anterior.','Quien se equivocó avanza más sobre el hielo: <b>1 entre 6</b> de que se rompa la primera vez, <b>2 entre 6</b> la siguiente, y así. Gana el último animal en pie.'],
   create,phone});
 })();

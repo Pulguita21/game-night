@@ -66,6 +66,7 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .chip{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-size:clamp(16px,1.3vw,22px);font-weight:700}
 .chip i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px}
 .chip.off{opacity:.45}
+.chip small.bot{font-size:12px;font-weight:800;background:var(--surface-2);color:var(--ink-3);border-radius:999px;padding:1px 7px}
 .chip.done{border-color:var(--accent)}
 .chip.done::after{content:"✓";color:var(--accent);font-weight:800;margin-left:2px}
 .chip button{min-height:28px;height:28px;padding:0 8px;border:0;background:none;color:var(--ink-3)}
@@ -156,6 +157,9 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .err{color:#c0392b;font-weight:600}
 .netbar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:#d8473a;color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;z-index:20;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lng{display:inline-flex;gap:0;padding:0;min-height:34px;border-radius:999px;overflow:hidden;font-weight:700;font-size:13px}
+.lng span{padding:6px 10px;color:var(--ink-3)}
+.lng span.on{background:var(--accent);color:#fff}
 </style>
 </head>
 <body class="paper">
@@ -173,6 +177,16 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const COLORS=['#e85d4a','#2f7fd8','#e8a23a','#3aa676','#9b59d0','#e0559a','#14a3a3','#7a5a3a','#5865f2','#c0392b','#6b8e23','#ff7f50'];
 const INK=['#1b1b1b','#ffffff','#e53935','#fb8c00','#fdd835','#43a047','#0e9f8e','#1e88e5','#8e24aa','#ec6aa0','#8d6e63','#9e9e9e'];
 const SIZES=[4,10,22,44];
+// language: shared Game Night setting (localStorage gn-lang), built-in translations only
+let LANG=(()=>{const v=store.get('gn-lang');if(v==='es'||v==='en')return v;return /^es/i.test(navigator.language||'')?'es':'en'})();
+document.documentElement.lang=LANG;
+const ES={"Room": "Sala", "Theme": "Tema", "Language": "Idioma", "Auto": "Automático", "Light": "Claro", "White": "Blanco", "Dark": "Oscuro", "Blue": "Azul", "Green": "Verde", "Red": "Rojo", "Pink": "Rosa", "Purple": "Morado", "Sound on": "Sonido sí", "Sound off": "Sonido no", "Full screen": "Pantalla completa", "bot": "bot", "Remove": "Quitar", "sec": "s", "Write it. Draw it. Guess it.": "Escríbelo. Dibújalo. Adivínalo.", "Everyone starts a chain with a word or phrase. It's passed around the couch, swapping between drawing and guessing, until it comes home. Then we watch every chain fall apart on the big screen.": "Cada quien empieza una cadena con una palabra o frase. Pasa de mano en mano por el sofá, alternando entre dibujar y adivinar, hasta volver a casa. Luego vemos cómo cada cadena se desmorona en la pantalla grande.", "1. Write": "1. Escribe", "Each player types a starter word or topic.": "Cada jugador escribe una palabra o tema para empezar.", "2. Draw &amp; guess": "2. Dibuja y adivina", "Draw what you're handed, or guess what the last person drew.": "Dibuja lo que te toque o adivina lo que dibujó la persona anterior.", "3. Reveal": "3. Revela", "See how every starter word changed down the line.": "Mira cómo cambió cada palabra a lo largo de la cadena.", "Players": "Jugadores", "Add 3 bots": "Añadir 3 bots", "Remove bots": "Quitar bots", "Waiting for phones to join…": "Esperando a que se unan los teléfonos…", "Writing time": "Tiempo para escribir", "Drawing time": "Tiempo para dibujar", "Guessing time": "Tiempo para adivinar", "Start game": "Empezar juego", "Best with 3 to 12 players. The first player to join can also start from their phone.": "Mejor con 3 a 12 jugadores. El primer jugador en unirse también puede empezar desde su teléfono.", "The first player to join can also start from their phone.": "El primer jugador en unirse también puede empezar desde su teléfono.", "Scan to join": "Escanea para unirte", "or open the link and enter code": "o abre el enlace y escribe el código", "QR unavailable": "QR no disponible", "Write a starter": "Escribe un inicio", "Draw it!": "¡Dibújalo!", "What is it?": "¿Qué es?", "Type a word or topic on your phone. Keep it secret!": "Escribe una palabra o tema en tu teléfono. ¡Que sea secreto!", "Draw the words on your phone. No letters allowed!": "Dibuja las palabras en tu teléfono. ¡Sin letras!", "Look at the drawing on your phone and guess what it is.": "Mira el dibujo en tu teléfono y adivina qué es.", "Round {a} of {b}": "Ronda {a} de {b}", "started with": "empezó con", "drew": "dibujó", "guessed": "adivinó", "Chain {a} of {b}": "Cadena {a} de {b}", "{n}'s chain": "Cadena de {n}", "Back": "Atrás", "Finish": "Terminar", "Next chain": "Siguiente cadena", "Show next": "Mostrar siguiente", "Press Space or → for next. The first player can also tap Next on their phone.": "Pulsa Espacio o → para avanzar. El primer jugador también puede tocar Siguiente en su teléfono.", "That's a wrap!": "¡Se acabó!", "Play again": "Jugar otra vez", "Back to lobby": "Volver a la sala", "Every chain, start to finish. Click one to replay it, or save it as a picture.": "Cada cadena, de principio a fin. Haz clic en una para repetirla o guárdala como imagen.", "Started as": "Empezó como", "ended as": "terminó como", "ended as a drawing": "terminó como dibujo", "Replay": "Repetir", "Save picture": "Guardar imagen", "Need at least 2 phones connected to start. {n} connected right now. Ask players to open the game on their phone again.": "Se necesitan al menos 2 teléfonos conectados para empezar. Ahora hay {n}. Pide a los jugadores que vuelvan a abrir el juego en su teléfono.", "Ha!": "¡Ja!", "LOL": "XD", "Wow": "¡Guau!", "No way!": "¡No puede ser!", "Genius": "Genio", "Huh?": "¿Qué?", "Opening a room…": "Abriendo una sala…", "Can't open a room": "No se puede abrir una sala", "Connection failed": "Falló la conexión", "Check the internet connection and reload.": "Revisa la conexión a internet y recarga.", "Try again": "Reintentar", "Change your name": "Cambia tu nombre", "Round": "Ronda", "Room code": "Código de sala", "Your name": "Tu nombre", "Name": "Nombre", "Join game": "Unirse", "Look at the TV for the room code.": "Mira el código de sala en la TV.", "Enter the 4-letter code from the TV.": "Escribe el código de 4 letras de la TV.", "Enter your name.": "Escribe tu nombre.", "Starting…": "Iniciando…", "Change name or code": "Cambiar nombre o código", "Joining room {c}…": "Uniéndote a la sala {c}…", "Reaching the game server…": "Conectando con el servidor del juego…", "Connecting to the TV…": "Conectando con la TV…", "Can't find room {c}. Check the code on the TV and that the TV page is still open.": "No se encuentra la sala {c}. Revisa el código en la TV y que la página de la TV siga abierta.", "Connection dropped, retrying…": "Se cortó la conexión, reintentando…", "The game didn't load fully. Reload this page.": "El juego no cargó completo. Recarga esta página.", "Connecting…": "Conectando…", " If this keeps happening, try switching between Wi-Fi and mobile data.": " Si sigue pasando, prueba a cambiar entre Wi-Fi y datos móviles.", "try": "intento", "The host removed you from the room.": "El anfitrión te sacó de la sala.", "That room is full (12 players).": "Esa sala está llena (12 jugadores).", "You're in!": "¡Ya estás dentro!", "You're the first player. Start when everyone is on the TV.": "Eres el primer jugador. Empieza cuando todos salgan en la TV.", "Waiting for the host to start the game.": "Esperando a que el anfitrión empiece el juego.", "Tap your name at the top to change it.": "Toca tu nombre arriba para cambiarlo.", "{n} player in the room": "{n} jugador en la sala", "{n} players in the room": "{n} jugadores en la sala", "Everyone's in, start!": "¡Ya estamos todos, a jugar!", "Round 1: write a starter": "Ronda 1: escribe un inicio", "Pick something to draw": "Elige algo para dibujar", "A word, a phrase, a silly scene. It'll be passed along the couch.": "Una palabra, una frase, una escena loca. Pasará por todo el sofá.", "e.g. a cat stuck in a tree": "p. ej. un gato atrapado en un árbol", "Inspire me": "Dame ideas", "Lock it in": "Listo", "More ideas": "Más ideas", "Easy": "Fácil", "Medium": "Media", "Hard": "Difícil", "Guess the drawing": "Adivina el dibujo", "Submit guess": "Enviar respuesta", "Nice! Sent.": "¡Bien! Enviado.", "Eyes on the TV!": "¡Mira la TV!", "Next": "Siguiente", "Game in progress": "Juego en curso", "You'll be able to join when this game ends and the host goes back to the lobby. Watch the TV in the meantime!": "Podrás unirte cuando termine este juego y el anfitrión vuelva a la sala. ¡Mientras tanto, mira la TV!", "Cancel": "Cancelar", "Save": "Guardar", "Waiting on {w}": "Esperando a {w}", "Passing it along…": "Pasándolo…", "Thanks for playing.": "Gracias por jugar.", "Draw this": "Dibuja esto", "Pen": "Lápiz", "Eraser": "Borrador", "Fill bucket": "Cubeta de relleno", "Crayon": "Crayón", "Spray": "Spray", "Marker": "Marcador", "Neon": "Neón", "Undo": "Deshacer", "Clear all": "Borrar todo", "Done drawing": "Terminé", "Eraser: paints white": "Borrador: pinta de blanco", "Tap an area to fill it": "Toca un área para rellenarla", "Tap again to clear": "Toca otra vez para borrar", "Cleared. Undo brings it back.": "Borrado. Deshacer lo recupera.", "Something went wrong: ": "Algo salió mal: "};
+function L(s,v){let r=LANG==='es'&&ES[s]||s;if(v)r=r.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m);return r}
+function setLang(l){LANG=l==='es'?'es':'en';store.set('gn-lang',LANG);document.documentElement.lang=LANG}
+const IDEAS_ES=["gato", "perro", "casa", "árbol", "sol", "luna", "estrella", "carro", "autobús", "barco", "pez", "pájaro", "manzana", "plátano", "pizza", "helado", "pastel", "flor", "muñeco de nieve", "cohete", "robot", "fantasma", "arcoíris", "paraguas", "sombrero", "zapato", "lentes", "guitarra", "tambor", "pelota", "globo", "papalote", "tren", "avión", "bicicleta", "castillo", "dragón", "dinosaurio", "serpiente", "araña", "tortuga", "conejo", "elefante", "jirafa", "león", "mono", "pato", "vaca", "cerdo", "caballo", "oso", "rana", "tiburón", "pulpo", "ballena", "abeja", "mariposa", "caracol", "corona", "llave", "reloj", "teléfono", "cama", "silla", "taza", "tenedor", "libro", "lápiz", "tijeras", "vela", "regalo", "montaña", "volcán", "isla", "nube", "rayo", "fuego", "sirena", "pirata", "bruja", "calavera", "hamburguesa", "taco", "dona", "sandía", "fresa", "zanahoria", "huevo", "queso", "galleta"];
+const IDEAS_MED_ES=["gato con sombrero", "perro en patineta", "pizza con patas", "muñeco de nieve derritiéndose", "pez en una pecera", "casa en llamas", "árbol con manzanas", "carro con alas", "robot bailando", "fantasma comiendo helado", "rana en un tronco", "pájaro en una jaula", "pastel con velas", "araña en su telaraña", "mono comiendo un plátano", "barco pirata", "día lluvioso", "fiesta de cumpleaños", "viaje de campamento", "tiburón con lentes de sol", "vaca en la luna", "oso en bicicleta", "elefante en la bañera", "pulpo tocando el tambor", "tortuga con prisa", "sirena en la playa", "dinosaurio en la ciudad", "bruja en su escoba", "rey en su trono", "abuela tejiendo", "taco gigante", "perro bañándose", "gato durmiendo la siesta", "astronauta en el espacio", "hombre de nieve con bufanda", "pingüino en la playa", "dragón en un castillo", "payaso en un circo", "granja con animales", "león con corona"];
+const IDEAS_HARD_ES=["lunes por la mañana", "un dragón con hipo", "perdido en el supermercado", "el piso es lava", "un volcán muy nervioso", "extraterrestre en una carne asada", "la luna comiendo queso", "un tiburón en el dentista", "bibliotecario ninja", "día de lavandería del superhéroe", "fantasma aprendiendo a manejar", "mago que perdió sus llaves", "una abeja pagando impuestos", "yeti en la playa", "abuela en patineta", "pulpo en una boda", "sándwich con miedo a las alturas", "robot enamorado", "vaca en el elevador", "pingüino de vacaciones", "el último pedazo de pizza", "un gato jefe de la oficina", "dinosaurio en una cita", "caracol en una carrera", "sirena atrapada en el tráfico", "la tostadora rebelde", "cumpleaños de un fantasma", "calcetín perdido buscando a su pareja", "nube con mal humor", "pirata con mareo"];
+const ideaLists=()=>LANG==='es'?[IDEAS_ES,IDEAS_MED_ES,IDEAS_HARD_ES]:[IDEAS,IDEAS_MED,IDEAS_HARD];
 const IDEAS=["cat", "dog", "house", "tree", "sun", "moon", "star", "car", "bus", "boat", "fish", "bird", "apple", "banana", "pizza", "ice cream", "cake", "flower", "snowman", "rocket", "robot", "ghost", "rainbow", "umbrella", "hat", "shoe", "glasses", "guitar", "drum", "ball", "balloon", "kite", "train", "airplane", "bicycle", "castle", "dragon", "dinosaur", "snake", "spider", "turtle", "rabbit", "elephant", "giraffe", "monkey", "lion", "penguin", "owl", "frog", "horse", "cow", "pig", "duck", "bee", "butterfly", "cactus", "mushroom", "volcano", "island", "mountain", "beach", "clock", "phone", "computer", "lamp", "chair", "bed", "door", "key", "crown", "sword", "pirate", "king", "baby", "tooth", "eye", "hand", "heart", "cloud", "lightning", "fire", "tornado", "egg", "cookie", "hot dog", "taco", "burger", "carrot", "pumpkin", "candle", "gift", "bell", "teddy bear", "sock", "toothbrush", "book", "pencil", "camera", "bridge", "tent", "whale", "octopus", "shark", "crab", "snail", "worm", "ladder", "broom", "witch", "alien", "mermaid", "unicorn", "angel", "skateboard", "football", "soccer ball", "basketball", "sleeping", "dancing", "swimming", "fishing", "crying", "laughing"];
 const IDEAS_MED=["cat wearing a hat", "dog on a skateboard", "pizza with legs", "snowman melting", "fish in a bowl", "house on fire", "tree with apples", "car with wings", "robot dancing", "ghost eating ice cream", "frog on a log", "bird in a cage", "cake with candles", "spider on a web", "monkey eating a banana", "pirate ship", "rainy day", "birthday party", "camping trip", "shark with sunglasses", "giraffe in a car", "king on a throne", "mermaid singing", "dragon sleeping", "baby crying", "alien spaceship", "dinosaur egg", "bee on a flower", "penguin sliding", "lion roaring", "witch on a broom", "cowboy on a horse", "snail racing", "owl reading a book", "teddy bear picnic", "cactus in a pot", "clown juggling", "boat in a storm", "astronaut on the moon", "burger with fries"];
 const IDEAS_HARD=["monday morning", "a dragon with hiccups", "lost in the supermarket", "the floor is lava", "a cat stuck in a tree", "grandma on a skateboard", "a very nervous volcano", "alien at a barbecue", "the moon eating cheese", "a shark at the dentist", "ninja librarian", "superhero laundry day", "ghost learning to drive", "wizard losing their keys", "a bee doing taxes", "yeti at the beach", "toaster with feelings", "haircut gone wrong", "robot falling in love", "dinosaur at prom", "zombie gardener", "unicorn traffic jam", "a cloud that rains soup", "first day of school", "hot dog on a date", "bigfoot taking a selfie", "rubber duck army", "alarm clock rebellion", "dancing broccoli", "a whale in a bathtub", "time travel", "homesick", "stage fright", "sugar rush", "brain freeze", "déjà vu", "daydreaming", "jet lag", "beginner's luck", "the last cookie"];
@@ -414,12 +428,11 @@ const SND=(()=>{
   const tone=(f,t,d,{type='triangle',vol=.2,to=master,slide=0}={})=>{const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(to);o.start(t);o.stop(t+d+.05)};
   const noise=(t,d,vol=.15,hp=800)=>{const a=ctx();if(!a)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f);f.connect(g);g.connect(master);n.start(t)};
   const N=m=>440*Math.pow(2,(m-69)/12);
-  // cheerful 4-chord loop: C G Am F
-  const CH=[[48,60,64,67],[43,59,62,67],[45,60,64,69],[41,60,65,69]];
-  function schedule(){const a=ac;if(!a)return;while(nextT<a.currentTime+.4){const bar=Math.floor(beat/8)%4,st=beat%8,c=CH[bar],len=.16;
-      if(st%4===0)tone(N(c[0]),nextT,.34,{type:'sine',vol:.28,to:musicGain});
-      tone(N(c[1+(st%3)]+12),nextT,.14,{type:'square',vol:.035,to:musicGain});
-      if(st%2===1)noise(nextT,.03,.03,6000);
+  // slow, calm loop: Cmaj7 Am7 Fmaj7 G (about 60 bpm, soft sine pads + gentle arpeggio)
+  const CH=[[48,60,64,67,71],[45,57,60,64,67],[41,57,60,64,69],[43,55,59,62,67]];
+  function schedule(){const a=ac;if(!a)return;while(nextT<a.currentTime+.6){const bar=Math.floor(beat/8)%4,st=beat%8,c=CH[bar],len=.5;
+      if(st===0){tone(N(c[0]),nextT,3.9,{type:'sine',vol:.22,to:musicGain});c.slice(1,4).forEach(m=>tone(N(m),nextT,3.9,{type:'sine',vol:.05,to:musicGain}))}
+      if(st%2===0)tone(N(c[1+((st/2)%4)]+12),nextT,1.4,{type:'sine',vol:.06,to:musicGain});
       nextT+=len;beat++}}
   return{
     get on(){return on},
@@ -452,53 +465,55 @@ function host(){
   const bookFor=(pi,s)=>((pi-s)%N()+N())%N();
 
   function shell(inner){
-    app.innerHTML=`<div class="tv"><header><div class="logo fun">${LOGO}Doodle Relay</div>${G.code?`<span class="pill">Room ${G.code}</span>`:''}<span class="sp"></span>
-    <label class="muted" style="font-size:14px">Theme <select id="theme" aria-label="Theme">${[['','Auto'],['th-light','Light'],['th-white','White'],['th-dark','Dark'],['th-blue','Blue'],['th-green','Green'],['th-red','Red'],['th-pink','Pink'],['th-purple','Purple']].map(([v,n])=>`<option value="${v}"${v===G.theme?' selected':''}>${n}</option>`).join('')}</select></label>
-    <button id="snd" aria-pressed="${SND.on}">${SND.on?'Sound on':'Sound off'}</button><button id="fs" title="Full screen">Full screen</button></header><main>${inner}</main></div>`;
+    app.innerHTML=`<div class="tv"><header><div class="logo fun">${LOGO}Doodle Relay</div>${G.code?`<span class="pill">${L('Room')} ${G.code}</span>`:''}<span class="sp"></span>
+    <label class="muted" style="font-size:14px">${L('Theme')} <select id="theme" aria-label="Theme">${[['','Auto'],['th-light','Light'],['th-white','White'],['th-dark','Dark'],['th-blue','Blue'],['th-green','Green'],['th-red','Red'],['th-pink','Pink'],['th-purple','Purple']].map(([v,n])=>`<option value="${v}"${v===G.theme?' selected':''}>${L(n)}</option>`).join('')}</select></label>
+    <label class="muted" style="font-size:14px">${L('Language')} <select id="lang" aria-label="Language"><option value="en"${LANG==='en'?' selected':''}>English</option><option value="es"${LANG==='es'?' selected':''}>Español</option></select></label>
+    <button id="snd" aria-pressed="${SND.on}">${SND.on?L('Sound on'):L('Sound off')}</button><button id="fs" title="${L('Full screen')}">${L('Full screen')}</button></header><main>${inner}</main></div>`;
     $('#theme').onchange=e=>{G.theme=e.target.value;store.set('dr-theme',G.theme);setTheme(G.theme);pushAll()};
-    $('#snd').onclick=e=>{const on=SND.toggle();e.target.textContent=on?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',on);if(on&&(G.phase==='reveal'||G.phase==='done'))SND.startMusic()};
+    $('#snd').onclick=e=>{const on=SND.toggle();e.target.textContent=on?L('Sound on'):L('Sound off');e.target.setAttribute('aria-pressed',on);if(on&&(G.phase==='reveal'||G.phase==='done'))SND.startMusic()};
+    $('#lang').onchange=e=>{setLang(e.target.value);rerender()};
     $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
   }
-  const chip=(p,extra='')=>`<span class="chip ${p.connected?'':'off'} ${extra}"><i style="background:${p.color}">${esc(p.name[0]||'?').toUpperCase()}</i>${esc(p.name)}${G.phase==='lobby'?`<button data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>`:''}</span>`;
+  const chip=(p,extra='')=>`<span class="chip ${p.connected?'':'off'} ${extra}"><i style="background:${p.color}">${esc(p.name[0]||'?').toUpperCase()}</i>${esc(p.name)}${p.bot?'<small class="bot">'+L('bot')+'</small>':''}${G.phase==='lobby'?`<button data-kick="${p.id}" aria-label="${L('Remove')} ${esc(p.name)}">✕</button>`:''}</span>`;
 
   /* ----- views ----- */
   function viewLobby(){
     const ps=G.players;
-    const opt=(id,vals,cur)=>`<select id="${id}">${vals.map(v=>`<option value="${v}"${v==cur?' selected':''}>${v} sec</option>`).join('')}</select>`;
+    const opt=(id,vals,cur)=>`<select id="${id}">${vals.map(v=>`<option value="${v}"${v==cur?' selected':''}>${v} ${L('sec')}</option>`).join('')}</select>`;
     shell(`<div class="lobby">
       <section class="hero">
-        <h1 class="fun">Write it. Draw it. Guess it.</h1>
-        <p>Everyone starts a chain with a word or phrase. It's passed around the couch, swapping between drawing and guessing, until it comes home. Then we watch every chain fall apart on the big screen.</p>
+        <h1 class="fun">${L("Write it. Draw it. Guess it.")}</h1>
+        <p${L("Everyone starts a chain with a word or phrase. It's passed around the couch, swapping between drawing and guessing, until it comes home. Then we watch every chain fall apart on the big screen.")}</p>
         <div class="steps">
-          <div>${doodleSVG('bubble')}<b class="fun">1. Write</b><span>Each player types a starter word or topic.</span></div>
-          <div>${doodleSVG('pencil')}<b class="fun">2. Draw &amp; guess</b><span>Draw what you're handed, or guess what the last person drew.</span></div>
-          <div>${doodleSVG('chain')}<b class="fun">3. Reveal</b><span>See how every starter word changed down the line.</span></div>
+          <div>${doodleSVG('bubble')}<b class="fun">${L("1. Write")}</b><span>${L("Each player types a starter word or topic.")}</span></div>
+          <div>${doodleSVG('pencil')}<b class="fun">${L("2. Draw &amp; guess")}</b><span>${L("Draw what you're handed, or guess what the last person drew.")}</span></div>
+          <div>${doodleSVG('chain')}<b class="fun">${L("3. Reveal")}</b><span>${L("See how every starter word changed down the line.")}</span></div>
         </div>
-        <h2 style="margin:0 0 10px;font-size:18px;color:var(--ink-3)">Players (${ps.length}/12)</h2>
-        <div class="chips" id="chips">${ps.length?ps.map(p=>chip(p)).join(''):'<span class="muted" style="font-size:20px">Waiting for phones to join…</span>'}</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px"><h2 style="margin:0;font-size:18px;color:var(--ink-3)">${L('Players')} (${ps.length}/12)</h2><span style="flex:1"></span><button id="bots" ${ps.length>=12?'disabled':''}>${L('Add 3 bots')}</button>${ps.some(p=>p.bot)?'<button id="nobots">'+L('Remove bots')+'</button>':''}</div>
+        <div class="chips" id="chips">${ps.length?ps.map(p=>chip(p)).join(''):'<span class="muted" style="font-size:20px">'+L('Waiting for phones to join…')+'</span>'}</div>
         <div class="settings" style="margin-top:22px">
-          <label>Writing time ${opt('tw',[30,45,60,90],G.set.write)}</label>
-          <label>Drawing time ${opt('td',[45,60,80,100,120,180],G.set.draw)}</label>
-          <label>Guessing time ${opt('tg',[20,30,40,60,90],G.set.guess)}</label>
-          <button class="pri bigbtn" id="start" ${ps.filter(p=>p.connected).length<2?'disabled':''}>Start game</button>
+          <label>${L('Writing time')} ${opt('tw',[30,45,60,90],G.set.write)}</label>
+          <label>${L('Drawing time')} ${opt('td',[45,60,80,100,120,180],G.set.draw)}</label>
+          <label>${L('Guessing time')} ${opt('tg',[20,30,40,60,90],G.set.guess)}</label>
+          <button class="pri bigbtn" id="start" ${ps.filter(p=>p.connected).length<2?'disabled':''}>${L('Start game')}</button>
         </div>
-        <p class="muted" style="margin-top:10px">${ps.filter(p=>p.connected).length<3?'Best with 3 to 12 players. The first player to join can also start from their phone.':'The first player to join can also start from their phone.'}</p>
+        <p class="muted" style="margin-top:10px">${ps.filter(p=>p.connected).length<3?L('Best with 3 to 12 players. The first player to join can also start from their phone.'):L('The first player to join can also start from their phone.')}</p>
       </section>
       <aside class="joinbox">
-        <div class="fun" style="font-size:30px">Scan to join</div>
+        <div class="fun" style="font-size:30px">${L("Scan to join")}</div>
         <div class="qr" id="qr"></div>
-        <div class="muted">or open the link and enter code</div>
+        <div class="muted">${L("or open the link and enter code")}</div>
         <div class="code fun">${G.code}</div>
         <div class="url">${esc(joinURL())}</div>
       </aside></div>`);
-    try{const q=qrcode(0,'M');q.addData(joinURL());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('#qr').textContent='QR unavailable'}
-    $('#start').onclick=startGame;
+    try{const q=qrcode(0,'M');q.addData(joinURL());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('#qr').textContent=L('QR unavailable')}
+    $('#start').onclick=startGame;$('#bots').onclick=()=>addBots(3);const nb=$('#nobots');if(nb)nb.onclick=removeBots;
     ['tw','td','tg'].forEach(id=>$('#'+id).onchange=e=>{const k={tw:'write',td:'draw',tg:'guess'}[id];G.set[k]=+e.target.value;store.set('dr-'+id,e.target.value)});
     bindKick();
   }
   function bindKick(){app.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;const p=P(id);if(p&&p.link)p.link.send({t:'kicked'});G.players=G.players.filter(x=>x.id!==id);fixVip();viewLobby();pushAll()})}
   function notice(t){let n=$('#notice');if(!n){n=document.createElement('div');n.id='notice';n.className='notice toast';document.body.appendChild(n)}n.textContent=t;clearTimeout(notice.t);notice.t=setTimeout(()=>n.remove(),6000)}
-  function fixVip(){G.players.forEach((p,i)=>p.vip=i===0)}
+  function fixVip(){const h=G.players.find(p=>!p.bot);G.players.forEach(p=>p.vip=p===h)}
 
   function viewPhase(){
     const k=stepKind(G.step);
@@ -506,8 +521,8 @@ function host(){
     const subs={write:'Type a word or topic on your phone. Keep it secret!',draw:'Draw the words on your phone. No letters allowed!',guess:'Look at the drawing on your phone and guess what it is.'};
     const total=k==='write'?G.set.write:k==='draw'?G.set.draw:G.set.guess;
     shell(`<div class="phase">
-      <span class="pill" style="font-size:18px">Round ${G.step+1} of ${N()}</span>
-      <h1 class="fun">${titles[k]}</h1><h2>${subs[k]}</h2>
+      <span class="pill" style="font-size:18px">${L('Round {a} of {b}',{a:G.step+1,b:N()})}</span>
+      <h1 class="fun">${L(titles[k])}</h1><h2>${L(subs[k])}</h2>
       <div class="clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="var(--line)"/><circle id="arc" cx="50" cy="50" r="44" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="secs">${total}</b></div>
       ${AMBIENT}
       <div class="chips" id="chips" style="justify-content:center">${G.order.map(id=>chip(P(id),G.subs[id]?'done':'')).join('')}</div>
@@ -517,6 +532,7 @@ function host(){
   function updatePhase(){
     const c=$('#chips');if(c&&G.phase==='chain')c.innerHTML=G.order.map(id=>chip(P(id),G.subs[id]?'done':'')).join('');
   }
+  function rerender(){if(G.phase==='lobby')viewLobby();else if(G.phase==='chain'){viewPhase();tickClock()}else if(G.phase==='reveal')viewReveal(false);else if(G.phase==='done'){shellDone()}}
   function tickClock(){
     if(G.phase!=='chain')return;
     const left=Math.max(0,Math.ceil((G.deadline-Date.now())/1000));
@@ -527,7 +543,7 @@ function host(){
 
   function entryHTML(e,i){
     const p=P(e.by)||{name:'?',color:'#999'};
-    const lbl=i===0?'started with':e.kind==='draw'?'drew':'guessed';
+    const lbl=L(i===0?'started with':e.kind==='draw'?'drew':'guessed');
     return `<div class="ent"><span class="n">${i+1}</span><div class="who"><i style="background:${p.color}"></i>${esc(p.name)} ${lbl}</div>${e.kind==='draw'?`<canvas data-i="${i}"></canvas>`:`<div class="txt fun">${esc(e.text)}</div><div class="trs" data-tr="${i}"></div>`}</div>`;
   }
   function viewReveal(animateLast=true){
@@ -536,10 +552,10 @@ function host(){
     const shown=b.entries.slice(0,G.reveal.e+1);
     const lastBook=G.reveal.b===G.books.length-1,lastEnt=G.reveal.e===b.entries.length-1;
     shell(`<div class="reveal">
-      <div class="top"><span class="pill" style="font-size:18px">Chain ${G.reveal.b+1} of ${G.books.length}</span><h1 class="fun">${esc(owner.name)}'s chain</h1><span style="flex:1"></span>
-      <div class="navrow"><button id="prev">Back</button><button class="pri bigbtn" id="next">${lastEnt?(lastBook?'Finish':'Next chain'):'Show next'}</button></div></div>
+      <div class="top"><span class="pill" style="font-size:18px">${L('Chain {a} of {b}',{a:G.reveal.b+1,b:G.books.length})}</span><h1 class="fun">${L("{n}'s chain",{n:esc(owner.name)})}</h1><span style="flex:1"></span>
+      <div class="navrow"><button id="prev">${L('Back')}</button><button class="pri bigbtn" id="next">${L(lastEnt?(lastBook?'Finish':'Next chain'):'Show next')}</button></div></div>
       <div class="chain" id="chain">${shown.map(entryHTML).join('')}</div>
-      <p class="muted">Press Space or → for next. The first player can also tap Next on their phone.</p>
+      <p class="muted">${L('Press Space or → for next. The first player can also tap Next on their phone.')}</p>
     </div>`);
     app.querySelectorAll('#chain [data-tr]').forEach(el=>showTr(el,b.entries[+el.dataset.tr].text));
     app.querySelectorAll('#chain canvas').forEach(cv=>{const i=+cv.dataset.i;paintCanvas(cv,b.entries[i].strokes,animateLast&&i===G.reveal.e)});
@@ -547,12 +563,13 @@ function host(){
     const last=app.querySelector('#chain .ent:last-child');if(last)last.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
   function viewDone(){
-    SND.startMusic();SND.fanfare();
+    SND.startMusic();SND.fanfare();shellDone()}
+  function shellDone(){
     shell(`<div class="reveal">
-      <div class="top"><h1 class="fun">That's a wrap!</h1><span style="flex:1"></span><div class="navrow"><button id="again" class="pri bigbtn">Play again</button><button id="lobby" class="bigbtn">Back to lobby</button></div></div>
-      <p class="muted" style="margin:0">Every chain, start to finish. Click one to replay it, or save it as a picture.</p>
+      <div class="top"><h1 class="fun">${L("That's a wrap!")}</h1><span style="flex:1"></span><div class="navrow"><button id="again" class="pri bigbtn">${L('Play again')}</button><button id="lobby" class="bigbtn">${L('Back to lobby')}</button></div></div>
+      <p class="muted" style="margin:0">${L('Every chain, start to finish. Click one to replay it, or save it as a picture.')}</p>
       <div class="gallery">${G.books.map((b,i)=>{const o=P(b.owner)||{name:'?'};const first=b.entries[0],lastE=b.entries[b.entries.length-1];
-        return `<div class="gcard"><b class="fun">${esc(o.name)}'s chain</b>${b.entries.some(e=>e.kind==='draw')?`<canvas data-g="${i}"></canvas>`:''}<div class="flow">Started as “${esc(first.text)}”${lastE.kind==='guess'||lastE.kind==='write'?`, ended as “${esc(lastE.text)}”`:', ended as a drawing'}</div><div class="navrow"><button data-replay="${i}">Replay</button><button data-save="${i}">Save picture</button></div></div>`}).join('')}</div>
+        return `<div class="gcard"><b class="fun">${L("{n}'s chain",{n:esc(o.name)})}</b>${b.entries.some(e=>e.kind==='draw')?`<canvas data-g="${i}"></canvas>`:''}<div class="flow">${L('Started as')} “${esc(first.text)}”${lastE.kind==='guess'||lastE.kind==='write'?`, ${L('ended as')} “${esc(lastE.text)}”`:', '+L('ended as a drawing')}</div><div class="navrow"><button data-replay="${i}">${L('Replay')}</button><button data-save="${i}">${L('Save picture')}</button></div></div>`}).join('')}</div>
     </div>`);
     app.querySelectorAll('[data-g]').forEach(cv=>paintCanvas(cv,G.books[+cv.dataset.g].entries.find(e=>e.kind==='draw').strokes,false));
     $('#again').onclick=()=>startGame();
@@ -565,20 +582,71 @@ function host(){
     let H=pad+80;b.entries.forEach(e=>H+=(e.kind==='draw'?dh+40:th+40)+16);H+=pad;
     const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
     x.fillStyle='#f4f7f6';x.fillRect(0,0,W,H);x.fillStyle='#0e6e62';x.font='bold 40px Calibri,Carlito,sans-serif';
-    x.fillText(`${(P(b.owner)||{name:'?'}).name}'s chain · Doodle Relay`,pad,pad+44);
+    x.fillText(`${L("{n}'s chain",{n:(P(b.owner)||{name:'?'}).name})} · Doodle Relay`,pad,pad+44);
     let y=pad+80;
     b.entries.forEach((e,j)=>{const p=P(e.by)||{name:'?'};x.fillStyle='#4b5b57';x.font='22px Calibri,Carlito,sans-serif';
-      x.fillText(`${j+1}. ${p.name} ${j===0?'started with':e.kind==='draw'?'drew':'guessed'}`,pad,y+24);y+=36;
+      x.fillText(`${j+1}. ${p.name} ${L(j===0?'started with':e.kind==='draw'?'drew':'guessed')}`,pad,y+24);y+=36;
       if(e.kind==='draw'){const c2=document.createElement('canvas');c2.width=600;c2.height=dh;drawStrokes(c2.getContext('2d'),e.strokes,600,dh);x.drawImage(c2,(W-600)/2,y);x.strokeStyle='#dbe3e1';x.strokeRect((W-600)/2,y,600,dh);y+=dh}
       else{x.fillStyle='#fff';x.fillRect(pad,y,W-pad*2,th);x.fillStyle='#11201c';x.font='bold 38px Calibri,Carlito,sans-serif';x.textAlign='center';x.fillText(e.text.slice(0,40),W/2,y+th/2+13);x.textAlign='left';y+=th}
       y+=20});
     const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download=`doodle-relay-${(P(b.owner)||{name:'chain'}).name}.png`;document.body.appendChild(a);a.click();a.remove();
   }
 
+  /* ----- bots: play on the TV itself, no phone needed ----- */
+  const BOT_NAMES=['Robo Rita','Bot Benny','Pixel Pete','Doodle Dot','Sketchy Sam','Byte Bea'];
+  const isBot=p=>p&&p.bot;
+  function addBots(n=3){
+    let added=0;
+    for(const nm of BOT_NAMES){if(added>=n||G.players.length>=12)break;if(G.players.some(x=>x.name===nm))continue;
+      const used=new Set(G.players.map(x=>x.color));
+      G.players.push({id:'bot-'+uid(),name:nm,color:COLORS.find(c=>!used.has(c))||'#888',bot:true,connected:true,link:null});added++}
+    fixVip();viewLobby();pushAll();
+  }
+  function removeBots(){G.players=G.players.filter(p=>!p.bot);fixVip();viewLobby();pushAll()}
+  // simple picture book the bots can draw (800x600 space)
+  const ring=(cx,cy,r,n=28)=>{const p=[];for(let i=0;i<=n;i++){const a=i/n*6.2832;p.push(Math.round(cx+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r))}return p};
+  const ln=(...pts)=>pts.map(Math.round);
+  const S_=(c,w,p,b)=>{const o={c,w,p};if(b)o.b=b;return o};
+  const FL=(c,x,y)=>({c,w:1,f:1,p:[x,y]});
+  const ICONS={
+    sun:()=>[S_('#1b1b1b',6,ring(400,300,110)),FL('#fdd835',400,300),...Array.from({length:10},(_,i)=>{const a=i/10*6.2832;return S_('#fb8c00',10,ln(400+Math.cos(a)*140,300+Math.sin(a)*140,400+Math.cos(a)*210,300+Math.sin(a)*210))})],
+    house:()=>[S_('#1b1b1b',8,ln(220,300,580,300,580,540,220,540,220,300)),S_('#1b1b1b',8,ln(200,310,400,120,600,310)),FL('#e53935',400,240),FL('#ffe0b2',400,420),S_('#8d6e63',8,ln(360,540,360,430,440,430,440,540)),FL('#8d6e63',400,490)],
+    tree:()=>[S_('#8d6e63',40,ln(400,560,400,330)),S_('#1b1b1b',6,ring(400,240,150)),FL('#43a047',400,240),S_('#e53935',22,ln(350,200,351,201)),S_('#e53935',22,ln(460,260,461,261))],
+    fish:()=>{const b=[];for(let i=0;i<=30;i++){const a=i/30*6.2832;b.push(Math.round(380+Math.cos(a)*170),Math.round(300+Math.sin(a)*95))}return[S_('#1b1b1b',6,b),FL('#1e88e5',380,300),S_('#1b1b1b',6,ln(545,300,660,220,660,380,545,300)),FL('#fb8c00',630,300),S_('#1b1b1b',18,ln(290,280,291,281))]},
+    cat:()=>[S_('#1b1b1b',6,ring(400,320,160)),S_('#1b1b1b',6,ln(270,230,280,110,350,180)),S_('#1b1b1b',6,ln(450,180,520,110,530,230)),FL('#fb8c00',400,380),S_('#1b1b1b',16,ln(340,290,341,291)),S_('#1b1b1b',16,ln(460,290,461,291)),S_('#ec6aa0',12,ln(390,340,410,340)),S_('#1b1b1b',4,ln(300,350,200,330)),S_('#1b1b1b',4,ln(300,370,200,380)),S_('#1b1b1b',4,ln(500,350,600,330)),S_('#1b1b1b',4,ln(500,370,600,380))],
+    car:()=>[S_('#1b1b1b',8,ln(150,420,180,330,300,330,360,250,520,250,580,330,660,340,660,420,150,420)),FL('#e53935',400,380),S_('#1b1b1b',8,ring(260,430,50)),S_('#1b1b1b',8,ring(560,430,50)),FL('#9e9e9e',260,430),FL('#9e9e9e',560,430)],
+    flower:()=>[S_('#43a047',14,ln(400,330,400,570)),...[0,1,2,3,4,5].map(i=>S_('#ec6aa0',60,ln(400+Math.cos(i*1.047)*80,250+Math.sin(i*1.047)*80,400+Math.cos(i*1.047)*81,250+Math.sin(i*1.047)*81))),S_('#fdd835',70,ln(400,250,401,251))],
+    star:()=>{const p=[];for(let i=0;i<=10;i++){const a=-1.5708+i*.6283,r=i%2?90:210;p.push(Math.round(400+Math.cos(a)*r),Math.round(310+Math.sin(a)*r))}return[S_('#1b1b1b',6,p),FL('#fdd835',400,310)]},
+    heart:()=>{const p=[];for(let i=0;i<=40;i++){const t=i/40*6.2832;p.push(Math.round(400+16*Math.pow(Math.sin(t),3)*12),Math.round(290-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*12))}return[S_('#1b1b1b',6,p),FL('#e53935',400,300)]},
+    moon:()=>[S_('#1b1b1b',6,ring(400,300,170)),FL('#fdd835',400,300),S_('#ffffff',200,ln(480,230,481,231)),...[[150,100],[650,480],[680,120]].map(([x,y])=>S_('#fdd835',16,ln(x,y,x+1,y+1)))],
+    snowman:()=>[S_('#1b1b1b',6,ring(400,440,120)),S_('#1b1b1b',6,ring(400,240,85)),S_('#fb8c00',10,ln(400,250,470,260)),S_('#1b1b1b',16,ln(370,220,371,221)),S_('#1b1b1b',16,ln(430,220,431,221)),S_('#8d6e63',8,ln(300,380,200,300)),S_('#8d6e63',8,ln(500,380,600,300))],
+    ball:()=>[S_('#1b1b1b',6,ring(400,300,170)),FL('#1e88e5',400,300),S_('#ffffff',14,ln(240,300,560,300)),S_('#ffffff',14,ring(400,300,80))],
+    cloud:()=>[S_('#9e9e9e',90,ln(250,330,330,260,430,250,520,280,560,340,250,340),'pen'),...[0,1,2,3,4].map(i=>S_('#1e88e5',8,ln(290+i*60,420,275+i*60,500)))]
+  };
+  const ALIAS={sunny:'sun',sol:'sun',home:'house',casa:'house',castle:'house',árbol:'tree',arbol:'tree',fish:'fish',pez:'fish',shark:'fish',whale:'fish',kitty:'cat',gato:'cat',lion:'cat',bus:'car',coche:'car',truck:'car',rose:'flower',flor:'flower',estrella:'star',love:'heart',corazón:'heart',night:'moon',luna:'moon',snow:'snowman',soccer:'ball',football:'ball',basketball:'ball',balloon:'ball',rain:'cloud',storm:'cloud',lightning:'cloud'};
+  const iconFor=t=>{const w=String(t||'').toLowerCase();for(const k of Object.keys(ICONS))if(w.includes(k))return k;for(const[a,k]of Object.entries(ALIAS))if(w.includes(a))return k;return null};
+  function scribble(){const C=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa','#1b1b1b'];const out=[];const r=Math.random;
+    for(let s=0;s<4;s++){const c=C[Math.floor(r()*C.length)];if(r()<.5){out.push(S_(c,6,ring(150+r()*500,120+r()*360,30+r()*90)))}
+      else{const p=[];let x=150+r()*500,y=120+r()*360,a=r()*6;for(let i=0;i<24;i++){a+=r()*.8-.3;x=Math.max(20,Math.min(780,x+Math.cos(a)*18));y=Math.max(20,Math.min(580,y+Math.sin(a)*18));p.push(Math.round(x),Math.round(y))}out.push(S_(c,8,p,r()<.3?'crayon':undefined))}}
+    return out}
+  function botsTakeTurn(){
+    const s0=G.step,k=stepKind(s0),secs=k==='write'?G.set.write:k==='draw'?G.set.draw:G.set.guess;
+    for(const id of G.order){const p=P(id);if(!isBot(p))continue;
+      const wait=Math.max(3000,secs*1000*(.2+Math.random()*.35));
+      setTimeout(()=>{if(G.phase!=='chain'||G.step!==s0||G.subs[id])return;const t=taskFor(id);if(!t)return;
+        if(k==='write'){const pool=Math.random()<.6?ideaLists()[0]:ideaLists()[1];submit(id,{step:s0,text:pool[Math.floor(Math.random()*pool.length)]})}
+        else if(k==='draw'){const ic=iconFor(t.prompt&&t.prompt.text);submit(id,{step:s0,strokes:ic?ICONS[ic]():scribble()});const e=G.books[t.book].entries[s0];if(e&&ic)e.icon=ic}
+        else{const prev=G.books[t.book].entries[s0-1];const guess=prev&&prev.icon&&Math.random()<.65?prev.icon:ideaLists()[0][Math.floor(Math.random()*ideaLists()[0].length)];submit(id,{step:s0,text:guess})}
+      },wait)}
+  }
+  function botReact(){const bots=G.order.map(P).filter(isBot);if(!bots.length||Math.random()>.35)return;const b=bots[Math.floor(Math.random()*bots.length)];
+    setTimeout(()=>floatReact(['Ha!','LOL','Wow','No way!','Genius','Huh?'][Math.floor(Math.random()*6)],b.name),800+Math.random()*1500)}
+  function floatReact(word,who){const f=document.createElement('div');f.className='float';f.textContent=`${L(word)} · ${who}`;f.style.left=(5+Math.random()*80)+'vw';document.body.appendChild(f);setTimeout(()=>f.remove(),3100)}
+
   /* ----- game flow ----- */
   function startGame(){
     const ps=G.players.filter(p=>p.connected);
-    if(ps.length<2){notice(`Need at least 2 phones connected to start. ${ps.length} connected right now. Ask players to open the game on their phone again.`);return}
+    if(ps.length<2){notice(L('Need at least 2 phones connected to start. {n} connected right now. Ask players to open the game on their phone again.',{n:ps.length}));return}
     G.order=ps.map(p=>p.id);
     // shuffle seating so chains mix people up
     for(let i=G.order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[G.order[i],G.order[j]]=[G.order[j],G.order[i]]}
@@ -590,7 +658,7 @@ function host(){
     G.step=s;G.subs={};G.grace=0;
     const k=stepKind(s);const secs=k==='write'?G.set.write:k==='draw'?G.set.draw:G.set.guess;
     G.deadline=Date.now()+secs*1000;
-    viewPhase();pushAll();
+    viewPhase();pushAll();botsTakeTurn();
   }
   function taskFor(id){
     const pi=G.order.indexOf(id);if(pi<0)return null;
@@ -630,6 +698,7 @@ function host(){
   function revealNext(){
     if(G.phase!=='reveal')return;
     const b=G.books[G.reveal.b];
+    botReact();
     if(G.reveal.e<b.entries.length-1){G.reveal.e++;viewReveal()}
     else if(G.reveal.b<G.books.length-1){G.reveal={b:G.reveal.b+1,e:0};viewReveal()}
     else{G.phase='done';viewDone()}
@@ -693,17 +762,17 @@ function host(){
       else if(d.t==='start'&&p.vip&&G.phase==='done')startGame();
       else if(d.t==='next'&&p.vip)revealNext();
       else if(d.t==='react'&&(G.phase==='reveal'||G.phase==='done')){const now=Date.now();if(now-(p.lastR||0)<700)return;p.lastR=now;
-        const f=document.createElement('div');f.className='float';f.textContent=`${['Ha!','LOL','Wow','No way!','Genius','Huh?'][Math.max(0,Math.min(5,d.i|0))]} · ${p.name}`;f.style.left=(5+Math.random()*80)+'vw';document.body.appendChild(f);setTimeout(()=>f.remove(),3100)}
+        floatReact(['Ha!','LOL','Wow','No way!','Genius','Huh?'][Math.max(0,Math.min(5,d.i|0))],p.name)}
     }
   };
 
   async function boot(){
-    shell(`<div class="phase"><h1 class="fun">Opening a room…</h1>${AMBIENT}</div>`);
+    shell(`<div class="phase"><h1 class="fun">${L('Opening a room…')}</h1>${AMBIENT}</div>`);
     const A='BCDFGHJKLMNPQRSTVWXZ';
     for(let tries=0;tries<5;tries++){
       const code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
       try{G.code=await T.listen(code,handlers);viewLobby();return}
-      catch(e){{shell(`<div class="phase"><h1 class="fun">Can't open a room</h1><h2>${esc(e&&e.message||'Connection failed')}. Check the internet connection and reload.</h2><button class="pri bigbtn" onclick="location.reload()">Try again</button></div>`);return}}
+      catch(e){{shell(`<div class="phase"><h1 class="fun">${L("Can't open a room")}</h1><h2>${esc(e&&e.message||L('Connection failed'))}. ${L('Check the internet connection and reload.')}</h2><button class="pri bigbtn" onclick="location.reload()">${L('Try again')}</button></div>`);return}}
     }
   }
   boot();
@@ -725,44 +794,45 @@ function phone(){
 
   function bar(){
     if(!S||!S.me)return '';
-    return `<div class="bar"><button class="me" id="me" aria-label="Change your name"><i style="background:${S.me.color}"></i><span id="myname">${esc(S.me.name)}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="sp"></span>${S.round?`<span class="muted">Round ${S.round}/${S.rounds}</span>`:''}<span class="timer" id="timer" ${['write','draw','guess'].includes(S.view)?'':'hidden'}>–</span></div>`;
+    return `<div class="bar"><button class="me" id="me" aria-label="${L('Change your name')}"><i style="background:${S.me.color}"></i><span id="myname">${esc(S.me.name)}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="sp"></span>${S.view!=='draw'?langBtn():''}${S.round?`<span class="muted">${L('Round')} ${S.round}/${S.rounds}</span>`:''}<span class="timer" id="timer" ${['write','draw','guess'].includes(S.view)?'':'hidden'}>–</span></div>`;
   }
+  function langBtn(){return `<button type="button" class="lng" id="lng" aria-label="Language / Idioma"><span${LANG==='en'?' class="on"':''}>EN</span><span${LANG==='es'?' class="on"':''}>ES</span></button>`}
   function joinForm(msg){
     app.innerHTML=`<div class="ph"><div class="center" style="justify-content:flex-start;padding-top:6vh">
-      <div class="logo fun" style="font-size:40px">${LOGO}Doodle Relay</div>
+      <div style="align-self:flex-end">${langBtn()}</div><div class="logo fun" style="font-size:40px">${LOGO}Doodle Relay</div>
       <form id="jf" class="card" style="width:100%;max-width:420px;text-align:left">
-        <label><h2>Room code</h2><input id="code" value="${esc(code)}" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:4px;font-weight:700"></label>
-        <label><h2>Your name</h2><input id="nm" value="${esc(name)}" maxlength="16" autocomplete="nickname" placeholder="Name"></label>
+        <label><h2>${L('Room code')}</h2><input id="code" value="${esc(code)}" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:4px;font-weight:700"></label>
+        <label><h2>${L('Your name')}</h2><input id="nm" value="${esc(name)}" maxlength="16" autocomplete="nickname" placeholder="${L('Name')}"></label>
         ${msg?`<div class="err">${esc(msg)}</div>`:''}
-        <button class="pri" style="min-height:52px;font-size:18px">Join game</button>
+        <button class="pri" style="min-height:52px;font-size:18px">${L('Join game')}</button>
       </form>
-      <p class="muted">Look at the TV for the room code.</p></div></div>`;
+      <p class="muted">${L('Look at the TV for the room code.')}</p></div></div>`;
     $(code?'#nm':'#code').focus();
     $('#jf').onsubmit=e=>{e.preventDefault();
       const c=$('#code').value.toUpperCase().replace(/[^A-Z]/g,'');const n=$('#nm').value.trim();
-      if(c.length!==4){joinForm('Enter the 4-letter code from the TV.');return}
-      if(!n){joinForm('Enter your name.');return}
+      if(c.length!==4){joinForm(L('Enter the 4-letter code from the TV.'));return}
+      if(!n){joinForm(L('Enter your name.'));return}
       code=c;name=n;store.set('dr-name',n);
       const u=new URL(location.href);u.searchParams.set('join',c);history.replaceState(null,'',u);
       connect();};
   }
-  function connecting(text){app.innerHTML=`<div class="ph"><div class="center"><div class="logo fun" style="font-size:34px">${LOGO}Doodle Relay</div><h1 class="fun">${esc(text)}</h1><p class="muted" id="cstat" style="font-size:17px;max-width:30em">Starting…</p>${AMBIENT}<button id="back">Change name or code</button></div></div>`;$('#back').onclick=()=>{link=null;joinForm()}}
+  function connecting(text){app.innerHTML=`<div class="ph"><div class="center"><div class="logo fun" style="font-size:34px">${LOGO}Doodle Relay</div><h1 class="fun">${esc(text)}</h1><p class="muted" id="cstat" style="font-size:17px;max-width:30em">${L('Starting…')}</p>${AMBIENT}<button id="back">${L('Change name or code')}</button></div></div>`;$('#back').onclick=()=>{link=null;joinForm()}}
 
   function connect(){
-    connecting('Joining room '+code+'…');
+    connecting(L('Joining room {c}…',{c:code}));
     let helloSent=false;
     link=T.connect(code,{
       onStatus(s,n){status=s;
         if(s==='open'){link.send({t:'hello',pid,name});helloSent=true;const b=$('#netbar');if(b)b.remove();return}
-        const msg={server:'Reaching the game server…',tv:'Connecting to the TV…',nohost:"Can't find room "+code+". Check the code on the TV and that the TV page is still open.",lost:'Connection dropped, retrying…',error:"The game didn't load fully. Reload this page."}[s]||'Connecting…';
-        const hint=n>=3?' If this keeps happening, try switching between Wi-Fi and mobile data.':'';
-        if(!S){const el=$('#cstat');if(el)el.textContent=msg+(n>1?` (try ${n})`:'')+hint}
+        const msg=L({server:'Reaching the game server…',tv:'Connecting to the TV…',nohost:"Can't find room {c}. Check the code on the TV and that the TV page is still open.",lost:'Connection dropped, retrying…',error:"The game didn't load fully. Reload this page."}[s]||'Connecting…',{c:code});
+        const hint=n>=3?L(' If this keeps happening, try switching between Wi-Fi and mobile data.'):'';
+        if(!S){const el=$('#cstat');if(el)el.textContent=msg+(n>1?` (${L('try')} ${n})`:'')+hint}
         else{let b=$('#netbar');if(!b){b=document.createElement('div');b.id='netbar';b.className='netbar';document.body.appendChild(b)}b.textContent=msg+hint}
       },
       ping(){return viewKey},
       onData(d){if(!d||typeof d!=='object')return;
-        if(d.t==='kicked'){S=null;viewKey='';joinForm('The host removed you from the room.');return}
-        if(d.t==='full'){joinForm('That room is full (12 players).');return}
+        if(d.t==='kicked'){S=null;viewKey='';joinForm(L('The host removed you from the room.'));return}
+        if(d.t==='full'){joinForm(L('That room is full (12 players).'));return}
         if(d.t==='timeup'){if(S&&d.step===S.step&&!submitted)autoSubmit();return}
         if(d.t==='state'){S=d;setTheme(d.theme||store.get('dr-theme')||'');if(typeof d.left==='number')deadline=Date.now()+d.left;render()}
       }});
@@ -776,56 +846,59 @@ function phone(){
     viewKey=key;submitted=false;
     const v=S.view;document.body.classList.toggle('drawing',v==='draw');
     if(v==='lobby'){
-      app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1 class="fun">You're in!</h1><p class="muted" style="font-size:18px">${S.me.vip?'You\'re the first player. Start when everyone is on the TV.':'Waiting for the host to start the game.'}<br><span style="font-size:15px">Tap your name at the top to change it.</span></p>
-      ${doodleSVG('pencil').replace('<svg','<svg style="width:180px"')}<div id="cnt" class="pill">${S.players} player${S.players===1?'':'s'} in the room</div>
-      ${S.me.vip?`<button class="pri" id="go" style="width:100%;max-width:360px;min-height:56px;font-size:20px" ${S.players<2?'disabled':''}>Everyone's in, start!</button>`:''}</div></div>`;
+      app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1 class="fun">${L("You're in!")}</h1><p class="muted" style="font-size:18px">${S.me.vip?L("You're the first player. Start when everyone is on the TV."):L('Waiting for the host to start the game.')}<br><span style="font-size:15px">${L('Tap your name at the top to change it.')}</span></p>
+      ${doodleSVG('pencil').replace('<svg','<svg style="width:180px"')}<div id="cnt" class="pill">${L(S.players===1?'{n} player in the room':'{n} players in the room',{n:S.players})}</div>
+      ${S.me.vip?`<button class="pri" id="go" style="width:100%;max-width:360px;min-height:56px;font-size:20px" ${S.players<2?'disabled':''}>${L("Everyone's in, start!")}</button>`:''}</div></div>`;
       const g=$('#go');if(g)g.onclick=()=>link.send({t:'start'});
     }else if(v==='write'){
-      app.innerHTML=`<div class="ph">${bar()}<div class="card"><h2>Round 1: write a starter</h2><h1 class="fun">Pick something to draw</h1><p class="muted" style="margin:0">A word, a phrase, a silly scene. It'll be passed along the couch.</p>
-        <input id="tx" maxlength="60" placeholder="e.g. a cat stuck in a tree" autocomplete="off" enterkeyhint="done">
-        <div class="row"><button id="idea" type="button">Inspire me</button><button id="ok" class="pri">Lock it in</button></div><div class="ideas" id="ideas" hidden></div></div></div>`;
+      app.innerHTML=`<div class="ph">${bar()}<div class="card"><h2>${L("Round 1: write a starter")}</h2><h1 class="fun">${L("Pick something to draw")}</h1><p class="muted" style="margin:0">${L("A word, a phrase, a silly scene. It'll be passed along the couch.")}</p>
+        <input id="tx" maxlength="60" placeholder="${L('e.g. a cat stuck in a tree')}" autocomplete="off" enterkeyhint="done">
+        <div class="row"><button id="idea" type="button">${L("Inspire me")}</button><button id="ok" class="pri">${L("Lock it in")}</button></div><div class="ideas" id="ideas" hidden></div></div></div>`;
       const pick=a=>a[Math.floor(Math.random()*a.length)];
-      $('#idea').onclick=()=>{const box=$('#ideas');box.hidden=false;$('#idea').textContent='More ideas';
-        box.innerHTML=[['Easy',IDEAS],['Medium',IDEAS_MED],['Hard',IDEAS_HARD]].map(([l,a],i)=>`<button type="button" class="idea lv${i}"><small>${l}</small><b>${esc(pick(a))}</b></button>`).join('');
+      $('#idea').onclick=()=>{const box=$('#ideas');box.hidden=false;$('#idea').textContent=L('More ideas');
+        box.innerHTML=['Easy','Medium','Hard'].map((l,i)=>[l,ideaLists()[i]]).map(([l,a],i)=>`<button type="button" class="idea lv${i}"><small>${L(l)}</small><b>${esc(pick(a))}</b></button>`).join('');
         box.querySelectorAll('.idea').forEach(b=>b.onclick=()=>{$('#tx').value=b.querySelector('b').textContent;box.querySelectorAll('.idea').forEach(x=>x.setAttribute('aria-pressed',x===b))})};
       $('#ok').onclick=()=>sendText($('#tx').value);
       $('#tx').onkeydown=e=>{if(e.key==='Enter')sendText($('#tx').value)};
     }else if(v==='guess'){
-      app.innerHTML=`<div class="ph">${bar()}<div class="card"><h2>Guess the drawing</h2><div class="pad"><canvas id="gv"></canvas></div>
-        <input id="tx" maxlength="60" placeholder="What is it?" autocomplete="off" enterkeyhint="done"><button id="ok" class="pri" style="min-height:52px">Submit guess</button></div></div>`;
+      app.innerHTML=`<div class="ph">${bar()}<div class="card"><h2>${L("Guess the drawing")}</h2><div class="pad"><canvas id="gv"></canvas></div>
+        <input id="tx" maxlength="60" placeholder="${L('What is it?')}" autocomplete="off" enterkeyhint="done"><button id="ok" class="pri" style="min-height:52px">${L("Submit guess")}</button></div></div>`;
       requestAnimationFrame(()=>paintCanvas($('#gv'),S.prompt&&S.prompt.strokes||[],false));
       $('#ok').onclick=()=>sendText($('#tx').value);
       $('#tx').onkeydown=e=>{if(e.key==='Enter')sendText($('#tx').value)};
     }else if(v==='draw'){
       renderDraw();
     }else if(v==='wait'){
-      app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1 class="fun">Nice! Sent.</h1><p class="muted" style="font-size:18px" id="wt"></p>${AMBIENT}</div></div>`;
+      app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1 class="fun">${L("Nice! Sent.")}</h1><p class="muted" style="font-size:18px" id="wt"></p>${AMBIENT}</div></div>`;
     }else if(v==='reveal'||v==='done'){
-      app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1 class="fun">${v==='done'?'That\'s a wrap!':'Eyes on the TV!'}</h1><p class="muted" style="font-size:18px" id="rv"></p>
-        <div class="row" style="width:100%;flex-wrap:wrap">${['Ha!','LOL','Wow','No way!','Genius','Huh?'].map((t,i)=>`<button data-r="${i}" class="fun" style="font-size:22px;min-width:30%">${t}</button>`).join('')}</div>
-        ${S.me.vip?(v==='done'?`<button class="pri" id="again" style="width:100%;min-height:56px;font-size:20px">Play again</button>`:`<button class="pri" id="nx" style="width:100%;min-height:56px;font-size:20px">Next</button>`):''}</div></div>`;
+      app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1 class="fun">${L(v==='done'?"That's a wrap!":'Eyes on the TV!')}</h1><p class="muted" style="font-size:18px" id="rv"></p>
+        <div class="row" style="width:100%;flex-wrap:wrap">${['Ha!','LOL','Wow','No way!','Genius','Huh?'].map((t,i)=>`<button data-r="${i}" class="fun" style="font-size:22px;min-width:30%">${L(t)}</button>`).join('')}</div>
+        ${S.me.vip?(v==='done'?`<button class="pri" id="again" style="width:100%;min-height:56px;font-size:20px">${L('Play again')}</button>`:`<button class="pri" id="nx" style="width:100%;min-height:56px;font-size:20px">${L("Next")}</button>`):''}</div></div>`;
       app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>link.send({t:'react',i:+b.dataset.r}));
       const nx=$('#nx');if(nx)nx.onclick=()=>link.send({t:'next'});
       const ag=$('#again');if(ag)ag.onclick=()=>link.send({t:'start'});
     }else if(v==='late'){
-      app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1 class="fun">Game in progress</h1><p class="muted" style="font-size:18px">You'll be able to join when this game ends and the host goes back to the lobby. Watch the TV in the meantime!</p>${AMBIENT}<button id="retry">Try again</button></div></div>`;
+      app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1 class="fun">${L("Game in progress")}</h1><p class="muted" style="font-size:18px">${L("You'll be able to join when this game ends and the host goes back to the lobby. Watch the TV in the meantime!")}</p>${AMBIENT}<button id="retry">${L('Try again')}</button></div></div>`;
       $('#retry').onclick=()=>{viewKey='';link.send({t:'hello',pid,name})};
     }
     refresh();
   }
   app.addEventListener('click',e=>{if(!e.target.closest('#me')||!S||!link)return;
     const d=document.createElement('div');d.className='modal';
-    d.innerHTML=`<form class="card" style="width:100%;max-width:380px"><h2>Change your name</h2><input id="nn" maxlength="16" value="${esc(S.me.name)}" autocomplete="nickname"><div class="row"><button type="button" id="nc">Cancel</button><button class="pri">Save</button></div></form>`;
+    d.innerHTML=`<form class="card" style="width:100%;max-width:380px"><h2>${L("Change your name")}</h2><input id="nn" maxlength="16" value="${esc(S.me.name)}" autocomplete="nickname"><div class="row"><button type="button" id="nc">${L("Cancel")}</button><button class="pri">${L("Save")}</button></div></form>`;
     document.body.appendChild(d);const i=d.querySelector('#nn');i.focus();i.select();
     d.querySelector('#nc').onclick=()=>d.remove();d.onclick=ev=>{if(ev.target===d)d.remove()};
     d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const n=i.value.trim();if(n){name=n;store.set('dr-name',n);link.send({t:'rename',name:n});const m=$('#myname');if(m)m.textContent=n}d.remove()};
   });
+  app.addEventListener('click',e=>{if(!e.target.closest('#lng'))return;setLang(LANG==='es'?'en':'es');
+    if(!S){const c=$('#code'),n=$('#nm');const cv=c&&c.value,nv=n&&n.value;joinForm();if(c)$('#code').value=cv;if(n)$('#nm').value=nv;return}
+    const tx=$('#tx');const tv=tx&&tx.value;viewKey='';render();const t2=$('#tx');if(t2&&tv)t2.value=tv});
   function refresh(){
     const mn=$('#myname');if(mn&&S.me&&mn.textContent!==S.me.name)mn.textContent=S.me.name;
-    const c=$('#cnt');if(c)c.textContent=`${S.players} player${S.players===1?'':'s'} in the room`;
+    const c=$('#cnt');if(c)c.textContent=`${L(S.players===1?'{n} player in the room':'{n} players in the room',{n:S.players})}`;
     const g=$('#go');if(g)g.disabled=S.players<2;
-    const w=$('#wt');if(w&&S.waiting)w.textContent=S.waiting.length?`Waiting on ${S.waiting.join(', ')}`:'Passing it along…';
-    const r=$('#rv');if(r)r.textContent=S.view==='reveal'?`Chain ${S.chain} of ${S.chains}`:'Thanks for playing.';
+    const w=$('#wt');if(w&&S.waiting)w.textContent=S.waiting.length?L('Waiting on {w}',{w:S.waiting.join(', ')}):L('Passing it along…');
+    const r=$('#rv');if(r)r.textContent=S.view==='reveal'?L('Chain {a} of {b}',{a:S.chain,b:S.chains}):L('Thanks for playing.');
   }
   setInterval(()=>{const t=$('#timer');if(!t||t.hidden)return;const s=Math.max(0,Math.ceil((deadline-Date.now())/1000));t.textContent=s+'s';t.classList.toggle('low',s<=10)},250);
 
@@ -845,23 +918,23 @@ function phone(){
   function renderDraw(){
     const txt=S.prompt&&S.prompt.text||'';
     pad={strokes:[],color:INK[0],size:SIZES[1],tool:'pen',brush:'pen',cur:null,pts:0};
-    app.innerHTML=`<div class="ph">${bar()}<div class="drawwrap"><div class="ask"><small>Draw this · Dibuja esto</small><b>${esc(txt)}</b><div class="tr" id="tr"></div></div>
+    app.innerHTML=`<div class="ph">${bar()}<div class="drawwrap"><div class="ask"><small>${L('Draw this')}</small><b>${esc(txt)}</b><div class="tr" id="tr"></div></div>
       <div class="pad" id="pad"><canvas id="cv"></canvas></div>
       <div class="tools" id="sw">${INK.map((c,i)=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="Colour ${i+1}" aria-pressed="${i===0}"></button>`).join('')}
         <label class="sw custom" aria-label="Pick any colour"><input type="color" id="pick" value="#0e6e62"></label></div>
-      <div class="tools">${['pen','erase','fill'].map(t=>`<button class="tool ico" data-t="${t}" aria-label="${{pen:'Pen',erase:'Eraser',fill:'Fill bucket'}[t]}" aria-pressed="${t==='pen'}">${ICON[t]}</button>`).join('')}
+      <div class="tools">${['pen','erase','fill'].map(t=>`<button class="tool ico" data-t="${t}" aria-label="${L({pen:'Pen',erase:'Eraser',fill:'Fill bucket'}[t])}" aria-pressed="${t==='pen'}">${ICON[t]}</button>`).join('')}
         <span class="sep"></span>${SIZES.map((s,i)=>`<button class="sz" data-s="${s}" aria-label="Brush ${i+1}" aria-pressed="${i===1}"><span style="width:${Math.min(28,s*.7+4)}px;height:${Math.min(28,s*.7+4)}px"></span></button>`).join('')}</div>
-      <div class="tools brushes" id="br">${BRUSHES.map(b=>`<button class="chipb" data-b="${b}" aria-pressed="${b==='pen'}"><canvas width="88" height="40" data-bp="${b}"></canvas><span>${{pen:'Pen',crayon:'Crayon',spray:'Spray',marker:'Marker',neon:'Neon'}[b]}</span></button>`).join('')}</div>
-      <div class="tools"><button class="tool" id="undo">Undo</button><span class="muted" id="hint" style="font-size:14px;flex:1"></span><button class="tool clr" id="clr">Clear all</button></div>
+      <div class="tools brushes" id="br">${BRUSHES.map(b=>`<button class="chipb" data-b="${b}" aria-pressed="${b==='pen'}"><canvas width="88" height="40" data-bp="${b}"></canvas><span>${L({pen:'Pen',crayon:'Crayon',spray:'Spray',marker:'Marker',neon:'Neon'}[b])}</span></button>`).join('')}</div>
+      <div class="tools"><button class="tool" id="undo">${L("Undo")}</button><span class="muted" id="hint" style="font-size:14px;flex:1"></span><button class="tool clr" id="clr">${L("Clear all")}</button></div>
       <div class="grow" style="min-height:12px"></div>
-      <button id="done" class="pri" style="min-height:56px;font-size:20px">Done drawing</button></div></div>`;
+      <button id="done" class="pri" style="min-height:56px;font-size:20px">${L("Done drawing")}</button></div></div>`;
     showTr($('#tr'),txt);
     const cv=$('#cv');let W=0,H=0,ctx;
     const size=()=>{const r=cv.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);W=Math.round(r.width*dpr);H=Math.round(r.height*dpr);cv.width=W;cv.height=H;ctx=cv.getContext('2d',{willReadFrequently:true});redraw()};
     const redraw=()=>drawStrokes(ctx,pad.strokes,W,H);
     const pt=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(799,Math.round((e.clientX-r.left)/r.width*800))),Math.max(0,Math.min(599,Math.round((e.clientY-r.top)/r.height*600)))]};
     const inkColor=()=>pad.tool==='erase'?'#ffffff':pad.color;
-    const hint=()=>{$('#hint').textContent={pen:'',erase:'Eraser: paints white',fill:'Tap an area to fill it'}[pad.tool]};
+    const hint=()=>{$('#hint').textContent=L({pen:'',erase:'Eraser: paints white',fill:'Tap an area to fill it'}[pad.tool])};
     cv.onpointerdown=e=>{if(submitted)return;e.preventDefault();const[x,y]=pt(e);const s=W/800;
       if(pad.tool==='fill'){if(pad.strokes.length>=800)return;const op={c:pad.color,w:1,f:1,p:[x,y]};pad.strokes.push(op);floodFill(ctx,W,H,x*s,y*s,op.c);return}
       try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -886,8 +959,8 @@ function phone(){
     $('#undo').onclick=()=>{if(!pad.strokes.length&&pad.cleared){pad.strokes=pad.cleared;pad.cleared=null}else{const k=pad.strokes.pop();if(k&&!k.f)pad.pts-=k.p.length/2}redraw()};
     let armed=0;const clr=$('#clr');
     clr.onclick=()=>{if(!pad.strokes.length)return;
-      if(Date.now()-armed>3000){armed=Date.now();clr.textContent='Tap again to clear';clr.classList.add('armed');setTimeout(()=>{if(Date.now()-armed>=3000){clr.textContent='Clear all';clr.classList.remove('armed')}},3050);return}
-      armed=0;pad.cleared=pad.strokes;pad.strokes=[];pad.pts=0;redraw();clr.textContent='Clear all';clr.classList.remove('armed');$('#hint').textContent='Cleared. Undo brings it back.'};
+      if(Date.now()-armed>3000){armed=Date.now();clr.textContent=L('Tap again to clear');clr.classList.add('armed');setTimeout(()=>{if(Date.now()-armed>=3000){clr.textContent=L('Clear all');clr.classList.remove('armed')}},3050);return}
+      armed=0;pad.cleared=pad.strokes;pad.strokes=[];pad.pts=0;redraw();clr.textContent=L('Clear all');clr.classList.remove('armed');$('#hint').textContent=L('Cleared. Undo brings it back.')};
     $('#done').onclick=sendDraw;
     for(const t of ['touchstart','touchmove'])cv.addEventListener(t,e=>e.preventDefault(),{passive:false});
     cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -898,7 +971,7 @@ function phone(){
 }
 
 /* ---------- start ---------- */
-try{IS_PHONE?phone():host()}catch(e){$('#app').innerHTML='<p style="padding:24px">Something went wrong: '+esc(e.message)+'</p>'}
+try{IS_PHONE?phone():host()}catch(e){$('#app').innerHTML='<p style="padding:24px">'+L('Something went wrong: ')+esc(e.message)+'</p>'}
 }
 </script>
 <script src="../back.js"></script>

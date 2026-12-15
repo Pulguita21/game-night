@@ -57,14 +57,14 @@ function create(ctx,roster,set){
   const P=ctx.P,ids=()=>roster.filter(id=>P(id)),on=id=>P(id)&&P(id).connected,name=id=>P(id)?P(id).name:'?';
   function newRound(){
     G.round++;G.phase='write';G.lies={};G.err={};G.picks={};G.rv=-1;G.gain={};
-    let i;do{i=Math.floor(Math.random()*BANK.length)}while(G.used.has(i)&&G.used.size<BANK.length);G.used.add(i);G.q=BANK[i];
+    let i;do{i=Math.floor(Math.random()*BANK.length)}while(G.used.has(i)&&G.used.size<BANK.length);G.used.add(i);G.q=BANK[i];G.lang=LANG;
     ctx.timer(set.write);SND.whoosh();
   }
   function startPick(){
     clearTimeout(G.t);
-    const o=[{id:'T',text:en(G.q.a),truth:true}];
+    const o=[{id:'T',text:QL(G.q.a),truth:true}];
     for(const id in G.lies)o.push({id:'L'+id,text:G.lies[id],by:id});
-    if(o.length<4)o.push({id:'H',text:en(G.q.d),house:true});
+    if(o.length<4)o.push({id:'H',text:QL(G.q.d),house:true});
     G.opts=shuffle(o);G.phase='pick';ctx.timer(set.pick);SND.pop();ctx.draw();ctx.push();
   }
   function startReveal(){
@@ -87,31 +87,32 @@ function create(ctx,roster,set){
     if(G.phase==='reveal'){revealNext();return}
     if(G.phase!=='scores')return;
     if(G.round>=G.rounds){const best=Math.max(...ids().map(id=>G.score[id]));
-      ctx.over({title:'Final scores',rows:ids().sort((a,b)=>G.score[b]-G.score[a]).map(id=>({id,score:G.score[id]+' pts',win:G.score[id]===best}))});return}
+      ctx.over({title:'Final scores',rows:ids().sort((a,b)=>G.score[b]-G.score[a]).map(id=>({id,score:'{n} pts',sv:{n:G.score[id]},win:G.score[id]===best}))});return}
     newRound();ctx.draw();ctx.push();
   }
   const allIn=obj=>ids().filter(on).every(id=>obj[id]!==undefined);
-  const qHTML=()=>`<div class="big">${esc(en(G.q.q)).replace('____','<span style="color:var(--g)">_____</span>')}</div>${ctx.es?`<h2>ES: ${esc(G.q.q.es)}</h2>`:''}`;
+  const QL=o=>(G.lang==='es'&&o.es)||o.en;
+  const qHTML=()=>`<div class="big">${esc(QL(G.q.q)).replace('____','<span style="color:var(--g)">_____</span>')}</div>`;
   return{
     start(){newRound()},
     destroy(){clearTimeout(G.t)},
     render(){
-      const head=`<div class="topline"><span class="pill" style="font-size:18px">Round ${G.round} of ${G.rounds}</span><span class="sp"></span>${['write','pick'].includes(G.phase)?ctx.clock():''}</div>`;
-      if(G.phase==='write')return`${head}<div class="stage">${qHTML()}<h2>Write a fake answer on your phone that sounds true.</h2>
+      const head=`<div class="topline"><span class="pill" style="font-size:18px">${t('Round {a} of {b}',{a:G.round,b:G.rounds})}</span><span class="sp"></span>${['write','pick'].includes(G.phase)?ctx.clock():''}</div>`;
+      if(G.phase==='write')return`${head}<div class="stage">${qHTML()}<h2>${t('Write a fake answer on your phone that sounds true.')}</h2>
         <div class="chips" style="justify-content:center">${ids().map(id=>ctx.chip(P(id),G.lies[id]!==undefined?'done':'')).join('')}</div></div>`;
-      if(G.phase==='pick')return`${head}<div class="stage">${qHTML()}<h2>Which one is real? Pick on your phone.</h2>
+      if(G.phase==='pick')return`${head}<div class="stage">${qHTML()}<h2>${t('Which one is real? Pick on your phone.')}</h2>
         <div class="list" style="width:min(100%,900px);grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">${G.opts.map(o=>`<div class="card pop" style="font:600 clamp(22px,2vw,34px) var(--f-fun);text-align:center">${esc(o.text)}</div>`).join('')}</div>
         <div class="chips" style="justify-content:center">${ids().map(id=>ctx.chip(P(id),G.picks[id]?'done':'')).join('')}</div></div>`;
       if(G.phase==='reveal'){const o=G.seq[G.rv];const who=Object.keys(G.picks).filter(pid=>G.picks[pid]===o.id);
         return`${head}<div class="stage">${qHTML()}
           <div class="card pop" style="font:600 clamp(32px,3.4vw,60px) var(--f-fun);padding:26px 40px;border:4px solid ${o.truth?'#3aa676':'var(--g)'}">${esc(o.text)}</div>
-          <h2>${who.length?`Picked by ${who.map(id=>`<b style="color:${P(id)?.color}">${esc(name(id))}</b>`).join(', ')}`:'Nobody picked this one'}</h2>
-          <div class="banner pop" style="animation-delay:1.2s;${o.truth?'background:#3aa676':''}">${o.truth?'THE TRUTH!':o.house?'A fake from the house':`A fake by ${esc(name(o.by))}${who.length?` (+${who.filter(x=>x!==o.by).length})`:''}`}</div>
-          <button id="next">Next</button></div>`}
+          <h2>${who.length?t('Picked by {p}',{p:who.map(id=>`<b style="color:${P(id)?.color}">${esc(name(id))}</b>`).join(', ')}):t('Nobody picked this one')}</h2>
+          <div class="banner pop" style="animation-delay:1.2s;${o.truth?'background:#3aa676':''}">${o.truth?t('THE TRUTH!'):o.house?t('A fake from the house'):t('A fake by {p}',{p:esc(name(o.by))})+(who.length?` (+${who.filter(x=>x!==o.by).length})`:'')}</div>
+          <button id="next">${t('Next')}</button></div>`}
       // scores
-      return`${head}<div class="stage"><h1>Scores after round ${G.round}</h1>
+      return`${head}<div class="stage"><h1>${t('Scores after round {n}',{n:G.round})}</h1>
         <div class="board">${ids().sort((a,b)=>G.score[b]-G.score[a]).map(id=>`<div class="row pop"><i style="background:${P(id).color}"></i>${esc(name(id))}<span class="sp"></span>${G.gain[id]?`<small>+${G.gain[id]}</small>&nbsp;`:''}${G.score[id]}</div>`).join('')}</div>
-        <button class="pri bigbtn" id="next">${G.round>=G.rounds?'See final scores':'Next question'}</button></div>`;
+        <button class="pri bigbtn" id="next">${t(G.round>=G.rounds?'See final scores':'Next question')}</button></div>`;
     },
     mounted(){const n=$('#next');if(n)n.onclick=next},
     key(e){if(e.key==='Enter'||e.key===' '||e.key==='ArrowRight'){e.preventDefault();next()}},
@@ -121,16 +122,16 @@ function create(ctx,roster,set){
       if(d.a==='lie'&&G.phase==='write'){
         const txt=String(d.text||'').trim().replace(/\s+/g,' ').slice(0,60);if(!txt)return;
         if(G.lies[p.id]===txt)return;
-        const n=norm(txt),tn=norm(en(G.q.a));
-        if(n===tn||(tn.length>3&&(n.includes(tn)||tn.includes(n)&&n.length>3))){G.err[p.id]='Too close to the real answer! Write something false.';ctx.pushOne(p);return}
-        if(Object.entries(G.lies).some(([id,l])=>id!==p.id&&norm(l)===n)||norm(en(G.q.d))===n){G.err[p.id]='Someone already wrote that. Try another.';ctx.pushOne(p);return}
+        const n=norm(txt),close=tn=>n===tn||(tn.length>3&&(n.includes(tn)||tn.includes(n)&&n.length>3));
+        if(close(norm(G.q.a.en))||close(norm(G.q.a.es||G.q.a.en))){G.err[p.id]='Too close to the real answer! Write something false.';ctx.pushOne(p);return}
+        if(Object.entries(G.lies).some(([id,l])=>id!==p.id&&norm(l)===n)||norm(QL(G.q.d))===n){G.err[p.id]='Someone already wrote that. Try another.';ctx.pushOne(p);return}
         G.lies[p.id]=txt;delete G.err[p.id];SND.pop();if(allIn(G.lies))startPick();else{ctx.draw();ctx.pushOne(p)}}
       else if(d.a==='pick'&&G.phase==='pick'&&!G.picks[p.id]&&G.opts.some(o=>o.id===d.id&&o.by!==p.id)){G.picks[p.id]=d.id;SND.pop();
         if(allIn(G.picks))startReveal();else{ctx.draw();ctx.pushOne(p)}}
       else if(d.a==='next'&&p.vip)next();
     },
     state(p){
-      const me=p.id,base={q:G.q.q,round:G.round,rounds:G.rounds};
+      const me=p.id,base={q:QL(G.q.q),round:G.round,rounds:G.rounds};
       if(G.phase==='write')return{...base,v:'write',k:G.round+(G.lies[me]!==undefined?'d':''),mine:G.lies[me]||'',err:G.err[me]||''};
       if(G.phase==='pick')return{...base,v:'pick',k:G.round+(G.picks[me]?'d':''),opts:G.opts.filter(o=>o.by!==me).map(o=>({id:o.id,text:o.text})),picked:G.picks[me]||null};
       if(G.phase==='reveal')return{...base,v:'reveal',k:G.round+':'+G.rv,timed:false};
@@ -141,38 +142,38 @@ function create(ctx,roster,set){
 
 const phone={
   render(S,api,el){
-    const es=api.es;
-    const q=`<div class="card"><h2>Round ${S.round} of ${S.rounds}</h2><div style="font:600 24px/1.2 var(--f-fun)">${bi(S.q,es)}</div></div>`;
+    const q=`<div class="card"><h2>${t('Round {a} of {b}',{a:S.round,b:S.rounds})}</h2><div style="font:600 24px/1.2 var(--f-fun)">${bi(S.q)}</div></div>`;
     if(S.v==='write'){
-      if(S.k.endsWith('d')){el.innerHTML=`${q}<div class="center"><h1>Locked in!</h1><p class="muted" style="font-size:18px">Your fake: <b style="color:var(--ink)">${esc(S.mine)}</b></p><button id="ed">Change it</button></div>`;
+      if(S.k.endsWith('d')){el.innerHTML=`${q}<div class="center"><h1>${t('Locked in!')}</h1><p class="muted" style="font-size:18px">${t('Your fake:')} <b style="color:var(--ink)">${esc(S.mine)}</b></p><button id="ed">${t('Change it')}</button></div>`;
         el.querySelector('#ed').onclick=()=>{api.mem.edit=true;phone._write(S,api,el,q)};return}
       phone._write(S,api,el,q);
     }else if(S.v==='pick'){
-      el.innerHTML=`${q}${S.picked?'<div class="center"><h1>Got it!</h1><p class="muted">Waiting for everyone to pick…</p></div>':`<h1 style="font-size:24px">Which one is real?</h1><div class="list">${S.opts.map(o=>`<button data-o="${o.id}">${esc(o.text)}</button>`).join('')}</div><p class="muted" style="margin:0">Your own fake isn't shown.</p>`}`;
+      el.innerHTML=`${q}${S.picked?`<div class="center"><h1>${t('Got it!')}</h1><p class="muted">${t('Waiting for everyone to pick…')}</p></div>`:`<h1 style="font-size:24px">${t('Which one is real?')}</h1><div class="list">${S.opts.map(o=>`<button data-o="${o.id}">${esc(o.text)}</button>`).join('')}</div><p class="muted" style="margin:0">${t("Your own fake isn't shown.")}</p>`}`;
       el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);b.setAttribute('aria-pressed','true');api.sure({a:'pick',id:b.dataset.o})});
     }else if(S.v==='reveal'){
-      el.innerHTML=`${q}<div class="center"><h1>Eyes on the TV!</h1>${S.me.vip?'<button class="wide" id="nx">Next</button>':''}</div>`;
+      el.innerHTML=`${q}<div class="center"><h1>${t('Eyes on the TV!')}</h1>${S.me.vip?`<button class="wide" id="nx">${t('Next')}</button>`:''}</div>`;
       const n=el.querySelector('#nx');if(n)n.onclick=()=>api.send({a:'next'});
     }else{
-      el.innerHTML=`<div class="center"><h1>${S.gain?`+${S.gain} this round!`:'No points this round'}</h1><div class="pill" style="font-size:22px">${S.score} pts</div>
-        ${S.me.vip?`<button class="pri wide" id="nx">${S.round>=S.rounds?'See final scores':'Next question'}</button>`:''}</div>`;
+      el.innerHTML=`<div class="center"><h1>${S.gain?t('+{n} this round!',{n:S.gain}):t('No points this round')}</h1><div class="pill" style="font-size:22px">${t('{n} pts',{n:S.score})}</div>
+        ${S.me.vip?`<button class="pri wide" id="nx">${t(S.round>=S.rounds?'See final scores':'Next question')}</button>`:''}</div>`;
       const n=el.querySelector('#nx');if(n)n.onclick=()=>{n.disabled=true;api.send({a:'next'})};
     }
   },
   _write(S,api,el,q){
-    el.innerHTML=`${q}<h1 style="font-size:24px">Write a fake answer</h1><p class="muted" style="margin:0">Make it sound true, so others fall for it.</p>
-      <input id="tx" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Your fake answer" value="${esc(S.mine||'')}">
-      <div class="err" id="er">${esc(S.err||'')}</div><button class="pri wide" id="ok">Send fake answer</button>`;
-    const send=()=>{const v=el.querySelector('#tx').value.trim();if(!v)return;api.sure({a:'lie',text:v});el.querySelector('#ok').textContent='Sending…'};
+    el.innerHTML=`${q}<h1 style="font-size:24px">${t('Write a fake answer')}</h1><p class="muted" style="margin:0">${t('Make it sound true, so others fall for it.')}</p>
+      <input id="tx" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="${t('Your fake answer')}" value="${esc(S.mine||'')}">
+      <div class="err" id="er">${esc(t(S.err||''))}</div><button class="pri wide" id="ok">${t('Send fake answer')}</button>`;
+    const send=()=>{const v=el.querySelector('#tx').value.trim();if(!v)return;api.sure({a:'lie',text:v});el.querySelector('#ok').textContent=t('Sending…')};
     el.querySelector('#ok').onclick=send;el.querySelector('#tx').onkeydown=e=>{if(e.key==='Enter')send()};
   },
   update(S,api,el){
-    if(S.v==='write'&&S.err){const e=el.querySelector('#er');if(e)e.textContent=S.err;const b=el.querySelector('#ok');if(b)b.textContent='Send fake answer'}
+    if(S.v==='write'&&S.err){const e=el.querySelector('#er');if(e)e.textContent=t(S.err);const b=el.querySelector('#ok');if(b)b.textContent=t('Send fake answer')}
   },
-  timeup(S,api,el){if(S.v==='write'&&!S.k.endsWith('d')){const t=el.querySelector('#tx');if(t&&t.value.trim())api.send({a:'lie',text:t.value.trim()})}}
+  timeup(S,api,el){if(S.v==='write'&&!S.k.endsWith('d')){const tx=el.querySelector('#tx');if(tx&&tx.value.trim())api.send({a:'lie',text:tx.value.trim()})}}
 };
 registerGame({id:'tales',name:'Tall Tales',tag:'Fake an answer to a weird true fact.',players:[3,10],art:ART,
   how:['The TV shows a strange but <b>true</b> fact with a word missing.','Everyone writes a convincing <b>fake answer</b> on their phone.','All answers are mixed together. Pick the one you think is real: <b>2 points</b> for finding the truth, <b>1 point</b> for every friend who falls for your fake.'],
   settings:[{k:'rounds',label:'Rounds',opts:[[3,'3 rounds'],[5,'5 rounds'],[8,'8 rounds']],def:5},{k:'write',label:'Writing time',opts:[[45,'45 sec'],[60,'60 sec'],[90,'90 sec']],def:60},{k:'pick',label:'Picking time',opts:[[20,'20 sec'],[30,'30 sec'],[45,'45 sec']],def:30}],
+  howEs:['La tele muestra un dato raro pero <b>verdadero</b> al que le falta una palabra.','Cada uno escribe una <b>respuesta falsa</b> convincente en su teléfono.','Se mezclan todas las respuestas. Elige la que crees que es real: <b>2 puntos</b> por encontrar la verdad y <b>1 punto</b> por cada amigo que caiga en tu mentira.'],
   create,phone});
 })();

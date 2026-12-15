@@ -58,7 +58,7 @@ function create(ctx,roster,set){
     if(G.phase!=='res')return;
     if(G.round>=G.rounds){
       const best=Math.max(...ids().map(id=>G.score[id]));
-      ctx.over({title:'Final scores',rows:ids().sort((a,b)=>G.score[b]-G.score[a]).map(id=>({id,score:G.score[id]+' pts',win:G.score[id]===best}))});return}
+      ctx.over({title:'Final scores',rows:ids().sort((a,b)=>G.score[b]-G.score[a]).map(id=>({id,score:'{n} pts',sv:{n:G.score[id]},win:G.score[id]===best}))});return}
     newRound();ctx.draw();ctx.push();
   }
   const name=id=>P(id)?P(id).name:'?';
@@ -68,27 +68,26 @@ function create(ctx,roster,set){
   return{
     start(){newRound()},
     render(){
-      const es=ctx.es;
-      const head=`<div class="topline"><span class="pill" style="font-size:18px">Round ${G.round} of ${G.rounds}</span><span class="pill" style="font-size:18px">Category: ${esc(en(G.cat))}${es?' · '+esc(G.cat.es):''}</span><span class="sp"></span>${G.phase==='show'?ctx.clock():''}</div>`;
-      if(G.phase==='show')return`${head}<div class="stage"><h1>Check your phone</h1><h2>Everyone gets the secret word… except the Odd Brush, who only knows the category.</h2>${ART.replace('<svg','<svg style="width:260px"')}
+      const head=`<div class="topline"><span class="pill" style="font-size:18px">${t('Round {a} of {b}',{a:G.round,b:G.rounds})}</span><span class="pill" style="font-size:18px">${t('Category:')} ${esc(L(G.cat))}</span><span class="sp"></span>${G.phase==='show'?ctx.clock():''}</div>`;
+      if(G.phase==='show')return`${head}<div class="stage"><h1>${t('Check your phone')}</h1><h2>${t('Everyone gets the secret word… except the Odd Brush, who only knows the category.')}</h2>${ART.replace('<svg','<svg style="width:260px"')}
         <div class="chips" style="justify-content:center">${ids().map(id=>ctx.chip(P(id),G.ready.has(id)?'done':'')).join('')}</div></div>`;
       const easel=`<div class="easel"><canvas id="easel"></canvas></div>`;
       if(G.phase==='draw'){const cur=G.turns[G.ti],lap=Math.floor(G.ti/G.order.length)+1;
         return`${head}<div class="split">${easel}<aside class="side">${ctx.clock()}
-          <h1><span style="color:${P(cur)?.color}">${esc(name(cur))}</span> is adding a line</h1><h2>Lap ${lap} of ${LAPS}. Everyone adds one line per lap.</h2>
+          <h1>${t('{p} is adding a line',{p:`<span style="color:${P(cur)?.color}">${esc(name(cur))}</span>`})}</h1><h2>${t('Lap {a} of {b}. Everyone adds one line per lap.',{a:lap,b:LAPS})}</h2>
           <div class="chips">${G.order.map(id=>ctx.chip(P(id),id===cur?'turn':'')).join('')}</div></aside></div>`}
-      if(G.phase==='vote')return`${head}<div class="split">${easel}<aside class="side">${ctx.clock()}<h1>Who's the Odd Brush?</h1><h2>Talk it out, then vote on your phone.</h2>
+      if(G.phase==='vote')return`${head}<div class="split">${easel}<aside class="side">${ctx.clock()}<h1>${t("Who's the Odd Brush?")}</h1><h2>${t('Talk it out, then vote on your phone.')}</h2>
           <div class="chips">${ids().map(id=>ctx.chip(P(id),G.votes[id]?'done':'')).join('')}</div></aside></div>`;
-      if(G.phase==='guess')return`${head}<div class="split">${easel}<aside class="side">${ctx.clock()}<h1>Caught! It was ${esc(name(G.faker))}</h1><h2>But they can still steal the round by guessing the secret word…</h2></aside></div>`;
+      if(G.phase==='guess')return`${head}<div class="split">${easel}<aside class="side">${ctx.clock()}<h1>${t('Caught! It was {p}',{p:esc(name(G.faker))})}</h1><h2>${t('But they can still steal the round by guessing the secret word…')}</h2></aside></div>`;
       // result
-      const t=G.tally||{};
+      const tl=G.tally||{};
       return`${head}<div class="split">${easel}<aside class="side">
-        <div class="banner pop">${G.fakerWins?(G.caught?`${esc(name(G.faker))} was caught, but guessed the word!`:`${esc(name(G.faker))} got away with it!`):`The artists caught ${esc(name(G.faker))}!`}</div>
-        <h1>The word was “${esc(en(G.word))}”</h1>${es?`<h2>ES: ${esc(G.word.es)}</h2>`:''}
-        ${G.guess?`<h2>${esc(name(G.faker))} guessed “${esc(G.guess)}”</h2>`:''}
-        <h2>Votes: ${ids().filter(id=>t[id]).map(id=>`${esc(name(id))} ${t[id]}`).join(' · ')||'none'}</h2>
+        <div class="banner pop">${t(G.fakerWins?(G.caught?'{p} was caught, but guessed the word!':'{p} got away with it!'):'The artists caught {p}!',{p:esc(name(G.faker))})}</div>
+        <h1>${t('The word was “{w}”',{w:esc(L(G.word))})}</h1>
+        ${G.guess?`<h2>${t('{p} guessed “{w}”',{p:esc(name(G.faker)),w:esc(L(G.options.find(w=>w.en===G.guess)||G.guess))})}</h2>`:''}
+        <h2>${t('Votes:')} ${ids().filter(id=>tl[id]).map(id=>`${esc(name(id))} ${tl[id]}`).join(' · ')||t('none')}</h2>
         ${scoreChips()}
-        <button class="pri bigbtn" id="next">${G.round>=G.rounds?'See final scores':'Next round'}</button></aside></div>`;
+        <button class="pri bigbtn" id="next">${t(G.round>=G.rounds?'See final scores':'Next round')}</button></aside></div>`;
     },
     mounted(){
       const cv=$('#easel');if(cv){const anim=G.phase==='draw'&&G.ops.length!==lastOps&&G.ops.length>0;
@@ -124,8 +123,8 @@ function create(ctx,roster,set){
       if(G.phase==='draw'){const mine=G.turns[G.ti]===me;const cur=P(G.turns[G.ti]);
         return{...base,v:'draw',k:G.round+':'+(mine?'me'+G.ti:'watch'),mine,ti:G.ti,ops:G.ops,color:p.color,who:cur?cur.name:'',whoColor:cur?cur.color:''}}
       if(G.phase==='vote')return{...base,v:'vote',k:G.round+(G.votes[me]?'v':''),voted:G.votes[me]||null,ops:G.ops,options:ids().filter(id=>id!==me).map(id=>({id,name:name(id),color:P(id).color}))};
-      if(G.phase==='guess')return me===G.faker?{...base,v:'guess',k:G.round,options:G.options}:{...base,v:'wait',k:'g'+G.round,timed:true,msg:`${name(G.faker)} was caught! They're guessing the word to steal the round…`};
-      return{...base,v:'res',k:G.round,timed:false,msg:G.fakerWins?(me===G.faker?'You got away with it! +2':`${name(G.faker)} wins this round.`):(me===G.faker?'You were caught!':'You caught the Odd Brush! +1'),score:G.score[me]};
+      if(G.phase==='guess')return me===G.faker?{...base,v:'guess',k:G.round,options:G.options}:{...base,v:'wait',k:'g'+G.round,timed:true,msg:"{p} was caught! They're guessing the word to steal the round…",mv:{p:name(G.faker)}};
+      return{...base,v:'res',k:G.round,timed:false,msg:G.fakerWins?(me===G.faker?'You got away with it! +2':'{p} wins this round.'):(me===G.faker?'You were caught!':'You caught the Odd Brush! +1'),mv:{p:name(G.faker)},score:G.score[me]};
     }
   };
 }
@@ -142,23 +141,23 @@ function paintLast(cv,ops){
 /* ---------- phone ---------- */
 function secretHTML(S,es){
   const s=S.secret;
-  return`<div class="secret"><span class="cover">Tap to show</span><small>Category · ${bi(s.cat,es).replace('<div class="tr">',' · <span>').replace('</div>','</span>')}</small>
-    ${s.faker?`<b>You're the Odd Brush!</b><small>You don't know the word. Blend in, and work it out from the drawing.</small>`:`<small>The secret word</small><b>${bi(s.word,es)}</b>`}
-    <small style="opacity:.7">Tap to hide</small></div>`;
+  return`<div class="secret"><span class="cover">${t('Tap to show')}</span><small>${t('Category')} · ${bi(s.cat)}</small>
+    ${s.faker?`<b>${t("You're the Odd Brush!")}</b><small>${t("You don't know the word. Blend in, and work it out from the drawing.")}</small>`:`<small>${t('The secret word')}</small><b>${bi(s.word)}</b>`}
+    <small style="opacity:.7">${t('Tap to hide')}</small></div>`;
 }
 const phone={
   render(S,api,el){
-    const es=api.es;
+    const es=null;
     if(S.v==='show'){
-      el.innerHTML=`<h2>Round ${S.round} of ${S.rounds}</h2>${secretHTML(S,es)}
-        <p class="muted" style="margin:0">${S.secret.faker?'Draw a line that looks like you know what it is. Don\'t get caught!':'Add lines that prove you know the word, but don\'t make it so obvious the Odd Brush can guess it.'}</p>
-        <div class="grow"></div>${S.k.endsWith('r')?'<p class="muted" style="text-align:center">Waiting for everyone…</p>':'<button class="pri wide" id="ok">Got it</button>'}`;
+      el.innerHTML=`<h2>${t('Round {a} of {b}',{a:S.round,b:S.rounds})}</h2>${secretHTML(S,es)}
+        <p class="muted" style="margin:0">${t(S.secret.faker?"Draw a line that looks like you know what it is. Don't get caught!":"Add lines that prove you know the word, but don't make it so obvious the Odd Brush can guess it.")}</p>
+        <div class="grow"></div>${S.k.endsWith('r')?`<p class="muted" style="text-align:center">${t('Waiting for everyone…')}</p>`:`<button class="pri wide" id="ok">${t('Got it')}</button>`}`;
       const b=el.querySelector('#ok');if(b)b.onclick=()=>api.sure({a:'ready'});
     }else if(S.v==='draw'){
       el.innerHTML=`${secretHTML(S,es)}
-        <h1 style="font-size:26px">${S.mine?`Your turn: add <span style="color:${S.color}">one line</span>`:`<span style="color:${S.whoColor}">${esc(S.who)}</span> is drawing…`}</h1>
+        <h1 style="font-size:26px">${S.mine?t('Your turn: add {x}',{x:`<span style="color:${S.color}">${t('one line')}</span>`}):t('{p} is drawing…',{p:`<span style="color:${S.whoColor}">${esc(S.who)}</span>`})}</h1>
         <div class="pad"><canvas id="cv"></canvas></div>
-        ${S.mine?`<p class="muted" style="margin:0">One continuous line, without lifting your finger. Draw again to redo it.</p><div class="row"><button id="undo">Undo</button><button class="pri" id="done" disabled>Done</button></div>`:''}`;
+        ${S.mine?`<p class="muted" style="margin:0">${t('One continuous line, without lifting your finger. Draw again to redo it.')}</p><div class="row"><button id="undo">${t('Undo')}</button><button class="pri" id="done" disabled>${t('Done')}</button></div>`:''}`;
       const cv=el.querySelector('#cv');
       if(!S.mine){requestAnimationFrame(()=>paintCanvas(cv,S.ops,false));api.mem.n=S.ops.length;return}
       const st={line:null,cur:null};api.mem.st=st;
@@ -173,25 +172,25 @@ const phone={
         ctx2.lineCap='round';ctx2.lineJoin='round';for(let i=from;i<p.length/2;i++)paintSeg(ctx2,st.cur,i,Wd/800)};
       const end=()=>{if(!st.cur)return;if(st.cur.p.length>=4)st.line=st.cur;st.cur=null;redraw();done.disabled=!st.line};
       cv.onpointerup=end;cv.onpointercancel=end;
-      for(const t of ['touchstart','touchmove'])cv.addEventListener(t,e=>e.preventDefault(),{passive:false});
+      for(const ty of ['touchstart','touchmove'])cv.addEventListener(ty,e=>e.preventDefault(),{passive:false});
       el.querySelector('#undo').onclick=()=>{st.line=null;redraw();done.disabled=true};
-      done.onclick=()=>{if(!st.line)return;api.mem.sent=true;done.disabled=true;done.textContent='Sent!';api.sure({a:'line',ti:S.ti,p:st.line.p})};
+      done.onclick=()=>{if(!st.line)return;api.mem.sent=true;done.disabled=true;done.textContent=t('Sent!');api.sure({a:'line',ti:S.ti,p:st.line.p})};
       new ResizeObserver(size).observe(cv);
     }else if(S.v==='vote'){
-      el.innerHTML=`<h1>Who's the Odd Brush?</h1><div class="pad"><canvas id="cv"></canvas></div>
-        ${S.voted?`<p class="muted" style="text-align:center;font-size:18px">Vote locked in. Waiting for the others…</p>`:`<div class="list">${S.options.map(o=>`<button data-v="${o.id}"><i style="background:${o.color}"></i>${esc(o.name)}</button>`).join('')}</div>`}
-        ${S.secret.faker?'<p class="muted" style="margin:0">Psst: you\'re the Odd Brush. Vote for someone else to throw them off.</p>':''}`;
+      el.innerHTML=`<h1>${t("Who's the Odd Brush?")}</h1><div class="pad"><canvas id="cv"></canvas></div>
+        ${S.voted?`<p class="muted" style="text-align:center;font-size:18px">${t('Vote locked in. Waiting for the others…')}</p>`:`<div class="list">${S.options.map(o=>`<button data-v="${o.id}"><i style="background:${o.color}"></i>${esc(o.name)}</button>`).join('')}</div>`}
+        ${S.secret.faker?`<p class="muted" style="margin:0">${t("Psst: you're the Odd Brush. Vote for someone else to throw them off.")}</p>`:''}`;
       requestAnimationFrame(()=>paintCanvas(el.querySelector('#cv'),S.ops,false));
       el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-v]').forEach(x=>x.disabled=true);b.setAttribute('aria-pressed','true');api.sure({a:'vote',id:b.dataset.v})});
     }else if(S.v==='guess'){
-      el.innerHTML=`<h1>You were caught!</h1><p class="muted" style="margin:0">Guess the secret word to steal the round. Category: ${bi(S.secret.cat,es)}</p>
+      el.innerHTML=`<h1>${t('You were caught!')}</h1><p class="muted" style="margin:0">${t('Guess the secret word to steal the round. Category:')} ${bi(S.secret.cat)}</p>
         <div class="list">${S.options.map(w=>`<button data-w="${esc(w.en)}">${bi(w,es)}</button>`).join('')}</div>`;
       el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-w]').forEach(x=>x.disabled=true);b.setAttribute('aria-pressed','true');api.sure({a:'guess',w:b.dataset.w})});
     }else if(S.v==='wait'){
-      el.innerHTML=`<div class="center"><h1>Hold on…</h1><p class="muted" style="font-size:18px">${esc(S.msg)}</p></div>`;
+      el.innerHTML=`<div class="center"><h1>${t('Hold on…')}</h1><p class="muted" style="font-size:18px">${esc(t(S.msg,S.mv))}</p></div>`;
     }else if(S.v==='res'){
-      el.innerHTML=`<div class="center"><h1>${esc(S.msg)}</h1><div class="pill" style="font-size:22px">${S.score} pts</div><p class="muted">Eyes on the TV!</p>
-        ${S.me.vip?`<button class="pri wide" id="nx">${S.round>=S.rounds?'See final scores':'Next round'}</button>`:''}</div>`;
+      el.innerHTML=`<div class="center"><h1>${esc(t(S.msg,S.mv))}</h1><div class="pill" style="font-size:22px">${t('{n} pts',{n:S.score})}</div><p class="muted">${t('Eyes on the TV!')}</p>
+        ${S.me.vip?`<button class="pri wide" id="nx">${t(S.round>=S.rounds?'See final scores':'Next round')}</button>`:''}</div>`;
       const n=el.querySelector('#nx');if(n)n.onclick=()=>{n.disabled=true;api.send({a:'next'})};
     }
   },
@@ -206,5 +205,6 @@ const phone={
 registerGame({id:'brush',name:'Odd Brush Out',tag:'One of you is faking the drawing.',players:[3,10],art:ART,
   how:['Everyone sees the secret word on their phone, except the <b>Odd Brush</b>, who only gets the category.','Take turns adding <b>one line</b> each to the drawing on the TV. Twice around the room.','Vote on who was faking it. If the Odd Brush escapes, or gets caught but guesses the word, they score 2. Otherwise every artist scores 1.'],
   settings:[{k:'rounds',label:'Rounds',opts:[[3,'3 rounds'],[5,'5 rounds'],[8,'8 rounds']],def:5},{k:'turn',label:'Time per line',opts:[[15,'15 sec'],[25,'25 sec'],[40,'40 sec']],def:25}],
+  howEs:['Todos ven la palabra secreta en su teléfono, menos el <b>Pincel Impostor</b>, que solo ve la categoría.','Por turnos, cada uno añade <b>una línea</b> al dibujo de la tele. Dos vueltas.','Voten quién estaba fingiendo. Si el impostor escapa, o lo atrapan pero adivina la palabra, gana 2 puntos. Si no, cada artista gana 1.'],
   create,phone});
 })();

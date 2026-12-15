@@ -14,9 +14,18 @@ const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).sli
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
-// Bilingual text: content items are {en,es}. The Spanish line only shows when ES is switched on.
+// Language: shared with the Game Night menu through localStorage 'gn-lang' ('en' or 'es').
+let LANG=store.get('gn-lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en');
+if(LANG!=='es')LANG='en';
+function setLang(l){LANG=l==='es'?'es':'en';store.set('gn-lang',LANG);document.documentElement.lang=LANG}
+document.documentElement.lang=LANG;
+// UI strings: written in English in the code; I18N holds the Spanish. {name} placeholders are filled from v.
+const I18N={};
+function t(s,v){let r=(LANG==='es'&&I18N[s])||s;if(v)r=r.replace(/\{(\w+)\}/g,(m,k)=>v[k]!==undefined?v[k]:m);return r}
+// Content items are {en,es}. en() is the English text (used by game logic); L() is the text in the current language.
 const en=o=>typeof o==='string'?o:(o&&o.en)||'';
-const bi=(o,on)=>esc(en(o))+(on&&o&&o.es?`<div class="tr">${esc(o.es)}</div>`:'');
+const L=o=>typeof o==='string'?o:(LANG==='es'&&o&&o.es)||(o&&o.en)||'';
+const bi=o=>esc(L(o));
 function setTheme(t){document.documentElement.className=t||'';}
 setTheme(store.get('cc-theme')||'');
 function setGame(id){document.body.className='paper'+(id?' g-'+id:'');}
