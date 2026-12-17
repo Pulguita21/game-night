@@ -63,11 +63,13 @@ dialog h3{font:600 20px var(--f-fun);margin:16px 0 4px}
 dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
 footer{color:var(--ink-3);font-size:14px;margin-top:30px;max-width:60em}
 main#tv{max-width:1500px}
-.top{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.top{display:grid;grid-template-columns:minmax(0,1fr) max(320px,calc(var(--qr,200px) + 60px));gap:28px;align-items:start}
 @media(max-width:900px){.top{grid-template-columns:1fr}.room{order:-1}}
 .room{position:sticky;top:84px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
 .room h2{font:600 26px var(--f-fun);margin:0}.room h3{font:600 18px var(--f-fun);margin:12px 0 2px}
-.qr{width:200px;height:200px;background:#fff;border-radius:12px;padding:6px}.qr svg{width:100%;height:100%}
+.qr{width:var(--qr,200px);height:var(--qr,200px);max-width:100%;background:#fff;border-radius:12px;padding:6px;cursor:zoom-in}.qr svg{width:100%;height:100%}
+.qrsz{display:flex;gap:6px;align-items:center}.qrsz button{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:700 18px var(--f-ui);cursor:pointer}
+#qbig{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:zoom-out}#qbig[hidden]{display:none}#qbig .qr{width:min(80vh,88vw);height:min(80vh,88vw);cursor:zoom-out}#qbig .code{color:#fff}
 .code{font:600 54px/1 var(--f-fun);letter-spacing:8px;color:var(--accent)}
 .muted{color:var(--ink-3)}.small{font-size:13px}#url{word-break:break-all}
 .ppl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:30px}
@@ -99,11 +101,12 @@ main#tv{max-width:1500px}
 <div class="grid" id="grid"></div>
 <footer data-t="foot"></footer>
 </div>
-<aside class="room" id="room"><h2 data-t="scan"></h2><div id="qr" class="qr"></div><div class="muted" data-t="orcode"></div><div class="code" id="code">····</div><div class="muted small" id="url"></div>
+<aside class="room" id="room"><h2 data-t="scan"></h2><div id="qr" class="qr" title="Bigger"></div><div class="qrsz"><button type="button" id="qrm" aria-label="Smaller QR code">−</button><span class="muted small" data-t="qrsize"></span><button type="button" id="qrp" aria-label="Bigger QR code">+</button><button type="button" id="qrf" data-t="qrfull"></button></div><div class="muted" data-t="orcode"></div><div class="code" id="code">····</div><div class="muted small" id="url"></div>
 <h3 data-t="here"></h3><div class="ppl" id="ppl"></div><a class="small" id="phjoin" data-t="phjoin"></a></aside>
 </div>
 </main>
 <main id="ph" hidden></main>
+<div id="qbig" hidden><div class="qr" id="qr2"></div><div class="code" id="code2"></div></div>
 <dialog id="how" aria-labelledby="howt"><div class="hd" id="howhd"><h2 id="howt"></h2><button type="button" id="howx"></button></div><div class="bd" id="howb"></div></dialog>
 <script src="couch-crew/vendor/qrcode.js"></script>
 <script src="hub.js"></script>
@@ -199,14 +202,14 @@ const TX={
   s1:'1. Open this on the TV',s1d:'This page opens a room for tonight.',s2:'2. Scan once',s2d:'Friends scan the QR code and type a name.',s3:'3. Pick any game',s3d:'Phones follow the TV into each game and back. No new codes.',
   foot:'Phones and the TV talk through a free public relay. Messages are encrypted with a key made from the room code, and nothing is stored. Play chips only, never real money.',
   play:'Play',howb:'How to play',howt:'How to play',close:'Close',players:'players',
-  all:'All',party:'Party',casino:'Casino',cards:'Cards',scan:'Scan to join',orcode:'or open the link and enter',here:'In the room',nobody:'Nobody yet. Scan the code with a phone.',phjoin:'Joining from this device? Tap here',
+  all:'All',party:'Party',casino:'Casino',cards:'Cards',scan:'Scan to join',orcode:'or open the link and enter',here:'In the room',nobody:'Nobody yet. Scan the code with a phone.',phjoin:'Joining from this device? Tap here',qrsize:'QR size',qrfull:'Full screen',
   join:'Join the room',code:'Room code',name:'Your name',go:'Join',needcode:'Enter the 4-letter code from the TV.',needname:'Enter your name.',
   youin:"You're in, {n}!",wait:'Waiting for the TV to pick a game',inroom:'{n} in the room',rename:'Change name or code',watch:'Keep this page open. Your phone will jump into each game the TV picks.',going:'Heading to the game…'},
  es:{lang:'Idioma',theme:'Tema',auto:'Automático',light:'Claro',dark:'Oscuro',pick:'Elige un juego',lead:'Juegos de fiesta para la tele y los teléfonos. Abre esta página en la computadora conectada a la tele. Todos se unen a la sala una vez desde su teléfono y juegan a todo desde ahí. Sin apps ni cuentas.',
   s1:'1. Ábrelo en la tele',s1d:'Esta página abre una sala para esta noche.',s2:'2. Escanea una vez',s2d:'Tus amigos escanean el código QR y escriben su nombre.',s3:'3. Elige cualquier juego',s3d:'Los teléfonos siguen a la tele a cada juego y de vuelta. Sin códigos nuevos.',
   foot:'Los teléfonos y la tele se comunican por un servicio público y gratuito. Los mensajes van cifrados con una clave creada a partir del código de la sala y no se guarda nada. Solo fichas de juego, nunca dinero real.',
   play:'Jugar',howb:'Cómo se juega',howt:'Cómo se juega',close:'Cerrar',players:'jugadores',
-  all:'Todos',party:'Fiesta',casino:'Casino',cards:'Cartas',scan:'Escanea para unirte',orcode:'o abre el enlace y escribe',here:'En la sala',nobody:'Nadie todavía. Escanea el código con un teléfono.',phjoin:'¿Te unes desde este dispositivo? Toca aquí',
+  all:'Todos',party:'Fiesta',casino:'Casino',cards:'Cartas',scan:'Escanea para unirte',orcode:'o abre el enlace y escribe',here:'En la sala',nobody:'Nadie todavía. Escanea el código con un teléfono.',phjoin:'¿Te unes desde este dispositivo? Toca aquí',qrsize:'Tamaño QR',qrfull:'Pantalla completa',
   join:'Únete a la sala',code:'Código de sala',name:'Tu nombre',go:'Unirme',needcode:'Escribe el código de 4 letras de la tele.',needname:'Escribe tu nombre.',
   youin:'¡Ya estás dentro, {n}!',wait:'Esperando a que la tele elija un juego',inroom:'{n} en la sala',rename:'Cambiar nombre o código',watch:'Deja esta página abierta. Tu teléfono entrará solo en cada juego que elija la tele.',going:'Entrando al juego…'}};
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -230,7 +233,10 @@ function tvRoom(){
   setInterval(()=>{const now=Date.now();let ch=false;for(const k in people)if(now-people[k].seen>9000){delete people[k];ch=true}if(ch)drawPeople()},3000);
   const url=joinURL();
   try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('qr').textContent='QR'}
-  $('code').textContent=CODE;$('url').textContent=url.replace(/^https?:\/\//,'').replace(/\?.*$/,'');
+  $('code').textContent=CODE;$('code2').textContent=CODE;$('qr2').innerHTML=$('qr').innerHTML;
+  let qs=+(get('gn-qr')||200);const setQ=v=>{qs=Math.max(140,Math.min(560,v));document.documentElement.style.setProperty('--qr',qs+'px');put('gn-qr',qs)};setQ(qs);
+  $('qrm').onclick=()=>setQ(qs-60);$('qrp').onclick=()=>setQ(qs+60);
+  const big=$('qbig');$('qr').onclick=$('qrf').onclick=()=>big.hidden=false;big.onclick=()=>big.hidden=true;addEventListener('keydown',e=>{if(e.key==='Escape')big.hidden=true});$('url').textContent=url.replace(/^https?:\/\//,'').replace(/\?.*$/,'');
   $('phjoin').href='?hub='+LOC;
 }
 function joinURL(){return location.origin+location.pathname+'?hub='+CODE+LOC}
