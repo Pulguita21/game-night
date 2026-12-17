@@ -160,7 +160,7 @@ const phone={
 };
 registerGame({id:'ice',name:'Thin Ice',tag:'Bluff your cards. Wrong calls crack the ice.',players:[2,6],art:ART,
   how:['Each round names <b>today\'s treat</b>: acorns, berries or pinecones. Your phone shows your secret hand (Golden Snowflakes count as anything).','On your turn, lay 1 to 3 cards face down and claim they\'re all today\'s treat. Or first call <b>Bluff!</b> on the last player.','Whoever was wrong steps further out on the ice: <b>1 in 6</b> chance it breaks the first time, <b>2 in 6</b> the next, and so on. Last critter standing wins.'],
-  settings:[{k:'turn',label:'Time per turn',help:'How long each player has to play cards or call Bluff. If time runs out, the game plays for them.',opts:[[30,'30 sec'],[40,'40 sec'],[60,'60 sec']],def:40}],
+  settings:[{k:'turn',label:'Time per turn',opts:[[30,'30 sec'],[40,'40 sec'],[60,'60 sec']],def:40}],
   howEs:['Cada ronda anuncia el <b>premio del día</b>: bellotas, bayas o piñas de pino. Tu teléfono muestra tu mano secreta (los Copos dorados valen como cualquier carta).','En tu turno, pon de 1 a 3 cartas boca abajo y di que todas son el premio del día. O antes grita <b>¡Farol!</b> al jugador anterior.','Quien se equivocó avanza más sobre el hielo: <b>1 entre 6</b> de que se rompa la primera vez, <b>2 entre 6</b> la siguiente, y así. Gana el último animal en pie.'],
   bot(S){
     if(S.v!=='play'||!S.my)return null;const canCall=S.last&&!S.last.mine;

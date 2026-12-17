@@ -35,10 +35,10 @@ function host(){
     const g=H.phase==='lobby'?null:GAMES[H.gid];
     setGame(g?g.id:'');
     app.innerHTML=`<div class="tv"><header><div class="logo fun">${g?g.art.replace('<svg','<svg style="width:1.6em;height:1.2em"'):LOGO}${g?esc(g.name):PACK}</div>${H.code?`<span class="pill">${t('Room')} ${H.code}</span>`:''}<span class="sp"></span>
-      <label class="muted" style="font-size:14px">${t('Theme')} <select id="theme" aria-label="${t('Theme')}">${THEMES.map(([v,n])=>`<option value="${v}"${v===H.theme?' selected':''}>${t(n)}</option>`).join('')}</select>${QM('Changes the colors of the screen. Auto follows your device.')}</label>
-      <button id="es" title="${t('Change language')}">${LANG==='es'?'English':'Español'}</button>${QM('Switches the TV and every phone between English and Spanish. Each phone can also switch just itself.')}
-      <button id="snd" aria-pressed="${SND.on}">${SND.on?t('Sound on'):t('Sound off')}</button>${QM('Turns the music and sound effects on or off.')}<button id="fs">${t('Full screen')}</button>${QM('Hides the browser bars so the game fills the whole TV. Press Esc to exit.')}
-      ${H.phase!=='lobby'?`<button id="howb">${t('How to play')}</button>${QM('Shows the rules of this game on the TV.')}<button id="quit">${t('End game')}</button>${QM('Stops this game and goes back to picking a game. Tap it twice so it never happens by accident.')}`:''}</header><main>${inner}</main></div>`;
+      <label class="muted" style="font-size:14px">${t('Theme')} <select id="theme" aria-label="${t('Theme')}">${THEMES.map(([v,n])=>`<option value="${v}"${v===H.theme?' selected':''}>${t(n)}</option>`).join('')}</select></label>
+      <button id="es" title="${t('Change language')}">${LANG==='es'?'English':'Español'}</button>
+      <button id="snd" aria-pressed="${SND.on}">${SND.on?t('Sound on'):t('Sound off')}</button><button id="fs">${t('Full screen')}</button>
+      ${H.phase!=='lobby'?`<button id="howb">${t('How to play')}</button><button id="quit">${t('End game')}</button>`:''}</header><main>${inner}</main></div>`;
     $('#theme').onchange=e=>{H.theme=e.target.value;store.set('cc-theme',H.theme);setTheme(H.theme);pushAll()};
     $('#es').onclick=e=>{setLang(LANG==='es'?'en':'es');redraw();pushAll()};
     $('#snd').onclick=e=>{const on=SND.toggle();e.target.textContent=on?t('Sound on'):t('Sound off');e.target.setAttribute('aria-pressed',on)};
@@ -64,13 +64,13 @@ function host(){
         <div class="settings g-${g.id}">${(g.settings||[]).map(s=>`<label><span>${esc(t(s.label))}${s.help?QM(s.help):''}</span><select data-set="${s.k}">${s.opts.map(([v,l])=>`<option value="${v}"${String(v)===String(setting(g.id,s.k))?' selected':''}>${esc(t(l))}</option>`).join('')}</select></label>`).join('')}</div>
       </section>
       <aside class="joinbox">
-        <div class="fun" style="font-size:28px">${t('Scan to join')}${QM('Point a phone camera at the code to join. Or open the link on the phone and type the 4-letter code.')}</div>
+        <div class="fun" style="font-size:28px">${t('Scan to join')}</div>
         <div class="qr" id="qr"></div>
         <div class="muted">${t('or open the link and enter code')}</div>
         <div class="code">${H.code}</div>
         <div class="url">${esc(joinURL())}</div>
         <div class="chips" style="justify-content:center;margin-top:6px">${H.players.length?H.players.map(p=>chipHTML(p,'',`<button data-kick="${p.id}" aria-label="${t('Remove')} ${esc(p.name)}">✕</button>`)).join(''):`<span class="muted" style="font-size:18px">${t('Waiting for phones to join…')}</span>`}</div>
-        <div class="botrow"><button id="addbot" ${H.players.length>=12?'disabled':''}>${t('+ Add a bot')}</button>${bots?`<button id="rmbot">${t('Remove bots')}</button>`:''}${QM('Bots are computer players for when you are short on people. They follow simple rules, use no AI and never go online.')}</div>
+        <div class="botrow"><button id="addbot" ${H.players.length>=12?'disabled':''}>${t('+ Add a bot')}</button>${bots?`<button id="rmbot">${t('Remove bots')}</button>`:''}</div>
         ${bots&&!g.bot?`<p class="muted" style="margin:0">${t("Bots sit out {g}: it's a game you play by talking.",{g:esc(g.name)})}</p>`:''}
         <div class="g-${g.id}" style="width:100%"><button class="pri bigbtn" id="start" ${tooFew||tooMany?'disabled':''} style="width:100%">${t('Start {g}',{g:esc(g.name)})}</button></div>
         <p class="muted" style="margin:0">${tooFew?t('Needs at least {n} players.',{n:g.players[0]}):tooMany?t('{g} takes up to {n} players.',{g:g.name,n:g.players[1]}):t('The first player who joined can also pick and start from their phone.')}</p>
@@ -236,7 +236,7 @@ function phone(){
 
   function bar(){
     if(!S||!S.me)return '';
-    return `<div class="bar"><button class="me" id="me" aria-label="${t('Change your name')}"><i style="background:${S.me.color}"></i><span id="myname">${esc(S.me.name)}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>${QM('Tap your name to change it.')}<span class="sp"></span><button class="es" id="hwb">${t('How to play')}</button>${QM('Shows the rules of this game.')}<button class="es" id="esb" title="${t('Change language')}">${LANG==='es'?'EN':'ES'}</button>${QM('Switches this phone between English and Spanish.')}<span class="timer" id="timer" hidden>–</span></div>`;
+    return `<div class="bar"><button class="me" id="me" aria-label="${t('Change your name')}"><i style="background:${S.me.color}"></i><span id="myname">${esc(S.me.name)}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="sp"></span><button class="es" id="hwb">${t('How to play')}</button><button class="es" id="esb" title="${t('Change language')}">${LANG==='es'?'EN':'ES'}</button><span class="timer" id="timer" hidden>–</span></div>`;
   }
   const logo=()=>`<div class="logo fun" style="font-size:38px">${LOGO}${PACK}</div>`;
   function joinForm(msg){
@@ -306,7 +306,7 @@ function phone(){
       app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1>${S.mine&&S.mine.win?t('You won!'):esc(t(S.title||'Game over!',S.tv))}</h1>
         ${S.mine&&S.mine.score!=null&&S.mine.score!==''?`<div class="pill" style="font-size:20px">${esc(t(String(S.mine.score),S.mine.sv))}</div>`:''}
         <p class="muted">${t('Results are on the TV.')}</p>
-        <p class="muted" style="margin:0">${t('Reactions')}${QM('Tap one to make it float across the TV.')}</p><div class="reacts">${REACTS.map((x,i)=>`<button data-r="${i}">${REACT(i)}</button>`).join('')}</div>
+        <div class="reacts">${REACTS.map((x,i)=>`<button data-r="${i}">${REACT(i)}</button>`).join('')}</div>
         ${S.me.vip?`<button class="pri wide" id="again">${t('Play again')}</button><button class="wide" id="lob">${t('Choose another game')}</button>`:`<p class="muted">${t('The first player can start the next game.')}</p>`}</div></div>`;
       $$('[data-r]').forEach(b=>b.onclick=()=>link.send({t:'react',i:+b.dataset.r}));
       const a=$('#again');if(a)a.onclick=()=>link.send({t:'start'});

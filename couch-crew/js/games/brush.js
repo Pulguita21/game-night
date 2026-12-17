@@ -204,7 +204,7 @@ const phone={
 };
 registerGame({id:'brush',name:'Odd Brush Out',tag:'One of you is faking the drawing.',players:[3,10],art:ART,
   how:['Everyone sees the secret word on their phone, except the <b>Odd Brush</b>, who only gets the category.','Take turns adding <b>one line</b> each to the drawing on the TV. Twice around the room.','Vote on who was faking it. If the Odd Brush escapes, or gets caught but guesses the word, they score 2. Otherwise every artist scores 1.'],
-  settings:[{k:'rounds',label:'Rounds',help:'How many secret words you play. Each round is one drawing with a new Odd Brush.',opts:[[3,'3 rounds'],[5,'5 rounds'],[8,'8 rounds']],def:5},{k:'turn',label:'Time per line',help:'How long each player has to draw their one line before the game moves on.',opts:[[15,'15 sec'],[25,'25 sec'],[40,'40 sec']],def:25}],
+  settings:[{k:'rounds',label:'Rounds',opts:[[3,'3 rounds'],[5,'5 rounds'],[8,'8 rounds']],def:5},{k:'turn',label:'Time per line',opts:[[15,'15 sec'],[25,'25 sec'],[40,'40 sec']],def:25}],
   howEs:['Todos ven la palabra secreta en su teléfono, menos el <b>Pincel Impostor</b>, que solo ve la categoría.','Por turnos, cada uno añade <b>una línea</b> al dibujo de la tele. Dos vueltas.','Voten quién estaba fingiendo. Si el impostor escapa, o lo atrapan pero adivina la palabra, gana 2 puntos. Si no, cada artista gana 1.'],
   bot(S){
     if(S.v==='show'&&!S.k.endsWith('r'))return{a:'ready'};

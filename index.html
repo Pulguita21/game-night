@@ -94,8 +94,8 @@ main#tv{max-width:1500px}
 </head>
 <body>
 <header><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="10" fill="var(--accent)"/><circle cx="16" cy="16" r="4" fill="#fff"/><circle cx="32" cy="32" r="4" fill="#fff"/><circle cx="32" cy="16" r="4" fill="#fff"/><circle cx="16" cy="32" r="4" fill="#fff"/><circle cx="24" cy="24" r="4" fill="#f4c542"/></svg>Game Night</div><span class="sp"></span>
-<label style="font-size:14px;color:var(--ink-3)"><span data-t="lang"></span> <select id="lang"><option value="en">English</option><option value="es">Español</option></select></label><span data-qm="hlang"></span>
-<label style="font-size:14px;color:var(--ink-3)"><span data-t="theme"></span> <select id="theme"><option value="" data-t="auto"></option><option value="th-light" data-t="light"></option><option value="th-dark" data-t="dark"></option></select></label><span data-qm="htheme"></span></header>
+<label style="font-size:14px;color:var(--ink-3)"><span data-t="lang"></span> <select id="lang"><option value="en">English</option><option value="es">Español</option></select></label>
+<label style="font-size:14px;color:var(--ink-3)"><span data-t="theme"></span> <select id="theme"><option value="" data-t="auto"></option><option value="th-light" data-t="light"></option><option value="th-dark" data-t="dark"></option></select></label></header>
 <main id="tv">
 <div class="top"><div>
 <h1 data-t="pick"></h1>
@@ -105,8 +105,8 @@ main#tv{max-width:1500px}
 <div class="grid" id="grid"></div>
 <footer data-t="foot"></footer>
 </div>
-<aside class="room" id="room"><h2><span data-t="scan"></span><span data-qm="hscan"></span></h2><div id="qr" class="qr" title="Bigger"></div><div class="qrsz"><button type="button" id="qrm" aria-label="Smaller QR code">−</button><span class="muted small" data-t="qrsize"></span><button type="button" id="qrp" aria-label="Bigger QR code">+</button><button type="button" id="qrf" data-t="qrfull"></button><span data-qm="hqr"></span></div><div class="muted" data-t="orcode"></div><div class="code" id="code">····</div><div class="muted small" id="url"></div>
-<h3><span data-t="here"></span><span data-qm="hhere"></span></h3><div class="ppl" id="ppl"></div><a class="small" id="phjoin" data-t="phjoin"></a></aside>
+<aside class="room" id="room"><h2><span data-t="scan"></span></h2><div id="qr" class="qr" title="Bigger"></div><div class="qrsz"><button type="button" id="qrm" aria-label="Smaller QR code">−</button><span class="muted small" data-t="qrsize"></span><button type="button" id="qrp" aria-label="Bigger QR code">+</button><button type="button" id="qrf" data-t="qrfull"></button></div><div class="muted" data-t="orcode"></div><div class="code" id="code">····</div><div class="muted small" id="url"></div>
+<h3><span data-t="here"></span></h3><div class="ppl" id="ppl"></div><a class="small" id="phjoin" data-t="phjoin"></a></aside>
 </div>
 </main>
 <main id="ph" hidden></main>
@@ -259,13 +259,12 @@ function render(){
   const t=TX[LANG];document.documentElement.lang=LANG;document.title=LANG==='es'?'Game Night · Noche de juegos':'Game Night';
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
   $('lang').value=LANG;$('howx').textContent=t.close;
-  document.querySelectorAll('[data-qm]').forEach(el=>el.innerHTML=QM(el.dataset.qm));
   if(PHONE){phone();return}
   const cats=['all','party','casino','cards'];
-  $('filters').innerHTML=cats.map(c=>`<button type="button" data-f="${c}" aria-pressed="${c===FILTER}">${t[c]}<small>${c==='all'?GAMES.length:GAMES.filter(g=>g.cats.includes(c)).length}</small></button>`).join('')+QM('hfilter');
+  $('filters').innerHTML=cats.map(c=>`<button type="button" data-f="${c}" aria-pressed="${c===FILTER}">${t[c]}<small>${c==='all'?GAMES.length:GAMES.filter(g=>g.cats.includes(c)).length}</small></button>`).join('');
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;put('gn-filter',FILTER);render()});
   const list=GAMES.filter(g=>FILTER==='all'||g.cats.includes(FILTER));
-  $('grid').innerHTML=list.map(g=>`<div class="g" style="--g:${g.c}"><a class="main" href="${gameHref(g)}"><div class="art">${g.art}</div><div class="tx"><b>${esc(g.name)}</b><span>${esc(g.tag[LANG])}</span><small>${g.min}–${g.max} ${t.players}</small></div></a><div class="act"><a href="${gameHref(g)}">${t.play}</a>${QM('hplay')}<button type="button" data-how="${g.how}">${t.howb}</button>${QM('hhow')}</div></div>`).join('');
+  $('grid').innerHTML=list.map(g=>`<div class="g" style="--g:${g.c}"><a class="main" href="${gameHref(g)}"><div class="art">${g.art}</div><div class="tx"><b>${esc(g.name)}</b><span>${esc(g.tag[LANG])}</span><small>${g.min}–${g.max} ${t.players}</small></div></a><div class="act"><a href="${gameHref(g)}">${t.play}</a><button type="button" data-how="${g.how}">${t.howb}</button></div></div>`).join('');
   document.querySelectorAll('[data-how]').forEach(b=>b.onclick=()=>showHow(b.dataset.how));
   drawPeople();
 }
