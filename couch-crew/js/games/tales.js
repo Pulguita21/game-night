@@ -173,7 +173,7 @@ const phone={
 };
 registerGame({id:'tales',name:'Tall Tales',tag:'Fake an answer to a weird true fact.',players:[3,10],art:ART,
   how:['The TV shows a strange but <b>true</b> fact with a word missing.','Everyone writes a convincing <b>fake answer</b> on their phone.','All answers are mixed together. Pick the one you think is real: <b>2 points</b> for finding the truth, <b>1 point</b> for every friend who falls for your fake.'],
-  settings:[{k:'rounds',label:'Rounds',opts:[[3,'3 rounds'],[5,'5 rounds'],[8,'8 rounds']],def:5},{k:'write',label:'Writing time',opts:[[45,'45 sec'],[60,'60 sec'],[90,'90 sec']],def:60},{k:'pick',label:'Picking time',opts:[[20,'20 sec'],[30,'30 sec'],[45,'45 sec']],def:30}],
+  settings:[{k:'rounds',label:'Rounds',help:'How many weird facts you play.',opts:[[3,'3 rounds'],[5,'5 rounds'],[8,'8 rounds']],def:5},{k:'write',label:'Writing time',help:'How long everyone has to type a fake answer.',opts:[[45,'45 sec'],[60,'60 sec'],[90,'90 sec']],def:60},{k:'pick',label:'Picking time',help:'How long everyone has to pick the answer they think is real.',opts:[[20,'20 sec'],[30,'30 sec'],[45,'45 sec']],def:30}],
   howEs:['La tele muestra un dato raro pero <b>verdadero</b> al que le falta una palabra.','Cada uno escribe una <b>respuesta falsa</b> convincente en su teléfono.','Se mezclan todas las respuestas. Elige la que crees que es real: <b>2 puntos</b> por encontrar la verdad y <b>1 punto</b> por cada amigo que caiga en tu mentira.'],
   create,phone});
 })();

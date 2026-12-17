@@ -132,7 +132,7 @@ const phone={
 };
 registerGame({id:'dice',name:'Cup & Bluff',tag:'Bid on hidden dice. Call the liar.',players:[2,8],art:ART,
   how:['Everyone rolls dice in secret. Only <b>your</b> phone shows <b>your</b> dice.','On your turn, raise the bid on how many of a face are on the <b>whole table</b> (like “five 4s”), or call <b>Liar!</b> on the last bid.','All dice are revealed. If the bid was there, the caller loses a die; if not, the bidder does. Last player with dice wins.'],
-  settings:[{k:'dice',label:'Dice each',opts:[[3,'3 dice'],[4,'4 dice'],[5,'5 dice']],def:5},{k:'wild',label:'1s are wild',opts:[['on','Yes'],['off','No']],def:'on'},{k:'turn',label:'Time per turn',opts:[[30,'30 sec'],[45,'45 sec'],[60,'60 sec']],def:45}],
+  settings:[{k:'dice',label:'Dice each',help:'How many dice each player starts with. More dice means a longer game.',opts:[[3,'3 dice'],[4,'4 dice'],[5,'5 dice']],def:5},{k:'wild',label:'1s are wild',help:'If Yes, 1s count as any face when a bid is checked, so big bids are safer.',opts:[['on','Yes'],['off','No']],def:'on'},{k:'turn',label:'Time per turn',help:'How long each player has to raise the bid or call Liar. If time runs out, the game plays for them.',opts:[[30,'30 sec'],[45,'45 sec'],[60,'60 sec']],def:45}],
   howEs:['Todos tiran los dados en secreto. Solo <b>tu</b> teléfono muestra <b>tus</b> dados.','En tu turno, sube la apuesta de cuántos dados de una cara hay en <b>toda la mesa</b> (por ejemplo “cinco 4”), o grita <b>¡Mentiroso!</b> a la última apuesta.','Se muestran todos los dados. Si la apuesta se cumple, pierde un dado quien acusó; si no, quien apostó. Gana el último con dados.'],
   create,phone});
 })();

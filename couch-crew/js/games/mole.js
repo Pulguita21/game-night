@@ -185,7 +185,7 @@ const phone={
 };
 registerGame({id:'mole',name:'Mole Hunt',tag:'Find the one who doesn\'t know where you are.',players:[3,10],art:ART,
   how:['Everyone secretly learns the <b>place</b> and a role, except the <b>Mole</b>.','Take turns questioning each other out loud. Prove you know the place without saying it.','Accuse anyone at any time (once per round). Or when the timer ends, everyone votes. The Mole wins by escaping, or by naming the place.'],
-  settings:[{k:'rounds',label:'Rounds',opts:[[3,'3 rounds'],[5,'5 rounds']],def:3},{k:'mins',label:'Round length',opts:[[5,'5 min'],[7,'7 min'],[9,'9 min']],def:7}],
+  settings:[{k:'rounds',label:'Rounds',help:'How many places you play. There is a new Mole every round.',opts:[[3,'3 rounds'],[5,'5 rounds']],def:3},{k:'mins',label:'Round length',help:'How long everyone can question each other before the final vote.',opts:[[5,'5 min'],[7,'7 min'],[9,'9 min']],def:7}],
   howEs:['Todos descubren en secreto el <b>lugar</b> y un papel, menos el <b>Topo</b>.','Por turnos, háganse preguntas en voz alta. Demuestra que conoces el lugar sin decirlo.','Acusa a quien quieras en cualquier momento (una vez por ronda). O al acabar el tiempo, todos votan. El Topo gana si escapa o si adivina el lugar.'],
   create,phone});
 })();

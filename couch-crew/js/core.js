@@ -26,6 +26,16 @@ function t(s,v){let r=(LANG==='es'&&I18N[s])||s;if(v)r=r.replace(/\{(\w+)\}/g,(m
 const en=o=>typeof o==='string'?o:(o&&o.en)||'';
 const L=o=>typeof o==='string'?o:(LANG==='es'&&o&&o.es)||(o&&o.en)||'';
 const bi=o=>esc(L(o));
+/* "?" help buttons: tap one to see what the thing next to it does */
+const QM=k=>`<button type="button" class="qm" data-help="${esc(t(k))}" aria-label="${esc(t('What does this do?'))}">?</button>`;
+(()=>{let pop=null;const close=()=>{if(pop){pop.remove();pop=null}};
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.qm');
+    if(!b){close();return}e.preventDefault();e.stopPropagation();const same=pop&&pop._b===b;close();if(same)return;
+    pop=document.createElement('div');pop.className='qmpop';pop.textContent=b.dataset.help;pop._b=b;pop._t=Date.now();document.body.appendChild(pop);
+    const r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+    let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);
+    pop.style.left=x+'px';pop.style.top=y+'px'},true);
+  addEventListener('scroll',()=>{if(pop&&Date.now()-pop._t>400)close()},true);addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();
 function setTheme(t){document.documentElement.className=t||'';}
 setTheme(store.get('cc-theme')||'');
 function setGame(id){document.body.className='paper'+(id?' g-'+id:'');}
