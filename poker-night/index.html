@@ -1284,25 +1284,15 @@ try{IS_PHONE?phone():host()}catch(e){$('#app').innerHTML='<p style="padding:24px
 </script>
 <script>
 const HELP={
- 'Starting chips':['How many play chips each player starts with. More chips means a longer game.','Cuántas fichas de juego recibe cada jugador al empezar. Más fichas, partida más larga.'],
- 'Starting blinds':['The two forced bets at the start of each hand: the small blind and the big blind. They give everyone something to play for.','Las dos apuestas obligatorias al inicio de cada mano: la ciega pequeña y la grande. Así siempre hay algo que ganar.'],
  'Blinds go up':['How often the blinds get bigger (after a number of hands or minutes). Rising blinds push the game toward an ending. "Never" keeps them the same all night.','Cada cuánto suben las ciegas (por manos o por minutos). Al subir, la partida avanza hacia un final. "Nunca" las deja iguales toda la noche.'],
  'Antes':['A small extra bet everyone puts in before each hand (10% of the big blind). It makes pots bigger and gives more reason to play.','Una pequeña apuesta que todos ponen antes de cada mano (10% de la ciega grande). Hace los botes más grandes y anima a jugar.'],
  'Turn timer':['How long a player has to act. When time runs out they check if they can, otherwise fold. "Off" means no time limit.','Cuánto tiempo tiene cada jugador para actuar. Si se acaba, pasa si puede, si no se retira. "No" quita el límite.'],
  'Pre-action buttons':['Lets players pick Check / Fold, Check or Call any while waiting. Their phone plays it automatically when their turn comes, which speeds up the game.','Permite elegir Pasar / Retirarse, Pasar o Igualar todo mientras esperas. El teléfono lo juega solo cuando llega tu turno, y el juego va más rápido.'],
  'Show cards after a fold win':['When everyone else folds, the winner gets a "Show my cards" button to reveal their hand if they want to (to show a bluff or a great hand).','Cuando todos se retiran, el ganador puede tocar "Mostrar mis cartas" si quiere enseñar su mano (un farol o una gran mano).'],
  'Sit out button':['Gives each phone a "Sit out" button so a player can skip hands (bathroom, snacks) without losing their seat or chips.','Da a cada teléfono un botón para ausentarse y saltarse manos (baño, comida) sin perder su asiento ni sus fichas.'],
- 'Night stats':['Shows extra scores on the end screen: hands won, biggest pot and best hand for each player, plus the biggest pot and best hand of the night.','Muestra más datos en la pantalla final: manos ganadas, bote más grande y mejor mano de cada jugador, y lo mejor de la noche.'],
- 'Card style':['Changes how the cards look on the TV and every phone. Pure looks, no effect on the game.','Cambia el aspecto de las cartas en la tele y en todos los teléfonos. Solo estético.'],
- 'Theme':['Changes the colors of the screen. Auto follows the device\'s light or dark mode.','Cambia los colores de la pantalla. Auto sigue el modo claro u oscuro del dispositivo.'],
- '#unit|Chips / BB':['Switches how amounts show on your phone: in chips, or in big blinds (BB). BB tells you how big a bet is compared to the blinds. Only changes your phone.','Cambia cómo ves las cantidades en tu teléfono: en fichas o en ciegas grandes (BB). Solo afecta a tu teléfono.'],
- '#cheatb|Rankings':['Opens the cheat sheet: which hands beat which, and how a hand of poker works.','Abre la chuleta: qué manos ganan a cuáles y cómo funciona una mano de póker.'],
- '#away|Sit out':['Skip the next hands without leaving the table. Your chips are safe. Tap again to get dealt back in.','Sáltate las próximas manos sin dejar la mesa. Tus fichas están a salvo. Vuelve a tocar para recibir cartas.'],
- '#addbot|Add bot':['Adds a computer player that plays on its own, so you can play with fewer people. Bots follow simple poker rules on the TV, cost nothing and use no AI. Tap the ✕ on a bot to remove it.','Añade un jugador de la computadora que juega solo, para jugar con menos gente. Los bots siguen reglas sencillas en la tele, no cuestan nada y no usan IA. Toca la ✕ de un bot para quitarlo.'],
- '#showc|Show my cards':['Everyone else folded, so nobody has to see your cards. Tap to show them to the table anyway.','Todos se retiraron, así que nadie tiene que ver tus cartas. Tócalo si quieres enseñarlas igualmente.']
+ 'Night stats':['Shows extra scores on the end screen: hands won, biggest pot and best hand for each player, plus the biggest pot and best hand of the night.','Muestra más datos en la pantalla final: manos ganadas, bote más grande y mejor mano de cada jugador, y lo mejor de la noche.']
 };
-const HELP_TEXT=[['.hint','Before your turn','Before your turn']];
-HELP['Before your turn']=['Pick a move now and your phone plays it the moment your turn comes. Check / Fold checks if free, otherwise folds. Call any matches any bet. Tap again to cancel.','Elige una jugada ahora y tu teléfono la hará cuando llegue tu turno. Pasar / Retirarse pasa si es gratis, si no se retira. Igualar todo iguala cualquier apuesta. Toca otra vez para cancelar.'];
+const HELP_TEXT=[];
 /* ---------- "?" help tips (Guy 2026-12-17) ---------- */
 (function(){
   const css=document.createElement('style');css.textContent=`.hq{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;min-width:0;padding:0;margin-left:6px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;opacity:.7;font:800 13px/1 system-ui,sans-serif;cursor:pointer;vertical-align:middle;flex:none}.hq:hover,.hq:focus-visible{opacity:1}
