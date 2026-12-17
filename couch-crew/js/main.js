@@ -184,7 +184,8 @@ function host(){
   async function boot(){
     shell(`<div class="stage"><h1>${t('Opening a room…')}</h1></div>`);
     const A='BCDFGHJKLMNPQRSTVWXZ';
-    const code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
+    const GR=(Q.get('room')||'').toUpperCase().replace(/[^A-Z]/g,'');
+    const code=GR.length===4?GR:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
     try{H.code=await T.listen(code,handlers);viewLobby()}
     catch(e){shell(`<div class="stage"><h1>${t("Can't open a room")}</h1><h2>${esc(e&&e.message||t('Connection failed'))}. ${t('Check the internet connection and reload.')}</h2><button class="pri bigbtn" onclick="location.reload()">${t('Try again')}</button></div>`)}
   }
@@ -202,8 +203,9 @@ function phone(){
   document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input,textarea'))e.preventDefault()});
   const app=$('#app');
   let code=JOIN,link=null,S=null,viewKey='',deadline=0,firedKey='';
-  const pid=(LOCAL&&Q.get('pid'))||(()=>{let v=store.get('cc-pid');if(!v){v=uid();store.set('cc-pid',v)}return v})();
-  let name=(LOCAL&&Q.get('name'))||store.get('cc-name')||'';
+  const HUB=Q.has('hub');
+  const pid=(LOCAL&&Q.get('pid'))||(HUB&&store.get('gn-pid'))||(()=>{let v=store.get('cc-pid');if(!v){v=uid();store.set('cc-pid',v)}return v})();
+  let name=(LOCAL&&Q.get('name'))||(HUB&&store.get('gn-name'))||store.get('cc-name')||'';
   const api={send:d=>link&&link.send({...d,t:'g'}),es:false,get S(){return S},
     // local memory for a game view that should survive state refreshes
     mem:{},

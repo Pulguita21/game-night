@@ -229,6 +229,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const Q=new URLSearchParams(location.search);
 const LOCAL=Q.has('local');
 const JOIN=(Q.get('join')||'').toUpperCase().replace(/[^A-Z]/g,'');
+// Game Night shared room: the menu passes ?room=CODE to the TV and ?hub=CODE to phones (name/id saved by the menu)
+const GN_ROOM=(Q.get('room')||'').toUpperCase().replace(/[^A-Z]/g,''),GN_HUB=Q.has('hub');
 const IS_PHONE=Q.has('join')||Q.has('play');
 /* ---------- Spanish (built-in, no outside services). Shared key gn-lang with the Game Night menu ---------- */
 let LANG=(()=>{try{const v=localStorage.getItem('gn-lang');if(v==='es'||v==='en')return v}catch(e){}return /^es/i.test(navigator.language||'')?'es':'en'})();
@@ -523,7 +525,7 @@ const REACTS=['Hit me!','Ouch!','Lucky!','Ha!','Noooo','Big money!'];
    ====================================================== */
 function host(){
   const S0=k=>store.get('cn-'+k);
-  const G={code:'',phase:'lobby',game:S0('game')||'bj',players:[],ver:0,log:[],theme:S0('theme')||'',deadline:0,
+  const G={code:'',phase:'lobby',game:(GAMES[Q.get('game')]?Q.get('game'):'')||S0('game')||'bj',players:[],ver:0,log:[],theme:S0('theme')||'',deadline:0,
     set:{start:+(S0('start')||1000),betTime:+(S0('betTime')||25)},
     shoe:[],dealer:[],order:[],turn:0,hole:true,spin:null,wr:0,br:0,hist:[],bhist:[],bac:null,bacR:null,dice:[3,4],rolling:false,round:0,best:null};
   let bank={};try{bank=JSON.parse(S0('bank')||'{}')}catch(e){}
@@ -856,7 +858,7 @@ function host(){
     setTheme(G.theme);
     shell(`<div class="center-msg"><h1 class="fun">Opening a table…</h1></div>`);
     const A='BCDFGHJKLMNPQRSTVWXZ';
-    const code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
+    const code=GN_ROOM.length===4?GN_ROOM:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
     try{G.code=await T.listen(code,handlers);viewLobby()}
     catch(e){shell(`<div class="center-msg"><h1 class="fun">Can't open a table</h1><h2>${esc(e&&e.message||'Connection failed')}. Check the internet connection and reload.</h2><button class="pri bigbtn" onclick="location.reload()">Try again</button></div>`)}
   }
@@ -874,8 +876,8 @@ function phone(){
   let code=JOIN,link=null,S=null,deadline=0,ver=-1,draftRound=-1;
   let amt=+(store.get('cn-amt')||25),call='over',tokV=25,rb={},rbGame='';
   let sides={pp:0,t3:0};try{sides={...sides,...JSON.parse(store.get('cn-sides')||'{}')}}catch(e){}
-  const pid=Q.get('pid')||(()=>{let v=store.get('cn-pid');if(!v){v=uid();store.set('cn-pid',v)}return v})();
-  let name=Q.get('name')||store.get('cn-name')||'';
+  const pid=Q.get('pid')||(GN_HUB&&store.get('gn-pid'))||(()=>{let v=store.get('cn-pid');if(!v){v=uid();store.set('cn-pid',v)}return v})();
+  let name=Q.get('name')||(GN_HUB&&store.get('gn-name'))||store.get('cn-name')||'';
   const send=d=>link&&link.send(d);
   const TOKS=[[5,'#2f7fd8'],[25,'#2e9e5b'],[100,'#1f2a28'],[500,'#9b59d0'],[1000,'#e8a23a']];
 

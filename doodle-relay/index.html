@@ -216,6 +216,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const Q=new URLSearchParams(location.search);
 const LOCAL=Q.has('local');
 const JOIN=(Q.get('join')||'').toUpperCase().replace(/[^A-Z]/g,'');
+// Game Night shared room: the menu passes ?room=CODE to the TV and ?hub=CODE to phones (name/id saved by the menu)
+const GN_ROOM=(Q.get('room')||'').toUpperCase().replace(/[^A-Z]/g,''),GN_HUB=Q.has('hub');
 const IS_PHONE=Q.has('join')||Q.has('play');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const COLORS=['#e85d4a','#2f7fd8','#e8a23a','#3aa676','#9b59d0','#e0559a','#14a3a3','#7a5a3a','#5865f2','#c0392b','#6b8e23','#ff7f50'];
@@ -914,7 +916,7 @@ function host(){
     shell(`<div class="phase"><h1 class="fun">${L('Opening a room…')}</h1>${AMBIENT}</div>`);
     const A='BCDFGHJKLMNPQRSTVWXZ';
     for(let tries=0;tries<5;tries++){
-      const code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
+      const code=GN_ROOM.length===4?GN_ROOM:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
       try{G.code=await T.listen(code,handlers);viewLobby();return}
       catch(e){{shell(`<div class="phase"><h1 class="fun">${L("Can't open a room")}</h1><h2>${esc(e&&e.message||L('Connection failed'))}. ${L('Check the internet connection and reload.')}</h2><button class="pri bigbtn" onclick="location.reload()">${L('Try again')}</button></div>`);return}}
     }
@@ -933,8 +935,8 @@ function phone(){
   document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input'))e.preventDefault()});
   const app=$('#app');
   let code=JOIN,link=null,S=null,viewKey='',status='',deadline=0,submitted=false;
-  const pid=(()=>{let v=store.get('dr-pid');if(!v){v=uid();store.set('dr-pid',v)}return v})();
-  let name=store.get('dr-name')||'';
+  const pid=(GN_HUB&&((Q.get('local')==='1'&&Q.get('pid'))||store.get('gn-pid')))||(()=>{let v=store.get('dr-pid');if(!v){v=uid();store.set('dr-pid',v)}return v})();
+  let name=(GN_HUB&&((Q.get('local')==='1'&&Q.get('name'))||store.get('gn-name')))||store.get('dr-name')||'';
 
   function bar(){
     if(!S||!S.me)return '';

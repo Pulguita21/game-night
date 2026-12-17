@@ -195,6 +195,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const Q=new URLSearchParams(location.search);
 const LOCAL=Q.has('local');
 const JOIN=(Q.get('join')||'').toUpperCase().replace(/[^A-Z]/g,'');
+// Game Night shared room: the menu passes ?room=CODE to the TV and ?hub=CODE to phones (name/id saved by the menu)
+const GN_ROOM=(Q.get('room')||'').toUpperCase().replace(/[^A-Z]/g,''),GN_HUB=Q.has('hub');
 const IS_PHONE=Q.has('join')||Q.has('play');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 /* ---------- language (EN / ES), shared with the Game Night menu via gn-lang ---------- */
@@ -752,7 +754,7 @@ function host(){
   async function boot(){
     shell(`<div class="center-msg"><h1 class="fun">Opening a room…</h1></div>`);
     const A='BCDFGHJKLMNPQRSTVWXZ';
-    const code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
+    const code=GN_ROOM.length===4?GN_ROOM:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
     try{G.code=await T.listen(code,handlers);viewLobby()}
     catch(e){shell(`<div class="center-msg"><h1 class="fun">Can't open a room</h1><h2>${esc(e&&e.message||'Connection failed')}. Check the internet connection and reload.</h2><button class="pri bigbtn" onclick="location.reload()">Try again</button></div>`)}
   }
@@ -771,8 +773,8 @@ function phone(){
   document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input'))e.preventDefault()});
   const app=$('#app');
   let code=JOIN,link=null,S=null,deadline=0,sel=null,lastTurnKey='',ver=-1;
-  const pid=(()=>{let v=store.get('pp-pid');if(!v){v=uid();store.set('pp-pid',v)}return v})();
-  let name=store.get('pp-name')||'';
+  const pid=(GN_HUB&&((Q.get('local')==='1'&&Q.get('pid'))||store.get('gn-pid')))||(()=>{let v=store.get('pp-pid');if(!v){v=uid();store.set('pp-pid',v)}return v})();
+  let name=(GN_HUB&&((Q.get('local')==='1'&&Q.get('name'))||store.get('gn-name')))||store.get('pp-name')||'';
 
   function bar(){
     if(!S||!S.me)return '';
