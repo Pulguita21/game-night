@@ -67,10 +67,16 @@ const BANK=[
 // the prompt in the other language, shown under the main one
 const HEAD={en:'Who is most likely to…',es:'¿Quién tiene más probabilidades de…'};
 const other=q=>{const o=LANG==='es'?'en':'es';return`${HEAD[o]} ${q[o]}?`};
+// end-of-game roasts, built from the prompts each player "won"
+const ROAST0=['{p} got zero votes all night. Either a perfect angel… or the best liar in the room.','Not one vote for {p}. Suspiciously innocent. We are watching you, {p}.'];
+const ROAST1=['{p} is officially most likely to {a}. The paperwork has been filed.','Sources confirm {p} will {a} within five years. Set a reminder.','{p}\'s life goal: {a}. Honestly, we believe in you.'];
+const ROAST2=['{p} plans to {a}, then {b}, all before breakfast.','{p}\'s autobiography. Chapter 1: how to {a}. Chapter 2: how to {b}.','Breaking news: {p} tried to {a} and {b} on the same day. Witnesses are still recovering.','{p}\'s dating profile: loves to {a}, dreams of being able to {b}.'];
+const roastLine=r=>t(r.n===0?ROAST0[r.k%ROAST0.length]:r.n===1?ROAST1[r.k%ROAST1.length]:ROAST2[r.k%ROAST2.length],{p:`<span style="display:inline;color:${r.color};font-weight:800">${esc(r.name)}</span>`,a:esc(r.a?L(r.a):''),b:esc(r.b?L(r.b):'')});
+const roastCard=(r,big)=>`<div class="card" style="display:block;text-align:left;border-left:8px solid ${r.color};${big?'font:600 clamp(26px,3vw,48px)/1.25 var(--f-fun);padding:28px 34px;max-width:1000px':'font:600 clamp(17px,1.4vw,22px)/1.3 var(--f-fun);padding:14px 18px'}">${roastLine(r)}${r.votes?`<div class="muted" style="font:700 ${big?'20px':'14px'} var(--f-body,inherit);margin-top:8px">${t(r.votes===1?'1 vote tonight':'{n} votes tonight',{n:r.votes})}</div>`:''}</div>`;
 const ART=`<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="12" y="10" width="96" height="40" rx="12" fill="#fff" stroke="#d6336c" stroke-width="4"/><path d="M40 50l-6 12 16-12" fill="#fff" stroke="#d6336c" stroke-width="4" stroke-linejoin="round"/><text x="60" y="38" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="22" font-weight="700" fill="#d6336c">WHO?</text><g fill="#f4c542" stroke="#b8860b" stroke-width="2"><path d="M70 66l14-8 14 8v16H70z"/></g><path d="M74 60l4-8 6 6 6-6 4 8" fill="#f4c542" stroke="#b8860b" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="74" r="9" fill="#2f7fd8"/><circle cx="46" cy="76" r="9" fill="#3aa676"/></svg>`;
 
 function create(ctx,roster,set){
-  const G={round:0,rounds:set.rounds,phase:'vote',score:{},votes:{},used:new Set(),tally:{},top:[]};
+  const G={round:0,rounds:set.rounds,phase:'vote',score:{},votes:{},used:new Set(),tally:{},top:[],won:{},recv:{}};
   roster.forEach(id=>G.score[id]=0);
   const P=ctx.P,ids=()=>roster.filter(id=>P(id)),on=id=>P(id)&&P(id).connected,name=id=>P(id)?P(id).name:'?';
   const show=set.show==='on';
@@ -85,23 +91,41 @@ function create(ctx,roster,set){
     const tl={};Object.values(G.votes).forEach(v=>{if(P(v))tl[v]=(tl[v]||0)+1});
     G.tally=tl;const max=Math.max(0,...Object.values(tl));
     G.top=max>0?Object.keys(tl).filter(k=>tl[k]===max):[];
+    G.top.forEach(id=>(G.won[id]=G.won[id]||[]).push(G.q));for(const id in tl)G.recv[id]=(G.recv[id]||0)+tl[id];
     G.gain={};for(const v in G.votes)if(G.top.includes(G.votes[v])){G.gain[v]=1;G.score[v]=(G.score[v]||0)+1}
     max>0?SND.fanfare():SND.buzz();ctx.draw();ctx.push();
   }
   function next(){
     if(G.phase==='vote'){reveal();return}
-    if(G.round>=G.rounds){const best=Math.max(...ids().map(id=>G.score[id]));
-      ctx.over({title:'Best at reading the room',rows:ids().sort((a,b)=>G.score[b]-G.score[a]).map(id=>({id,score:'{n} pts',sv:{n:G.score[id]},win:G.score[id]===best}))});return}
+    if(G.round>=G.rounds){awards();return}
     newRound();ctx.draw();ctx.push();
+  }
+  function awards(){
+    const off=Math.floor(Math.random()*12);
+    G.roasts=shuffle(ids()).map((id,i)=>{const w=shuffle(G.won[id]||[]);return{id,name:name(id),color:P(id).color,n:Math.min(2,w.length),a:w[0],b:w[1],k:off+i,votes:G.recv[id]||0}});
+    G.phase='awards';G.ai=0;ctx.stop();SND.drum();ctx.draw();ctx.push();step();
+  }
+  function step(){clearTimeout(G.t);G.t=setTimeout(()=>{if(G.phase!=='awards')return;
+    if(G.ai<G.roasts.length-1){G.ai++;SND.laugh();ctx.draw();ctx.push();step()}else finish()},5200)}
+  function finish(){
+    clearTimeout(G.t);G.phase='done';const best=Math.max(...ids().map(id=>G.score[id])),R=G.roasts;
+    ctx.over({title:'Best at reading the room',rows:ids().sort((a,b)=>G.score[b]-G.score[a]).map(id=>({id,score:'{n} pts',sv:{n:G.score[id]},win:G.score[id]===best})),
+      side:()=>{const list=R.map(r=>roastCard(r)).join('');const dur=Math.max(20,R.length*7);
+        return`<h2 style="margin:0 0 8px">${t('The awards')}</h2><div class="roll" style="height:min(70vh,640px);overflow:hidden;mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)"><div style="display:grid;gap:12px;animation:rollup ${dur}s linear infinite">${list}${list}</div></div><style>@keyframes rollup{from{transform:translateY(0)}to{transform:translateY(calc(-50% - 6px))}}</style>`}});
   }
   function skip(){if(G.phase!=='vote')return;G.round--;newRound();ctx.draw();ctx.push()}
   const allIn=()=>ids().filter(on).every(id=>G.votes[id]);
   const qText=()=>esc(L(G.q));
   return{
     start(){newRound()},
+    destroy(){clearTimeout(G.t)},
     render(){
       const head=`<div class="topline"><span class="pill" style="font-size:18px">${t('Round {a} of {b}',{a:G.round,b:G.rounds})}</span><span class="sp"></span>${G.phase==='vote'?`<button id="skip">${t('Skip question')}</button>${ctx.clock()}`:''}</div>`;
       const prompt=`<h2 style="margin:0">${t('Who is most likely to…')}</h2><div class="big pop">${qText()}?</div><h2 class="pop" style="margin:0;font-style:italic;color:var(--ink-3)">${esc(other(G.q))}</h2>`;
+      if(G.phase==='awards'){const r=G.roasts[G.ai];
+        return`<div class="topline"><span class="pill" style="font-size:18px">${t('The awards')} · ${G.ai+1} / ${G.roasts.length}</span><span class="sp"></span><button id="skipa">${t('Skip to results')}</button></div>
+          <div class="stage" style="gap:20px"><h1 style="margin:0">${t('And now… the awards!')}</h1><div class="pop" style="display:flex;justify-content:center;width:100%" data-k="${G.ai}">${roastCard(r,true)}</div>
+          <div class="chips" style="justify-content:center">${G.roasts.map((x,i)=>ctx.chip(P(x.id),i===G.ai?'turn':i<G.ai?'done':'')).join('')}</div></div>`}
       if(G.phase==='vote')return`${head}<div class="stage">${prompt}<h2>${t('Vote on your phone. You can pick yourself!')}</h2>
         <div class="chips" style="justify-content:center">${ids().map(id=>ctx.chip(P(id),G.votes[id]?'done':'')).join('')}</div></div>`;
       const max=Math.max(1,...Object.values(G.tally));
@@ -112,7 +136,7 @@ function create(ctx,roster,set){
         <div class="board">${rows.map((id,i)=>`<div class="row pop ${G.top.includes(id)?'win':''}" style="animation-delay:${.3+i*.15}s;position:relative;overflow:hidden"><span style="position:absolute;inset:0 auto 0 0;width:${Math.round(G.tally[id]/max*100)}%;background:var(--g-soft);z-index:0"></span><i style="background:${P(id).color};z-index:1"></i><span style="z-index:1">${esc(name(id))}${show?`<small style="display:block;color:var(--ink-3);font-weight:600">${voters(id)}</small>`:''}</span><span class="sp"></span><span style="z-index:1">${t(G.tally[id]===1?'1 vote':'{n} votes',{n:G.tally[id]})}</span></div>`).join('')}</div>
         <button class="pri bigbtn" id="next">${t(G.round>=G.rounds?'See final scores':'Next question')}</button></div>`;
     },
-    mounted(){const n=$('#next');if(n)n.onclick=next;const s=$('#skip');if(s)s.onclick=skip},
+    mounted(){const n=$('#next');if(n)n.onclick=next;const s=$('#skip');if(s)s.onclick=skip;const sa=$('#skipa');if(sa)sa.onclick=finish},
     key(e){if(G.phase==='reveal'&&(e.key==='Enter'||e.key===' '||e.key==='ArrowRight')){e.preventDefault();next()}},
     timeout(){reveal()},
     left(){if(G.phase==='vote'&&Object.keys(G.votes).length&&allIn())reveal()},
@@ -122,6 +146,7 @@ function create(ctx,roster,set){
     },
     state(p){
       const me=p.id,base={q:G.q,round:G.round,rounds:G.rounds};
+      if(G.phase==='awards'||G.phase==='done'){const i=G.roasts.findIndex(r=>r.id===me);return{...base,v:'awards',k:'aw'+(i<=G.ai?'y':'n'),timed:false,mine:i>=0&&i<=G.ai?G.roasts[i]:null}}
       if(G.phase==='vote')return{...base,v:'vote',k:G.round+(G.votes[me]?'v':''),voted:G.votes[me]?name(G.votes[me]):null,
         options:ids().map(id=>({id,name:name(id),color:P(id).color,me:id===me}))};
       return{...base,v:'reveal',k:String(G.round),timed:false,top:G.top.map(name),mine:G.tally[me]||0,gain:G.gain[me]||0,score:G.score[me]};
@@ -131,6 +156,7 @@ function create(ctx,roster,set){
 
 const phone={
   render(S,api,el){
+    if(S.v==='awards'){el.innerHTML=`<div class="center"><h1>${t('And now… the awards!')}</h1><p class="muted" style="font-size:18px">${t('Eyes on the TV!')}</p>${S.mine?`<h2>${t('Your award:')}</h2>${roastCard(S.mine)}`:''}</div>`;return}
     const q=`<div class="card"><h2>${t('Round {a} of {b}',{a:S.round,b:S.rounds})} · ${t('Who is most likely to…')}</h2><div style="font:600 24px/1.2 var(--f-fun)">${bi(S.q)}?</div><div class="muted" style="font-style:italic;margin-top:4px">${esc(other(S.q))}</div></div>`;
     if(S.v==='vote'){
       el.innerHTML=`${q}${S.voted?`<div class="center"><h1>${t('Vote locked in!')}</h1><p class="muted" style="font-size:18px">${t('You picked {p}.',{p:`<b style="color:var(--ink)">${esc(S.voted)}</b>`})}</p><p class="muted">${t('Waiting for the others…')}</p></div>`
@@ -145,8 +171,8 @@ const phone={
   }
 };
 registerGame({id:'likely',name:'Most Likely To',tag:'Who in the room would most likely… Point a finger!',players:[3,12],art:ART,
-  how:['The TV asks <b>“Who is most likely to…”</b> with something funny.','Everyone secretly votes for a player on their phone (picking yourself is allowed).','The TV reveals the votes. Score <b>1 point</b> if you voted for the room\'s top pick. Most points at the end reads the room best.'],
-  howEs:['La tele pregunta <b>“¿Quién tiene más probabilidades de…?”</b> con algo divertido.','Cada uno vota en secreto por un jugador en su teléfono (puedes votarte a ti mismo).','La tele revela los votos. Ganas <b>1 punto</b> si votaste por el más votado. Quien tenga más puntos al final es quien mejor conoce al grupo.'],
+  how:['The TV asks <b>“Who is most likely to…”</b> with something funny.','Everyone secretly votes for a player on their phone (picking yourself is allowed).','The TV reveals the votes. Score <b>1 point</b> if you voted for the room\'s top pick. Most points at the end reads the room best.','At the end, everyone gets a silly award based on what the room voted them most likely to do.'],
+  howEs:['La tele pregunta <b>“¿Quién tiene más probabilidades de…?”</b> con algo divertido.','Cada uno vota en secreto por un jugador en su teléfono (puedes votarte a ti mismo).','La tele revela los votos. Ganas <b>1 punto</b> si votaste por el más votado. Quien tenga más puntos al final es quien mejor conoce al grupo.','Al final, cada uno recibe un premio gracioso según lo que el grupo votó que haría.'],
   settings:[{k:'rounds',label:'Rounds',opts:[[8,'8 rounds'],[12,'12 rounds'],[16,'16 rounds']],def:12},{k:'vote',label:'Voting time',opts:[[20,'20 sec'],[30,'30 sec'],[45,'45 sec']],def:30},{k:'show',label:'Show who voted for whom',opts:[['on','Yes'],['off','No (secret votes)']],def:'on'}],
   create,phone});
 })();

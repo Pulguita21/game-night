@@ -109,12 +109,13 @@ function host(){
   function viewOver(){
     const o=H.over,g=GAMES[H.gid];
     const rows=(o.rows||[]).map(r=>({...r,p:P(r.id)})).filter(r=>r.p);
-    shell(`<div class="stage">
+    const side=o.side?o.side():'';
+    shell(`${side?'<div class="split" style="align-items:start">':''}<div class="stage">
       <span class="pill" style="font-size:18px">${esc(g.name)}</span>
       <h1 class="pop">${esc(t(o.title||'Game over!',o.v))}</h1>${o.sub?`<h2>${esc(t(o.sub,o.v))}</h2>`:''}
       <div class="board">${rows.map((r,i)=>`<div class="row ${r.win?'win':''} pop" style="animation-delay:${i*.08}s"><i style="background:${r.p.color}"></i>${esc(r.p.name)}${r.win?` <small>${t('WINNER')}</small>`:''}<span class="sp"></span>${esc(t(String(r.score??''),r.sv))}</div>`).join('')}</div>
       <div class="navrow"><button class="pri bigbtn" id="again">${t('Play again')}</button><button class="bigbtn" id="lobby">${t('Choose another game')}</button></div>
-    </div>`);
+    </div>${side?`<aside class="side">${side}</aside></div>`:''}`);
     $('#again').onclick=startGame;$('#lobby').onclick=toLobby;
   }
   function tickClock(){
