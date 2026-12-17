@@ -274,6 +274,7 @@ function trCore(c){
   for(const [re,out] of I18N_RX){const m=c.match(re);if(m)return out.replace(/\{(\d)\}|\$(\d)/g,(_,a,b)=>a?(m[a]==null?'':(trCore(m[a])??m[a])):(m[b]??''))}
   return null}
 function tr(s){if(LANG!=='es'||!s)return s;const m=String(s).match(/^(\s*)([\s\S]*?)(\s*)$/);if(!m[2])return s;const t=trCore(m[2].replace(/\s+/g,' '));return t==null?s:m[1]+t+m[3]}
+window.gnTr=tr;window.gnLang=()=>LANG;
 const I18N_O=new WeakMap(),I18N_D=new WeakMap(),I18N_ATTR=['placeholder','title','aria-label'];
 function trAttrs(el){for(const a of I18N_ATTR){if(!el.hasAttribute(a))continue;const cur=el.getAttribute(a);let o=el['_i_'+a];if(o===undefined||cur!==el['_d_'+a]){o=cur;el['_i_'+a]=o}const t=tr(o);el['_d_'+a]=t;if(cur!==t)el.setAttribute(a,t)}}
 function trNode(n){
@@ -286,7 +287,8 @@ function setLang(l){LANG=l==='es'?'es':'en';store.set('gn-lang',LANG);document.d
   const go=()=>{document.documentElement.lang=LANG;document.title=tr(I18N_TITLE);trNode(document.body);
     new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trNode);else if(m.type==='characterData')trNode(m.target);else if(m.target.nodeType===1&&!m.target.closest('[data-notr]'))trAttrs(m.target)}})
       .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_ATTR});
-    document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-langb]');if(b){e.preventDefault();e.stopPropagation();setLang(LANG==='es'?'en':'es')}},true);
+    document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('hq')){e.preventDefault();pop(e.target,e.target.dataset.hk)}},true);
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-langb]');if(b){e.preventDefault();e.stopPropagation();setLang(LANG==='es'?'en':'es')}},true);
     addEventListener('storage',e=>{if(e.key==='gn-lang'&&(e.newValue==='es'||e.newValue==='en')&&e.newValue!==LANG)setLang(e.newValue)})};
   if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 i18nAdd({
@@ -308,6 +310,7 @@ i18nAdd({
   ["Can't find (?:room|table) ([A-Z]+)\\. Check the code on the TV and that the TV page is still open\\.",'No se encuentra la sala $1. Revisa el código en la tele y que la página de la tele siga abierta.'],
   ['(.+)\\. Check the internet connection and reload\\.','{1}. Revisa la conexión a internet y recarga.'],['Something went wrong: (.+)','Algo salió mal: $1'],['Remove (.+)','Quitar a $1']
 ]);
+i18nAdd({'+ Add bot':'+ Añadir bot'},[['(.+) sat down and joins next hand','$1 se sentó y entra la próxima mano']]);
 i18nAdd({
   "Texas Hold'em, couch style.":"Texas Hold'em, desde el sofá.",
   "Your two cards stay secret on your phone. The TV is the table: shared cards, the pot, and everyone's chips. Play chips only, no real money. New to poker? Tap":'Tus dos cartas quedan en secreto en tu teléfono. La tele es la mesa: cartas comunes, el bote y las fichas de todos. Solo fichas de juego, sin dinero real. ¿Nuevo en el póker? Toca',
@@ -792,6 +795,45 @@ function host(){
     clearTimeout(G.between);G.between=setTimeout(()=>{if(G.phase==='between')startHand()},G.nextAt-Date.now());
     render();pushAll();
   }
+
+  /* ----- optional bots (rule-based, run on the TV, no AI) ----- */
+  const BOTN=['Rita Bot','Sprocket Bot','Pixel Bot','Gizmo Bot','Bolt Bot','Widget Bot','Byte Bot','Cog Bot','Dot Bot'];
+  function addBot(){
+    if(G.players.filter(x=>!x.gone).length>=MAXP)return;
+    const name=BOTN.find(n=>!G.players.some(x=>x.name===n))||('Bot '+(G.players.length+1));
+    const used=new Set(G.players.map(x=>x.color));
+    const p={id:'bot-'+uid(),name,bot:true,color:COLORS.find(c=>!used.has(c))||COLORS[G.players.length%COLORS.length],vip:false,chips:G.set.chips,rebuys:0,hole:[],bet:0,total:0,connected:true,link:null};
+    G.players.push(p);fixVip();if(G.phase!=='lobby')say(`${p.name} sat down and joins next hand`);
+    if(G.phase==='wait')startHand();else{render();pushAll()}
+  }
+  function botStrength(p){
+    const H=G.H,h=p.hole;if(!h||h.length<2)return 0;
+    if(!H.board.length){const a=rv(h[0]),b=rv(h[1]),hi=Math.max(a,b),lo=Math.min(a,b),suited=h[0][1]===h[1][1];
+      let s=a===b?.55+a/40:(hi>=13&&lo>=10?.55:hi===14?.42:(hi+lo)/60);if(suited)s+=.06;if(hi-lo===1)s+=.04;return s}
+    const e=evalHand([...h,...H.board]);
+    const boardE=H.board.length>=5?evalHand(H.board):null;
+    let s=[.18,.45,.64,.74,.82,.86,.92,.97,.99,1][e.cat];
+    if(e.cat===1){const pr=e.s[1];if(pr>=11)s+=.08;if(!h.some(c=>rv(c)===pr))s-=.2}
+    if(boardE&&boardE.cat>=e.cat)s-=.25;
+    if(e.cat===0&&h.some(c=>rv(c)===14))s+=.07;
+    return s}
+  function botMove(p){
+    const H=G.H;if(G.phase!=='hand'||!H||H.cur!==p.id)return;
+    const s=botStrength(p)+(Math.random()-.5)*.16,toCall=H.maxBet-p.bet,pot=inHand().reduce((a,q)=>a+q.total,0),bb=blinds()[1],cap=p.bet+p.chips;
+    const raiseTo=f=>{let to=Math.max(H.maxBet+H.minRaise,Math.round((H.maxBet+(pot+toCall)*f)/bb)*bb);return to>=cap?['allin']:['raise',to]};
+    let mv;
+    if(toCall<=0){mv=s>.62&&Math.random()<.65?raiseTo(s>.85?.75:.5):(s<.3&&Math.random()<.08?raiseTo(.5):['check'])}
+    else{const odds=toCall/(pot+toCall);
+      if(s>.8&&Math.random()<.5)mv=raiseTo(.6);
+      else if(s>odds+.12||(toCall<=bb&&s>.22)||(toCall<=p.chips*.04&&s>.3))mv=['call'];
+      else mv=['fold'];
+      if(mv[0]==='call'&&toCall>=p.chips&&s<.55)mv=['fold']}
+    act(p,mv[0],mv[1])}
+  setInterval(()=>{
+    if(G.phase==='hand'&&G.H&&G.H.cur){const p=P(G.H.cur);const k=G.handNo+':'+G.H.stage+':'+G.H.cur+':'+G.H.turnStart;
+      if(p&&p.bot&&G.botK!==k){G.botK=k;setTimeout(()=>botMove(p),800+Math.random()*1000)}}
+    if(G.phase!=='hand')G.players.forEach(p=>{if(p.bot&&!p.gone&&p.chips<=0)rebuy(p)});
+  },300);
   function autoAct(p){const toCall=G.H.maxBet-p.bet;say(`${p.name} ran out of time`);act(p,toCall>0?'fold':'check')}
   setInterval(()=>{
     if(G.phase!=='hand'||!G.H||!G.H.cur)return;const p=P(G.H.cur);if(!p)return;
@@ -842,6 +884,7 @@ function host(){
         <div style="font-size:clamp(28px,3vw,46px);margin:0 0 22px;display:flex;gap:.25em">${['As','Ks','Qs','Js','Ts'].map(c=>cardHTML(c)).join('')}</div>
         <h2 style="margin:0 0 10px;font-size:18px;color:var(--ink-3)">Players (${ps.length}/${MAXP})</h2>
         <div class="chips">${ps.length?ps.map(p=>`<span class="chip ${p.connected?'':'off'}">${av(p)}${esc(p.name)}<button data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span>`).join(''):'<span class="muted" style="font-size:20px">Waiting for phones to join…</span>'}</div>
+        <div class="settings" style="margin-top:12px"><button id="addbot" ${ps.length>=MAXP?'disabled':''}>+ Add bot</button></div>
         <div class="settings">
           <label>Starting chips ${sel('chips',[[500,'500'],[1000,'1,000'],[2000,'2,000'],[5000,'5,000']],G.set.chips)}</label>
           <label>Starting blinds ${sel('blind',BLINDS.slice(0,6).map(([a,b],i)=>[i,`${a} / ${b}`]),G.set.blind)}</label>
@@ -865,6 +908,7 @@ function host(){
       </aside></div>`);
     try{const q=qrcode(0,'M');q.addData(joinURL());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('#qr').textContent='QR unavailable'}
     $('#start').onclick=newGame;
+    $('#addbot').onclick=addBot;
     for(const k of ['chips','blind','up','timer','ante','pre','show','sitout','stats'])$('#'+k).onchange=e=>{const v=e.target.value;G.set[k]=k==='up'?v:['pre','show','sitout','stats'].includes(k)?v==='1':+v;store.set('pn-'+k,v)};
     bindKick();
   }
@@ -955,7 +999,7 @@ function host(){
     $('#again').onclick=newGame;$('#tolob').onclick=()=>{G.players=G.players.filter(p=>!p.gone);G.phase='lobby';render();pushAll()};
   }
   function render(){if(G.phase==='lobby')viewLobby();else if(G.phase==='final')viewFinal();else viewTable()}
-  function fixVip(){let f=false;G.players.forEach(p=>{p.vip=!f&&!p.gone;if(p.vip)f=true})}
+  function fixVip(){let f=false;G.players.forEach(p=>{p.vip=!f&&!p.gone&&!p.bot;if(p.vip)f=true})}
 
   /* ----- per-player state ----- */
   function stateFor(p){
@@ -1207,6 +1251,60 @@ function phone(){
 /* ---------- start ---------- */
 try{IS_PHONE?phone():host()}catch(e){$('#app').innerHTML='<p style="padding:24px">Something went wrong: '+esc(e.message)+'</p>'}
 }
+</script>
+<script>
+const HELP={
+ 'Starting chips':['How many play chips each player starts with. More chips means a longer game.','Cuántas fichas de juego recibe cada jugador al empezar. Más fichas, partida más larga.'],
+ 'Starting blinds':['The two forced bets at the start of each hand: the small blind and the big blind. They give everyone something to play for.','Las dos apuestas obligatorias al inicio de cada mano: la ciega pequeña y la grande. Así siempre hay algo que ganar.'],
+ 'Blinds go up':['How often the blinds get bigger (after a number of hands or minutes). Rising blinds push the game toward an ending. "Never" keeps them the same all night.','Cada cuánto suben las ciegas (por manos o por minutos). Al subir, la partida avanza hacia un final. "Nunca" las deja iguales toda la noche.'],
+ 'Antes':['A small extra bet everyone puts in before each hand (10% of the big blind). It makes pots bigger and gives more reason to play.','Una pequeña apuesta que todos ponen antes de cada mano (10% de la ciega grande). Hace los botes más grandes y anima a jugar.'],
+ 'Turn timer':['How long a player has to act. When time runs out they check if they can, otherwise fold. "Off" means no time limit.','Cuánto tiempo tiene cada jugador para actuar. Si se acaba, pasa si puede, si no se retira. "No" quita el límite.'],
+ 'Pre-action buttons':['Lets players pick Check / Fold, Check or Call any while waiting. Their phone plays it automatically when their turn comes, which speeds up the game.','Permite elegir Pasar / Retirarse, Pasar o Igualar todo mientras esperas. El teléfono lo juega solo cuando llega tu turno, y el juego va más rápido.'],
+ 'Show cards after a fold win':['When everyone else folds, the winner gets a "Show my cards" button to reveal their hand if they want to (to show a bluff or a great hand).','Cuando todos se retiran, el ganador puede tocar "Mostrar mis cartas" si quiere enseñar su mano (un farol o una gran mano).'],
+ 'Sit out button':['Gives each phone a "Sit out" button so a player can skip hands (bathroom, snacks) without losing their seat or chips.','Da a cada teléfono un botón para ausentarse y saltarse manos (baño, comida) sin perder su asiento ni sus fichas.'],
+ 'Night stats':['Shows extra scores on the end screen: hands won, biggest pot and best hand for each player, plus the biggest pot and best hand of the night.','Muestra más datos en la pantalla final: manos ganadas, bote más grande y mejor mano de cada jugador, y lo mejor de la noche.'],
+ 'Card style':['Changes how the cards look on the TV and every phone. Pure looks, no effect on the game.','Cambia el aspecto de las cartas en la tele y en todos los teléfonos. Solo estético.'],
+ 'Theme':['Changes the colors of the screen. Auto follows the device\'s light or dark mode.','Cambia los colores de la pantalla. Auto sigue el modo claro u oscuro del dispositivo.'],
+ '#unit|Chips / BB':['Switches how amounts show on your phone: in chips, or in big blinds (BB). BB tells you how big a bet is compared to the blinds. Only changes your phone.','Cambia cómo ves las cantidades en tu teléfono: en fichas o en ciegas grandes (BB). Solo afecta a tu teléfono.'],
+ '#cheatb|Rankings':['Opens the cheat sheet: which hands beat which, and how a hand of poker works.','Abre la chuleta: qué manos ganan a cuáles y cómo funciona una mano de póker.'],
+ '#away|Sit out':['Skip the next hands without leaving the table. Your chips are safe. Tap again to get dealt back in.','Sáltate las próximas manos sin dejar la mesa. Tus fichas están a salvo. Vuelve a tocar para recibir cartas.'],
+ '#addbot|Add bot':['Adds a computer player that plays on its own, so you can play with fewer people. Bots follow simple poker rules on the TV, cost nothing and use no AI. Tap the ✕ on a bot to remove it.','Añade un jugador de la computadora que juega solo, para jugar con menos gente. Los bots siguen reglas sencillas en la tele, no cuestan nada y no usan IA. Toca la ✕ de un bot para quitarlo.'],
+ '#showc|Show my cards':['Everyone else folded, so nobody has to see your cards. Tap to show them to the table anyway.','Todos se retiraron, así que nadie tiene que ver tus cartas. Tócalo si quieres enseñarlas igualmente.']
+};
+const HELP_TEXT=[['.hint','Before your turn','Before your turn']];
+HELP['Before your turn']=['Pick a move now and your phone plays it the moment your turn comes. Check / Fold checks if free, otherwise folds. Call any matches any bet. Tap again to cancel.','Elige una jugada ahora y tu teléfono la hará cuando llegue tu turno. Pasar / Retirarse pasa si es gratis, si no se retira. Igualar todo iguala cualquier apuesta. Toca otra vez para cancelar.'];
+/* ---------- "?" help tips (Guy 2026-12-17) ---------- */
+(function(){
+  const css=document.createElement('style');css.textContent=`.hq{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;min-width:0;padding:0;margin-left:6px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;opacity:.7;font:800 13px/1 system-ui,sans-serif;cursor:pointer;vertical-align:middle;flex:none}.hq:hover,.hq:focus-visible{opacity:1}
+  .hqrow{display:flex;align-items:center}.hqrow .hq{width:18px;height:18px;font-size:11px;margin-left:5px}button .hq{width:18px;height:18px;font-size:11px;margin-left:5px}button:has(>.hq){white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+  #hqpop{position:fixed;z-index:200;max-width:min(320px,90vw);background:#1b1f1e;color:#fff;border-radius:12px;padding:12px 14px;font:500 15px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)}#hqpop b{display:block;margin-bottom:4px;font-size:15px}`;
+  document.head.appendChild(css);
+  const L=()=>window.gnLang&&gnLang()==='es'?1:0;
+  const T=k=>window.gnTr&&L()?gnTr(k):k;
+  function pop(btn,key){
+    let p=document.getElementById('hqpop');if(p&&p.dataset.k===key){p.remove();return}if(p)p.remove();
+    const h=HELP[key];if(!h)return;p=document.createElement('div');p.id='hqpop';p.dataset.k=key;p.setAttribute('data-notr','');p.setAttribute('role','tooltip');
+    p.innerHTML=`<b></b><span></span>`;p.firstChild.textContent=T(key.replace(/^#.*\|/,''));p.lastChild.textContent=h[L()];document.body.appendChild(p);
+    const r=btn.getBoundingClientRect(),w=p.offsetWidth,ht=p.offsetHeight;
+    let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+8;if(y+ht>innerHeight-8)y=Math.max(8,r.top-ht-8);
+    p.style.left=x+'px';p.style.top=y+'px'}
+  const mk=key=>{const b=document.createElement('span');b.setAttribute('role','button');b.tabIndex=0;b.className='hq';b.textContent='?';b.setAttribute('data-notr','');b.setAttribute('aria-label','Help: '+key.replace(/^#.*\|/,''));b.dataset.hk=key;return b};
+  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('hq')){e.preventDefault();pop(e.target,e.target.dataset.hk)}},true);
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hq');if(b){e.preventDefault();e.stopPropagation();pop(b,b.dataset.hk);return}const p=document.getElementById('hqpop');if(p&&!e.target.closest('#hqpop'))p.remove()},true);
+  addEventListener('scroll',()=>{const p=document.getElementById('hqpop');if(p)p.remove()},true);
+  const norm=s=>(s||'').replace(/\s+/g,' ').trim();
+  function scan(){
+    const keys=Object.keys(HELP).filter(k=>k[0]!=='#');
+    document.querySelectorAll('label').forEach(l=>{if(l.querySelector('.hq'))return;
+      let t=norm([...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join(' '))||norm(l.getAttribute('title'));
+      const k=keys.find(k=>k===t||(window.gnTr&&norm(gnTr(k))===t)||norm(l.getAttribute('title'))===k);
+      if(!k)return;const s=l.querySelector('select,input');const b=mk(k);const tn=[...l.childNodes].filter(n=>n.nodeType===3&&n.nodeValue.trim());if(tn.length&&s){const w=document.createElement('span');w.className='hqrow';l.insertBefore(w,tn[0]);tn.forEach(n=>w.appendChild(n));w.appendChild(b)}else if(s)l.insertBefore(b,s);else l.appendChild(b)});
+    Object.keys(HELP).filter(k=>k[0]==='#').forEach(k=>{const sel=k.split('|')[0];document.querySelectorAll(sel).forEach(el=>{if(el.querySelector('.hq'))return;el.appendChild(mk(k))})});
+    (HELP_TEXT||[]).forEach(([cssSel,txt,k])=>document.querySelectorAll(cssSel).forEach(el=>{if(el.querySelector('.hq'))return;const t=norm(el.textContent);if(t===txt||(window.gnTr&&t===norm(gnTr(txt))))el.appendChild(mk(k))}));
+  }
+  let q=0;const go=()=>{scan();new MutationObserver(()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;scan()})}}).observe(document.body,{childList:true,subtree:true})};
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+})();
 </script>
 <script src="../back.js"></script>
 </body>

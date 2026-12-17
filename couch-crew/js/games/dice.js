@@ -134,5 +134,13 @@ registerGame({id:'dice',name:'Cup & Bluff',tag:'Bid on hidden dice. Call the lia
   how:['Everyone rolls dice in secret. Only <b>your</b> phone shows <b>your</b> dice.','On your turn, raise the bid on how many of a face are on the <b>whole table</b> (like “five 4s”), or call <b>Liar!</b> on the last bid.','All dice are revealed. If the bid was there, the caller loses a die; if not, the bidder does. Last player with dice wins.'],
   settings:[{k:'dice',label:'Dice each',help:'How many dice each player starts with. More dice means a longer game.',opts:[[3,'3 dice'],[4,'4 dice'],[5,'5 dice']],def:5},{k:'wild',label:'1s are wild',help:'If Yes, 1s count as any face when a bid is checked, so big bids are safer.',opts:[['on','Yes'],['off','No']],def:'on'},{k:'turn',label:'Time per turn',help:'How long each player has to raise the bid or call Liar. If time runs out, the game plays for them.',opts:[[30,'30 sec'],[45,'45 sec'],[60,'60 sec']],def:45}],
   howEs:['Todos tiran los dados en secreto. Solo <b>tu</b> teléfono muestra <b>tus</b> dados.','En tu turno, sube la apuesta de cuántos dados de una cara hay en <b>toda la mesa</b> (por ejemplo “cinco 4”), o grita <b>¡Mentiroso!</b> a la última apuesta.','Se muestran todos los dados. Si la apuesta se cumple, pierde un dado quien acusó; si no, quien apostó. Gana el último con dados.'],
+  bot(S){
+    if(S.v!=='bid'||!S.my)return null;const w=S.wild,mine=S.dice||[],mf=S.minFace,others=S.total-mine.length;
+    const cnt=f=>mine.filter(d=>d===f||(w&&d===1&&f!==1)).length,exp=f=>cnt(f)+others*(w&&f!==1?1/3:1/6);
+    if(!S.bid){let best=6,bn=-1;for(let f=mf;f<=6;f++)if(cnt(f)>bn){bn=cnt(f);best=f}return{a:'bid',q:Math.max(1,bn),f:best,r:S.r}}
+    const {q,f}=S.bid;if(!S.mineIsBid&&q>exp(f)+.6)return{a:'call',r:S.r};
+    const opts=[];for(let ff=mf;ff<=6;ff++){const nq=ff>f?q:q+1;if(nq<=S.total)opts.push({q:nq,f:ff,e:exp(ff)-nq+Math.random()*.4})}
+    opts.sort((a,b)=>b.e-a.e);const o=opts[0];
+    if((!o||o.e<-1.2)&&!S.mineIsBid)return{a:'call',r:S.r};return o?{a:'bid',q:o.q,f:o.f,r:S.r}:null},
   create,phone});
 })();

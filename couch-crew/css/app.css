@@ -227,3 +227,8 @@ textarea{height:auto;padding:10px 14px;resize:none}
 .qm{display:inline-grid;place-items:center;width:22px;height:22px;min-height:0;min-width:0;padding:0;margin-left:4px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);font:800 13px/1 var(--f-ui,inherit);cursor:pointer;vertical-align:middle;flex:none}
 .qm:hover,.qm:focus-visible{background:var(--accent);color:#fff;border-color:var(--accent)}
 .qmpop{position:fixed;z-index:99;max-width:min(320px,90vw);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font:600 15px/1.35 var(--f-ui,inherit);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.botrow{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}
+.botrow button:not(.qm){min-height:42px;padding:0 14px}
+.tv header button.qm{margin-left:-6px;width:20px;height:20px;min-height:0;min-width:0;padding:0;border-radius:50%;font-size:12px}.tv header button:not(.qm){padding-left:12px;padding-right:12px}
+.ph .bar button.qm{min-height:0;min-width:0;width:22px;height:22px;padding:0;border-radius:50%}
+.tv header label button.qm{margin-left:4px}

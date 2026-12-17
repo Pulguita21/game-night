@@ -127,4 +127,7 @@ Object.assign(I18N,{
 'How long each player has to play cards or call Bluff. If time runs out, the game plays for them.':'Cuánto tiempo tiene cada jugador para jugar cartas o gritar Farol. Si se acaba, el juego juega por él.',
 'How many questions you play.':'Cuántas preguntas se juegan.','How long everyone has to vote.':'Cuánto tiempo tienen todos para votar.',
 'Yes shows who voted for whom on the TV. No keeps votes secret and only shows the totals.':'Sí muestra en la tele quién votó a quién. No mantiene los votos en secreto y solo muestra los totales.',
+// bots
+'+ Add a bot':'+ Añadir un bot','Remove bots':'Quitar bots',"Bots sit out {g}: it's a game you play by talking.":'Los bots no juegan a {g}: es un juego de hablar.',
+'Bots are computer players for when you are short on people. They follow simple rules, use no AI and never go online.':'Los bots son jugadores de la computadora para cuando faltan personas. Siguen reglas simples, no usan IA y nunca se conectan a internet.',
 });

@@ -123,6 +123,16 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .bpt>button{min-height:72px;font-size:18px}.bpt>.P,.bpt>.B{min-height:96px;font-size:22px}.bpt>button b{font:inherit}
 .bpt>button em{position:absolute;right:-4px;top:-8px;font:800 12px/24px var(--f-ui);font-style:normal;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--gold);color:#2a1c00;box-shadow:0 0 0 2px #fff}
 .langb{min-height:36px;min-width:44px;padding:0 10px;border-radius:999px;font-weight:800;font-size:14px}
+.pt>button.hs,.tb>div.hs{z-index:3;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:0;background:radial-gradient(circle,rgba(255,255,255,.55) 0 2.5px,transparent 3px)}
+.tb>div.hs{width:14px;height:14px;border:0;background:transparent}
+.hs.hr{justify-self:end;align-self:center;transform:translateX(calc(50% + 1.5px))}.hs.hb{align-self:end;justify-self:center;transform:translateY(calc(50% + 1.5px))}.hs.hbr{justify-self:end;align-self:end;transform:translate(calc(50% + 1.5px),calc(50% + 1.5px))}
+.hs.ht{align-self:start;justify-self:center;transform:translateY(calc(-50% - 1.5px))}.hs.htr{justify-self:end;align-self:start;transform:translate(calc(50% + 1.5px),calc(-50% - 1.5px))}
+.pt>button.hs.on{background:var(--gold);border:2px solid #fff}.pt>button.hs em{top:-12px;right:-12px}
+.tb>div.hs .bcs{right:auto;left:50%;bottom:auto;top:50%;transform:translate(-30%,-50%)}.tb>div.hs.win{box-shadow:0 0 0 3px #ffd166,0 0 14px #ffd166;border-radius:50%}
+#ers[aria-pressed="true"]{background:var(--red);color:#fff;border-color:var(--red)}
+.hq{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink-2);font:800 13px/1 var(--f-ui);cursor:pointer;vertical-align:middle;flex:none;margin-left:4px}
+.hq:hover,.hq:focus-visible{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hqpop{position:fixed;z-index:9999;background:var(--ink,#1f2a28);color:#fff;padding:12px 14px;border-radius:14px;font:500 15px/1.4 var(--f-ui);box-shadow:0 8px 28px rgba(0,0,0,.35)}
 .pays{width:100%;border-collapse:collapse;font-size:clamp(14px,1.05vw,18px)}.pays td{padding:5px 8px;border-bottom:1px solid var(--line)}.pays td:last-child{text-align:right;font-weight:800;font-family:var(--f-fun);white-space:nowrap}
 .payc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:12px}.payc h3{margin:0 0 6px;font-size:16px;color:var(--ink-3)}
 details.pd{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 12px}details.pd summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
@@ -252,13 +262,82 @@ const ES_EX={
  'Play chips only. No real money.':'Solo fichas de juego. Sin dinero real.','Join the table':'Unirse a la mesa','Room code':'Código de sala','Your name':'Tu nombre','Look at the TV for the room code. Play chips only, no real money.':'Mira el código de sala en la TV. Solo fichas de juego, sin dinero real.','Change name or code':'Cambiar nombre o código','Change your name':'Cambia tu nombre','Cancel':'Cancelar','Save':'Guardar','Starting…':'Iniciando…',
  'Scan to join':'Escanea para unirte','or open the link and enter code':'o abre el enlace y escribe el código','Waiting for phones to join…':'Esperando a que se unan los teléfonos…','Place your bets. Beat the house.':'Hagan sus apuestas. Gánale a la casa.',"Reset everyone's chips":'Reiniciar las fichas de todos','Opening a table…':'Abriendo una mesa…',"Can't open a table":'No se puede abrir la mesa','Try again':'Reintentar',
  'Tap a spot to drop chips.':'Toca una casilla para poner fichas.','Tap the board to drop chips. Straight numbers pay 36x.':'Toca el tablero para poner fichas. Un número pleno paga 36x.',
- 'Col 1, 2 and 3 each bet the whole column above them and pay 2 to 1. Numbers your outside bets cover get a gold edge.':'Col 1, 2 y 3 apuestan a toda la columna de arriba y pagan 2 a 1. Los números que cubren tus apuestas exteriores tienen borde dorado.',
+ 'Tap the line between two numbers for a split, or the cross between four for a corner. Col 1, 2 and 3 bet the whole column above them. Numbers your bets cover get a gold edge.':'Col 1, 2 y 3 apuestan a toda la columna de arriba y pagan 2 a 1. Los números que cubren tus apuestas exteriores tienen borde dorado.',
  'Closest to 9 wins. Tens and faces count 0, aces 1.':'Gana el más cercano a 9. Dieces y figuras valen 0, ases 1.',"Closest to 9 wins. Tens and faces count 0, aces count 1. If it's a tie, Player and Banker bets come back.":'Gana el más cercano a 9. Dieces y figuras valen 0, ases 1. Si hay empate, se devuelven las apuestas a Jugador y Banca.',
  'Sitting out':'No juega','Choosing a bet…':'Eligiendo apuesta…','Watching':'Mirando','No hits':'Sin aciertos','No winning bets':'Ninguna apuesta ganadora','"2 to 1" means bet 10, win 20 and keep your 10.':'"2 a 1" significa: apuestas 10, ganas 20 y conservas tus 10.',
  'Win your hand':'Ganar tu mano','Blackjack (ace + 10 card)':'Blackjack (as + carta de 10)','Tie with the dealer':'Empate con el crupier','Bet back':'Se devuelve','Bet doubles, one card':'La apuesta se dobla, una carta','Split a pair':'Dividir una pareja','Second bet, two hands':'Segunda apuesta, dos manos','21 after a split':'21 tras dividir',
  'Side bet · Perfect pair (same suit)':'Extra · Pareja perfecta (mismo palo)','Side bet · Colored pair (same color)':'Extra · Pareja de color (mismo color)','Side bet · Mixed pair':'Extra · Pareja mixta','Side bet · 21+3 suited trips':'Extra · 21+3 trío del mismo palo','Side bet · 21+3 straight flush':'Extra · 21+3 escalera de color','Side bet · 21+3 three of a kind':'Extra · 21+3 trío','Side bet · 21+3 straight':'Extra · 21+3 escalera','Side bet · 21+3 flush':'Extra · 21+3 color',
  'Single number (0–36)':'Número pleno (0–36)','Col 1, Col 2, Col 3':'Col 1, Col 2, Col 3','1st 12, 2nd 12, 3rd 12':'1ª, 2ª y 3ª docena','Red or Black':'Rojo o Negro','Odd or Even':'Impar o Par','1–18 or 19–36':'1–18 o 19–36','Ball lands on 0':'La bola cae en 0','Only a bet on 0 wins':'Solo gana la apuesta al 0',
  'Player wins':'Gana Jugador','Banker wins':'Gana Banca','0.95 to 1 (5% house fee)':'0.95 a 1 (5% de comisión)','Player Pair (first 2 cards)':'Pareja Jugador (2 primeras cartas)','Banker Pair (first 2 cards)':'Pareja Banca (2 primeras cartas)','On a tie':'Si hay empate','Player and Banker bets come back':'Se devuelven Jugador y Banca',
+ 'Undo':'Deshacer','Remove a bet':'Quitar una apuesta','Removing: tap a bet':'Quitando: toca una apuesta','Split (2 numbers, tap a line)':'Caballo (2 números, toca una línea)','Corner (4 numbers, tap a cross)':'Cuadro (4 números, toca un cruce)',
+ 'Tap the line between two numbers for a split, or the cross between four for a corner. Col 1, 2 and 3 bet the whole column above them. Numbers your bets cover get a gold edge.':'Toca la línea entre dos números para un caballo, o el cruce entre cuatro para un cuadro. Col 1, 2 y 3 apuestan a toda la columna de arriba. Los números que cubren tus apuestas tienen borde dorado.',
+ "Changes the colors of the TV and every phone.":"Cambia los colores de la TV y de todos los teléfonos.",
+ "Turns the TV's sound effects on or off.":"Activa o desactiva los sonidos de la TV.",
+ "Fills the whole TV screen with the game. Press Esc to leave.":"El juego ocupa toda la pantalla de la TV. Pulsa Esc para salir.",
+ "Goes back to the lobby so you can pick another table. Everyone keeps their chips.":"Vuelve al inicio para elegir otra mesa. Todos conservan sus fichas.",
+ "Switches between English and Spanish. Each phone can pick its own language.":"Cambia entre inglés y español. Cada teléfono puede elegir su idioma.",
+ "How many chips a new player gets the first time they join this TV.":"Cuántas fichas recibe un jugador nuevo la primera vez que se une en esta TV.",
+ "How long everyone has to bet each round. The round starts early once everyone is ready.":"Cuánto tiempo hay para apostar en cada ronda. Empieza antes si todos están listos.",
+ "Puts every player back to the starting chips. Tap twice to confirm.":"Devuelve a todos a las fichas iniciales. Toca dos veces para confirmar.",
+ "Pick which table to play. You can switch tables any time with Change game.":"Elige la mesa. Puedes cambiar cuando quieras con Cambiar juego.",
+ "The ✕ removes a player from the table.":"La ✕ quita a un jugador de la mesa.",
+ "Point a phone camera at the code to join. No app or account needed.":"Apunta la cámara del teléfono al código para unirte. No hace falta app ni cuenta.",
+ "The value of each chip you drop when you tap the table.":"El valor de cada ficha que pones al tocar la mesa.",
+ "Cuts your bet in half.":"Reduce tu apuesta a la mitad.",
+ "Doubles your bet.":"Duplica tu apuesta.",
+ "Bets every chip you have.":"Apuesta todas tus fichas.",
+ "Sets your bet back to 5.":"Vuelve tu apuesta a 5.",
+ "Skip this round without betting. You can join the next one.":"Salta esta ronda sin apostar. Puedes jugar la siguiente.",
+ "Locks in your bet. You can still change it until the round starts.":"Confirma tu apuesta. Puedes cambiarla hasta que empiece la ronda.",
+ "Takes back the last chip you dropped.":"Quita la última ficha que pusiste.",
+ "Tap this, then tap a bet on the table to take all of its chips off.":"Toca aquí y luego una apuesta de la mesa para quitarle todas sus fichas.",
+ "Takes every chip off the table so you can start over.":"Quita todas las fichas de la mesa para empezar de nuevo.",
+ "Unlocks your bet so you can change it before the round starts.":"Desbloquea tu apuesta para cambiarla antes de que empiece la ronda.",
+ "Starts the round now instead of waiting for the timer. Only the first player has this.":"Empieza la ronda ya sin esperar el reloj. Solo lo tiene el primer jugador.",
+ "Starts the next round right away. Only the first player has this.":"Empieza la siguiente ronda ya. Solo lo tiene el primer jugador.",
+ "Opens the table so everyone can start betting.":"Abre la mesa para que todos empiecen a apostar.",
+ "Out of chips? The house gives you 500 free play chips.":"¿Sin fichas? La casa te da 500 fichas de juego gratis.",
+ "Sends a quick message that pops up on the TV.":"Envía un mensaje rápido que aparece en la TV.",
+ "Optional extra bets paid right after the deal, win or lose your hand. Pick an amount or Off.":"Apuestas extra opcionales que se pagan justo tras repartir, ganes o pierdas la mano. Elige una cantidad o No.",
+ "Wins if your first two cards are a pair. Mixed pair 6 to 1, same color 12 to 1, same suit 25 to 1.":"Gana si tus dos primeras cartas son pareja. Mixta 6 a 1, mismo color 12 a 1, mismo palo 25 a 1.",
+ "Your two cards plus the dealer's up card as a 3-card poker hand. Flush 5 to 1, straight 10 to 1, three of a kind 30 to 1, straight flush 40 to 1, suited trips 100 to 1.":"Tus dos cartas más la carta visible del crupier como jugada de 3 cartas. Color 5 a 1, escalera 10 a 1, trío 30 a 1, escalera de color 40 a 1, trío del mismo palo 100 a 1.",
+ "Guess what the two dice will add up to. Riskier guesses pay more.":"Adivina cuánto sumarán los dos dados. Las predicciones más difíciles pagan más.",
+ "Take another card. Go over 21 and you bust.":"Pide otra carta. Si pasas de 21, pierdes.",
+ "Keep your cards and end your turn.":"Te quedas con tus cartas y terminas tu turno.",
+ "Double your bet, get exactly one more card, then your turn ends.":"Duplica tu apuesta, recibes una sola carta más y termina tu turno.",
+ "Two cards of the same value? Split them into two hands with a second equal bet.":"¿Dos cartas del mismo valor? Sepáralas en dos manos con una segunda apuesta igual.",
+ "Tap a number, a line between two numbers (split) or a cross between four (corner). Outside boxes cover groups of numbers.":"Toca un número, la línea entre dos (caballo) o el cruce entre cuatro (cuadro). Las casillas de fuera cubren grupos de números.",
+ "Player and Banker each get 2 or 3 cards. The total closest to 9 wins. Bet on who wins, a tie, or a pair.":"Jugador y Banca reciben 2 o 3 cartas. Gana el total más cercano a 9. Apuesta a quién gana, al empate o a una pareja.",
+ "Beat the dealer's total without going over 21.":"Gana al total del crupier sin pasarte de 21.",
+ "An ace plus a 10, J, Q or K as your first two cards.":"Un as más un 10, J, Q o K como tus dos primeras cartas.",
+ "Same total as the dealer: you get your bet back.":"Mismo total que el crupier: recuperas tu apuesta.",
+ "See the Double down button.":"Mira el botón Doblar.",
+ "See the Split button.":"Mira el botón Dividir.",
+ "21 made after splitting counts as a normal 21, not a blackjack.":"Un 21 tras dividir cuenta como 21 normal, no como blackjack.",
+ "Side bet on your first two cards being a pair.":"Apuesta extra a que tus dos primeras cartas sean pareja.",
+ "Side bet on your 2 cards + dealer's up card making a poker hand.":"Apuesta extra a que tus 2 cartas + la del crupier formen jugada de póker.",
+ "One number. Hardest to hit, biggest payout.":"Un solo número. El más difícil, el que más paga.",
+ "A whole column of 12 numbers on the board.":"Una columna entera de 12 números.",
+ "1–12, 13–24 or 25–36.":"1–12, 13–24 o 25–36.",
+ "All 18 red or all 18 black numbers.":"Los 18 rojos o los 18 negros.",
+ "All odd or all even numbers.":"Todos los impares o todos los pares.",
+ "Low half or high half of the numbers.":"La mitad baja o la mitad alta.",
+ "Two side-by-side numbers. Tap the line between them.":"Dos números juntos. Toca la línea entre ellos.",
+ "Four numbers that meet at a corner. Tap the cross between them.":"Cuatro números que se tocan en una esquina. Toca el cruce entre ellos.",
+ "Green 0 is the house's edge: every outside bet loses.":"El 0 verde es la ventaja de la casa: pierden todas las apuestas de fuera.",
+ "Bet the Player hand ends closest to 9.":"Apuesta a que la mano del Jugador queda más cerca de 9.",
+ "Bet the Banker hand ends closest to 9. Wins a little more often, so the house keeps 5%.":"Apuesta a que la Banca queda más cerca de 9. Gana un poco más seguido, así que la casa se queda un 5%.",
+ "Both hands end on the same total.":"Las dos manos terminan con el mismo total.",
+ "Player's first two cards are a pair.":"Las dos primeras cartas del Jugador son pareja.",
+ "Banker's first two cards are a pair.":"Las dos primeras cartas de la Banca son pareja.",
+ "A tie gives back Player and Banker bets.":"Un empate devuelve las apuestas a Jugador y Banca.",
+ "The dice add up to 2–6.":"Los dados suman 2–6.",
+ "The dice add up to 8–12.":"Los dados suman 8–12.",
+ "The dice add up to exactly 7.":"Los dados suman exactamente 7.",
+ "Both dice show the same number.":"Los dos dados muestran el mismo número.",
+ "Both dice show 1.":"Los dos dados muestran 1.",
+ "Both dice show 6.":"Los dos dados muestran 6.",'What is this?':'¿Qué es esto?',
+ 'Reactions':'Reacciones','Bots':'Bots','No bots':'Sin bots','1 bot':'1 bot','2 bots':'2 bots','3 bots':'3 bots','4 bots':'4 bots','Computer players that sit at the table and bet on their own, using simple built-in rules. Free, no AI and nothing sent online. Their chips are not saved.':'Jugadores de la computadora que se sientan a la mesa y apuestan solos con reglas sencillas. Gratis, sin IA y sin enviar nada por internet. Sus fichas no se guardan.','How to bet':'Cómo apostar','How baccarat works':'Cómo funciona el bacará','Pick a table':'Elige una mesa',
  'Red':'Rojo','Black':'Negro','Odd':'Impar','Even':'Par','1st 12':'1ª 12','2nd 12':'2ª 12','3rd 12':'3ª 12',
  'Under 7':'Menos de 7','Over 7':'Más de 7','Lucky 7':'7 de la suerte','Exactly 7':'Exactamente 7','Doubles':'Dobles','Any pair':'Cualquier pareja','Snake eyes':'Ojos de serpiente','Two ones':'Dos unos','Boxcars':'Doble seis','Two sixes':'Dos seises',
  'Perfect Pairs':'Parejas perfectas','Your first two cards are a pair':'Tus dos primeras cartas son pareja',"Your two cards + the dealer's up card make a poker hand":'Tus dos cartas + la carta visible del crupier forman una jugada de póker',
@@ -297,7 +376,7 @@ const ES_RX=[
  [/^(\d+) beats dealer (\d+)$/,(m,a,b)=>`${a} gana al crupier ${b}`],[/^Dealer (\d+) beats (\d+)$/,(m,a,b)=>`Crupier ${a} gana a ${b}`],[/^Push at (\d+)$/,(m,a)=>'Empate a '+a],
  [/^Perfect Pairs: (.+)$/,(m,a)=>'Parejas perfectas: '+trS(a)],[/^21\+3: (.+)$/,(m,a)=>'21+3: '+trS(a)],[/^(.+), won ([\d,]+)$/,(m,a,b)=>`${trS(a)}, ganó ${b}`],
  [/^Won on (.+)$/,(m,a)=>'Ganó en '+a.split(/, (?=[A-Z#1-9])/).map(trS).join(', ')],[/^(.+) (hits|misses)$/,(m,a,b)=>`${trS(a)} ${b==='hits'?'acierta':'falla'}`],
- [/^(.+) wins$/,(m,a)=>'Gana '+trS(a)],[/^(.+) pushes$/,(m,a)=>trS(a)+' empata'],[/^Column (\d)(.*)$/,(m,a,b)=>'Columna '+a+b],[/^Number (\d+)$/,(m,a)=>'Número '+a],
+ [/^(.+) wins$/,(m,a)=>'Gana '+trS(a)],[/^(.+) pushes$/,(m,a)=>trS(a)+' empata'],[/^Column (\d)(.*)$/,(m,a,b)=>'Columna '+a+b],[/^Number (\d+)$/,(m,a)=>'Número '+a],[/^Split ([\d/]+)$/,(m,a)=>'Caballo '+a],[/^Corner ([\d/]+)$/,(m,a)=>'Cuadro '+a],
  [/^(.+) \((.+)\)$/,(m,a,b)=>ES_EX[a]?`${trS(a)} (${trS(b)})`:m],
  [/^Can't find room ([A-Z]+)\. Check the code on the TV and that the TV page is still open\.$/,(m,a)=>`No se encuentra la sala ${a}. Revisa el código en la TV y que la página de la TV siga abierta.`],
  [/^(.+) If this keeps happening, try switching between Wi-Fi and mobile data\.$/,(m,a)=>trS(a)+' Si sigue pasando, cambia entre Wi-Fi y datos móviles.'],
@@ -318,6 +397,13 @@ document.documentElement.lang=LANG;
 new MutationObserver(ms=>{if(LANG!=='es')return;for(const m of ms){if(m.type==='characterData')trTree(m.target);else m.addedNodes.forEach(trTree)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 const langBtn=(id)=>`<button id="${id}" class="langb" aria-label="Language / Idioma" data-notr>${LANG==='es'?'EN':'ES'}</button>`;
 
+const HELP={"bots": "Computer players that sit at the table and bet on their own, using simple built-in rules. Free, no AI and nothing sent online. Their chips are not saved.","theme": "Changes the colors of the TV and every phone.", "snd": "Turns the TV's sound effects on or off.", "fs": "Fills the whole TV screen with the game. Press Esc to leave.", "lob": "Goes back to the lobby so you can pick another table. Everyone keeps their chips.", "lng": "Switches between English and Spanish. Each phone can pick its own language.", "start": "How many chips a new player gets the first time they join this TV.", "betTime": "How long everyone has to bet each round. The round starts early once everyone is ready.", "wipe": "Puts every player back to the starting chips. Tap twice to confirm.", "games": "Pick which table to play. You can switch tables any time with Change game.", "kick": "The ✕ removes a player from the table.", "scan": "Point a phone camera at the code to join. No app or account needed.", "chip": "The value of each chip you drop when you tap the table.", "half": "Cuts your bet in half.", "dbl": "Doubles your bet.", "max": "Bets every chip you have.", "rst": "Sets your bet back to 5.", "sit": "Skip this round without betting. You can join the next one.", "place": "Locks in your bet. You can still change it until the round starts.", "undo": "Takes back the last chip you dropped.", "ers": "Tap this, then tap a bet on the table to take all of its chips off.", "clr": "Takes every chip off the table so you can start over.", "unbet": "Unlocks your bet so you can change it before the round starts.", "deal": "Starts the round now instead of waiting for the timer. Only the first player has this.", "next": "Starts the next round right away. Only the first player has this.", "open": "Opens the table so everyone can start betting.", "rebuy": "Out of chips? The house gives you 500 free play chips.", "react": "Sends a quick message that pops up on the TV.", "sides": "Optional extra bets paid right after the deal, win or lose your hand. Pick an amount or Off.", "pp": "Wins if your first two cards are a pair. Mixed pair 6 to 1, same color 12 to 1, same suit 25 to 1.", "t3": "Your two cards plus the dealer's up card as a 3-card poker hand. Flush 5 to 1, straight 10 to 1, three of a kind 30 to 1, straight flush 40 to 1, suited trips 100 to 1.", "call": "Guess what the two dice will add up to. Riskier guesses pay more.", "hit": "Take another card. Go over 21 and you bust.", "stand": "Keep your cards and end your turn.", "double": "Double your bet, get exactly one more card, then your turn ends.", "split": "Two cards of the same value? Split them into two hands with a second equal bet.", "board": "Tap a number, a line between two numbers (split) or a cross between four (corner). Outside boxes cover groups of numbers.", "bacT": "Player and Banker each get 2 or 3 cards. The total closest to 9 wins. Bet on who wins, a tie, or a pair.", "p:win": "Beat the dealer's total without going over 21.", "p:bj": "An ace plus a 10, J, Q or K as your first two cards.", "p:push": "Same total as the dealer: you get your bet back.", "p:double": "See the Double down button.", "p:split": "See the Split button.", "p:21s": "21 made after splitting counts as a normal 21, not a blackjack.", "p:pp": "Side bet on your first two cards being a pair.", "p:t3": "Side bet on your 2 cards + dealer's up card making a poker hand.", "p:n": "One number. Hardest to hit, biggest payout.", "p:col": "A whole column of 12 numbers on the board.", "p:doz": "1–12, 13–24 or 25–36.", "p:rb": "All 18 red or all 18 black numbers.", "p:oe": "All odd or all even numbers.", "p:lh": "Low half or high half of the numbers.", "p:sp": "Two side-by-side numbers. Tap the line between them.", "p:cn": "Four numbers that meet at a corner. Tap the cross between them.", "p:0": "Green 0 is the house's edge: every outside bet loses.", "p:P": "Bet the Player hand ends closest to 9.", "p:B": "Bet the Banker hand ends closest to 9. Wins a little more often, so the house keeps 5%.", "p:T": "Both hands end on the same total.", "p:PP": "Player's first two cards are a pair.", "p:BP": "Banker's first two cards are a pair.", "p:tie": "A tie gives back Player and Banker bets.", "p:under": "The dice add up to 2–6.", "p:over": "The dice add up to 8–12.", "p:seven": "The dice add up to exactly 7.", "p:dbl": "Both dice show the same number.", "p:snake": "Both dice show 1.", "p:box": "Both dice show 6."};
+const hq=k=>HELP[k]?`<span class="hq" data-hq="${k}" role="button" tabindex="0" aria-label="What is this?">?</span>`:'';
+function showHelp(k,el){document.querySelectorAll('.hqpop').forEach(x=>x.remove());const d=document.createElement('div');d.className='hqpop';d.setAttribute('role','dialog');d.textContent=HELP[k];
+  document.body.appendChild(d);const r=el.getBoundingClientRect(),w=Math.min(320,innerWidth-20);d.style.width=w+'px';let x=Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2));d.style.left=x+'px';
+  const h=d.offsetHeight;d.style.top=(r.bottom+8+h<innerHeight?r.bottom+8:Math.max(10,r.top-h-8))+'px'}
+const hqGo=e=>{const q=e.target.closest&&e.target.closest('.hq');if(q){e.preventDefault();e.stopPropagation();showHelp(q.dataset.hq,q);return true}if(!e.target.closest||!e.target.closest('.hqpop'))document.querySelectorAll('.hqpop').forEach(x=>x.remove());return false};
+document.addEventListener('click',hqGo,true);document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('hq'))hqGo(e)},true);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const COLORS=['#e85d4a','#2f7fd8','#e8a23a','#3aa676','#9b59d0','#e0559a','#14a3a3','#7a5a3a','#5865f2','#c0392b'];
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
@@ -341,6 +427,7 @@ const SND=(()=>{
     bad(){go(t=>{tone(N(52),t,.25,{type:'square',vol:.06});tone(N(47),t+.18,.35,{type:'square',vol:.06})})},
     zap(){go(t=>{tone(N(72),t,.25,{type:'sawtooth',vol:.05,slide:.4});noise(t,.12,.06,3000)})},
     chip(){go(t=>{tone(N(96),t,.05,{type:'square',vol:.04});noise(t,.04,.05,4000)})},
+    clack(v=1){go(t=>{tone(N(94+Math.floor(Math.random()*9)),t,.03,{type:'square',vol:.045*v});tone(N(110),t+.01,.02,{type:'triangle',vol:.035*v})})},
     tick(){go(t=>tone(N(100),t,.02,{type:'square',vol:.02}))},
     swirl(){go(t=>{[0,4,7,12].forEach((m,i)=>tone(N(67+m),t+i*.06,.2,{type:'triangle',vol:.1}))})},
     fanfare(){go(t=>{t+=.05;[[60,0],[64,.12],[67,.24],[72,.36],[67,.6],[72,.72]].forEach(([m,d],i)=>{tone(N(m),t+d,i>4?.9:.22,{type:'square',vol:.07});tone(N(m+12),t+d,i>4?.9:.22,{type:'triangle',vol:.06})});for(let i=0;i<14;i++)noise(t+.9+i*.05+Math.random()*.03,.06,.05,3000)})}
@@ -481,8 +568,8 @@ const REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const ncol=n=>n===0?'var(--zero)':REDS.has(n)?'var(--red)':'var(--blk)';
 const OUT=[['red','Red'],['black','Black'],['odd','Odd'],['even','Even'],['low','1–18'],['high','19–36'],['d1','1st 12'],['d2','2nd 12'],['d3','3rd 12'],['c1','Column 1'],['c2','Column 2'],['c3','Column 3']];
 const COLNAME={c1:'Column 1 (1, 4, 7…34)',c2:'Column 2 (2, 5, 8…35)',c3:'Column 3 (3, 6, 9…36)'};
-const BETNAME=k=>BACN[k]||(k[0]==='n'?'Number '+k.slice(1):COLNAME[k]||(OUT.find(o=>o[0]===k)||[,k])[1]);
-const SHORT=k=>BACN[k]||(k[0]==='n'?'#'+k.slice(1):k[0]==='c'?'Col '+k[1]:(OUT.find(o=>o[0]===k)||[,k])[1]);
+const BETNAME=k=>BACN[k]||(MULTI(k)?(k[0]==='s'?'Split ':'Corner ')+MULTI(k).join('/'):k[0]==='n'?'Number '+k.slice(1):COLNAME[k]||(OUT.find(o=>o[0]===k)||[,k])[1]);
+const SHORT=k=>BACN[k]||(MULTI(k)?MULTI(k).join('/'):k[0]==='n'?'#'+k.slice(1):k[0]==='c'?'Col '+k[1]:(OUT.find(o=>o[0]===k)||[,k])[1]);
 // Real table layout. h = TV (horizontal), v = phone (vertical). [key,label,cls,hCol,hRow,vCol,vRow]
 const TB=[['n0','0','z','1','1/4','3/6','1']];
 for(let n=1;n<=36;n++){const k=Math.ceil(n/3),i=(n-1)%3;TB.push(['n'+n,String(n),REDS.has(n)?'r':'k',String(k+1),String(3-i),String(3+i),String(k+1)])}
@@ -490,9 +577,14 @@ for(let n=1;n<=36;n++){const k=Math.ceil(n/3),i=(n-1)%3;TB.push(['n'+n,String(n)
 [['d1','1st 12'],['d2','2nd 12'],['d3','3rd 12']].forEach(([k,l],i)=>TB.push([k,l,'o d',`${2+i*4}/${6+i*4}`,'4','2',`${2+i*4}/${6+i*4}`]));
 [['low','1–18','o'],['even','Even','o'],['red','Red','o red'],['black','Black','o blk'],['odd','Odd','o'],['high','19–36','o']].forEach(([k,l,c],i)=>TB.push([k,l,c+' e',`${2+i*2}/${4+i*2}`,'5','1',`${2+i*2}/${4+i*2}`]));
 const tbCells=(v,inner)=>TB.map(([k,l,c,hc,hr,vc,vr])=>inner(k,l,c,`grid-column:${v?vc:hc};grid-row:${v?vr:hr}`)).join('');
-const covers=(k,n)=>{if(k[0]==='n')return +k.slice(1)===n;if(n===0)return false;switch(k){case'red':return REDS.has(n);case'black':return!REDS.has(n);case'odd':return n%2===1;case'even':return n%2===0;case'low':return n<=18;case'high':return n>=19;case'd1':return n<=12;case'd2':return n>12&&n<=24;case'd3':return n>24;case'c1':return n%3===1;case'c2':return n%3===2;case'c3':return n%3===0}return false};
-const rmult=k=>k[0]==='n'?36:k[0]==='d'||k[0]==='c'?3:2;
-const VALIDK=new Set([...OUT.map(o=>o[0]),...Array.from({length:37},(_,i)=>'n'+i)]);
+const MULTI=k=>k[0]==='s'?k.split('-').slice(1).map(Number):k[0]==='q'?(a=>[a,a+1,a+3,a+4])(+k.slice(2)):null;
+const covers=(k,n)=>{if(k[0]==='s'||k[0]==='q')return MULTI(k).includes(n);if(k[0]==='n')return +k.slice(1)===n;if(n===0)return false;switch(k){case'red':return REDS.has(n);case'black':return!REDS.has(n);case'odd':return n%2===1;case'even':return n%2===0;case'low':return n<=18;case'high':return n>=19;case'd1':return n<=12;case'd2':return n>12&&n<=24;case'd3':return n>24;case'c1':return n%3===1;case'c2':return n%3===2;case'c3':return n%3===0}return false};
+const rmult=k=>k[0]==='s'?18:k[0]==='q'?9:k[0]==='n'?36:k[0]==='d'||k[0]==='c'?3:2;
+const HOTS=[];for(let n=1;n<=36;n++){const i=(n-1)%3;if(i<2)HOTS.push([`s-${n}-${n+1}`,n,'r']);if(n<=33)HOTS.push([`s-${n}-${n+3}`,n,'d']);if(i<2&&n<=32)HOTS.push([`q-${n}`,n,'c'])}
+const hotCells=(v,inner,only)=>HOTS.filter(h=>!only||only(h[0])).map(([k,n,t])=>{const kk=Math.ceil(n/3),i=(n-1)%3;
+  const pos=v?`grid-column:${3+i};grid-row:${kk+1}`:`grid-column:${kk+1};grid-row:${3-i}`;
+  const cls=v?{r:'hr',d:'hb',c:'hbr'}[t]:{r:'ht',d:'hr',c:'htr'}[t];return inner(k,'hs '+cls,pos)}).join('');
+const VALIDK=new Set([...HOTS.map(h=>h[0]),...OUT.map(o=>o[0]),...Array.from({length:37},(_,i)=>'n'+i)]);
 const CALLS=[['under','Under 7','2 to 6',2.3,(a,b)=>a+b<7],['over','Over 7','8 to 12',2.3,(a,b)=>a+b>7],['seven','Lucky 7','Exactly 7',5.8,(a,b)=>a+b===7],['dbl','Doubles','Any pair',5.8,(a,b)=>a===b],['snake','Snake eyes','Two ones',34,(a,b)=>a===1&&b===1],['box','Boxcars','Two sixes',34,(a,b)=>a===6&&b===6]];
 const SIDES=[['pp','Perfect Pairs','Your first two cards are a pair'],['t3','21+3','Your two cards + the dealer\'s up card make a poker hand']];
 const ppRes=(a,b)=>a.r!==b.r?null:a.s===b.s?['Perfect pair',25]:(a.s<2)===(b.s<2)?['Colored pair',12]:['Mixed pair',6];
@@ -503,12 +595,12 @@ const BACK=new Set(Object.keys(BACN));
 const bv=c=>c.r<=7?c.r+2:c.r===12?1:0;
 const btot=h=>h.reduce((a,c)=>a+bv(c),0)%10;
 const PAYS={
- bj:[['Win your hand','1 to 1'],['Blackjack (ace + 10 card)','3 to 2'],['Tie with the dealer','Bet back'],['Double down','Bet doubles, one card'],['Split a pair','Second bet, two hands'],['21 after a split','1 to 1'],['Side bet · Perfect pair (same suit)','25 to 1'],['Side bet · Colored pair (same color)','12 to 1'],['Side bet · Mixed pair','6 to 1'],['Side bet · 21+3 suited trips','100 to 1'],['Side bet · 21+3 straight flush','40 to 1'],['Side bet · 21+3 three of a kind','30 to 1'],['Side bet · 21+3 straight','10 to 1'],['Side bet · 21+3 flush','5 to 1']],
- bac:[['Player wins','1 to 1'],['Banker wins','0.95 to 1 (5% house fee)'],['Tie','8 to 1'],['Player Pair (first 2 cards)','11 to 1'],['Banker Pair (first 2 cards)','11 to 1'],['On a tie','Player and Banker bets come back']],
- roul:[['Single number (0–36)','35 to 1'],['Col 1, Col 2, Col 3','2 to 1'],['1st 12, 2nd 12, 3rd 12','2 to 1'],['Red or Black','1 to 1'],['Odd or Even','1 to 1'],['1–18 or 19–36','1 to 1'],['Ball lands on 0','Only a bet on 0 wins']],
+ bj:[['Win your hand','1 to 1','p:win'],['Blackjack (ace + 10 card)','3 to 2','p:bj'],['Tie with the dealer','Bet back','p:push'],['Double down','Bet doubles, one card','p:double'],['Split a pair','Second bet, two hands','p:split'],['21 after a split','1 to 1','p:21s'],['Side bet · Perfect pair (same suit)','25 to 1','p:pp'],['Side bet · Colored pair (same color)','12 to 1','p:pp'],['Side bet · Mixed pair','6 to 1','p:pp'],['Side bet · 21+3 suited trips','100 to 1','p:t3'],['Side bet · 21+3 straight flush','40 to 1','p:t3'],['Side bet · 21+3 three of a kind','30 to 1','p:t3'],['Side bet · 21+3 straight','10 to 1','p:t3'],['Side bet · 21+3 flush','5 to 1','p:t3']],
+ bac:[['Player wins','1 to 1','p:P'],['Banker wins','0.95 to 1 (5% house fee)','p:B'],['Tie','8 to 1','p:T'],['Player Pair (first 2 cards)','11 to 1','p:PP'],['Banker Pair (first 2 cards)','11 to 1','p:BP'],['On a tie','Player and Banker bets come back','p:tie']],
+ roul:[['Single number (0–36)','35 to 1','p:n'],['Col 1, Col 2, Col 3','2 to 1','p:col'],['1st 12, 2nd 12, 3rd 12','2 to 1','p:doz'],['Red or Black','1 to 1','p:rb'],['Odd or Even','1 to 1','p:oe'],['1–18 or 19–36','1 to 1','p:lh'],['Split (2 numbers, tap a line)','17 to 1','p:sp'],['Corner (4 numbers, tap a cross)','8 to 1','p:cn'],['Ball lands on 0','Only a bet on 0 wins','p:0']],
  dice:null};
-const payRows=g=>(g==='dice'?CALLS.map(c=>[`${c[1]} (${c[2].toLowerCase()})`,`${+(c[3]-1).toFixed(1)} to 1`]):PAYS[g]||[]);
-const payHTML=g=>`<table class="pays">${payRows(g).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`;
+const payRows=g=>(g==='dice'?CALLS.map(c=>[`${c[1]} (${c[2].toLowerCase()})`,`${+(c[3]-1).toFixed(1)} to 1`,'p:'+c[0]]):PAYS[g]||[]);
+const payHTML=g=>`<table class="pays">${payRows(g).map(([a,b,k])=>`<tr><td>${a} ${hq(k)}</td><td>${b}</td></tr>`).join('')}</table>`;
 const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,26],[72,26],[28,50],[72,50],[28,74],[72,74]]};
 const dieSVG=n=>`<svg viewBox="0 0 100 100" aria-label="${n}"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#c9d2cf" stroke-width="3"/>${PIPS[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${n===1?'#d8473a':'#1f2a28'}"/>`).join('')}</svg>`;
 const GAMES={
@@ -526,10 +618,10 @@ const REACTS=['Hit me!','Ouch!','Lucky!','Ha!','Noooo','Big money!'];
 function host(){
   const S0=k=>store.get('cn-'+k);
   const G={code:'',phase:'lobby',game:(GAMES[Q.get('game')]?Q.get('game'):'')||S0('game')||'bj',players:[],ver:0,log:[],theme:S0('theme')||'',deadline:0,
-    set:{start:+(S0('start')||1000),betTime:+(S0('betTime')||25)},
+    set:{start:+(S0('start')||1000),betTime:+(S0('betTime')||25),bots:+(S0('bots')||0)},
     shoe:[],dealer:[],order:[],turn:0,hole:true,spin:null,wr:0,br:0,hist:[],bhist:[],bac:null,bacR:null,dice:[3,4],rolling:false,round:0,best:null};
   let bank={};try{bank=JSON.parse(S0('bank')||'{}')}catch(e){}
-  const saveBank=()=>{G.players.forEach(p=>bank[p.id]={c:p.chips,r:p.rebuys,n:p.name});store.set('cn-bank',JSON.stringify(bank))};
+  const saveBank=()=>{G.players.filter(p=>!p.bot).forEach(p=>bank[p.id]={c:p.chips,r:p.rebuys,n:p.name});store.set('cn-bank',JSON.stringify(bank))};
   const links=new Map();
   const app=$('#app');
   const joinURL=()=>{const u=new URL(location.href);u.search='';u.hash='';return u.href+'?join='+G.code+(LOCAL?'&local=1':'')+(T.broker?'&b='+T.broker:'')};
@@ -572,7 +664,7 @@ function host(){
       const want=((-idx*st)%360+360)%360,cur=((G.wr%360)+360)%360;G.wr0=G.wr;G.br0=G.br;G.wr+=360*5+((want-cur+360)%360);G.br-=360*4;
       const d=4500+rnd(3001),bn=1+rnd(4);
       G.spin={n,id:G.round,d,t0:Date.now(),bounce:Array.from({length:bn},(_,i)=>(8+rnd(30))*(i%2?1:-1)/(1+i*.5)),over:20+rnd(70)};SND.swirl();render();pushAll();
-      let t=0,gap=55;while(t<d-200){const at=t;setTimeout(()=>SND.tick&&SND.tick(),at);gap*=1.07;t+=gap}
+      let t=0,gap=55;while(t<d*.66){const at=t;setTimeout(()=>SND.tick&&SND.tick(),at);gap*=1.07;t+=gap}
       setTimeout(()=>settleRoul(n),d+400);
     }else if(G.game==='bac'){
       G.phase='play';const pc=[draw(),draw()],bc=[draw(),draw()];
@@ -665,7 +757,7 @@ function host(){
     saveBank();render();pushAll();
   }
   setInterval(()=>{
-    const now=Date.now();
+    const now=Date.now();botTick(now);
     if(G.phase==='bet'&&now>G.deadline)startRound();
     else if(G.phase==='play'&&G.game==='bj'&&G.turn>=0&&now>G.deadline){const p=P(G.order[G.turn]);if(p){say(`${p.name} ran out of time and stands`);p.hands.forEach(h=>{if(h.c.length<2)h.c.push(draw());h.done=true});p.done=true;nextTurn()}}
     else if(G.phase==='result'&&now>G.deadline)openBetting();
@@ -676,15 +768,52 @@ function host(){
   function removePlayer(id){
     const p=P(id);if(!p)return;
     if(G.phase!=='lobby'&&p.inRound){notice(`${p.name} is in this round. Remove them between rounds.`);return}
-    if(p.link)links.delete(p.link.id);G.players=G.players.filter(x=>x.id!==id);fixVip();render();pushAll();
+    if(p.link)links.delete(p.link.id);G.players=G.players.filter(x=>x.id!==id);if(p.bot){G.set.bots=G.players.filter(x=>x.bot).length;store.set('cn-bots',G.set.bots)}fixVip();render();pushAll();
   }
-  function fixVip(){G.players.forEach((p,i)=>p.vip=i===0)}
+  function fixVip(){const h=G.players.filter(p=>!p.bot);G.players.forEach(p=>p.vip=p===h[0])}
+  /* ----- bots: free, rule-based players that live on the TV (no AI, no network) ----- */
+  const BOTN=['Lucky (bot)','Ace (bot)','Penny (bot)','Dealer Dan (bot)'];
+  function syncBots(){
+    const want=Math.max(0,Math.min(4,G.set.bots|0));let have=G.players.filter(p=>p.bot);
+    while(have.length>want){const b=have.pop();if(G.phase!=='lobby'&&b.inRound)break;G.players=G.players.filter(x=>x!==b)}
+    for(let i=0;have.length<want&&G.players.length<MAXP;i++){const id='bot'+i;if(P(id))continue;const used=new Set(G.players.map(x=>x.color));
+      const b={id,name:BOTN[i],color:COLORS.find(c=>!used.has(c))||COLORS[i],bot:true,vip:false,connected:true,chips:G.set.start,rebuys:0,hand:[],bet:null,ready:false};G.players.push(b);have.push(b)}
+    fixVip();
+  }
+  const bAmt=p=>Math.max(5,Math.min(p.chips,Math.round(p.chips*(.04+Math.random()*.08)/5)*5));
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  function botBet(p){
+    if(p.chips<10){p.chips+=500;p.rebuys=(p.rebuys||0)+1;say(`${p.name} took a 500-chip rebuy`)}
+    const a=bAmt(p);let bet;
+    if(G.game==='roul'){const b={},n=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const k=pick(['red','black','odd','even','low','high','d1','d2','d3','c1','c2','c3','n'+Math.floor(Math.random()*37),pick(HOTS)[0]]);b[k]=(b[k]||0)+Math.max(5,Math.round(a/n/5)*5)}
+      const sum=Object.values(b).reduce((x,y)=>x+y,0);bet=sum<=p.chips?{b}:{b:{red:Math.min(p.chips,5)}}}
+    else if(G.game==='bac'){const b={};b[Math.random()<.5?'B':'P']=a;if(Math.random()<.12&&p.chips>=a+5)b[pick(['T','PP','BP'])]=5;bet={b}}
+    else if(G.game==='dice')bet={amt:a,call:pick(['under','over','under','over','seven','dbl','snake','box'])};
+    else{const pp=Math.random()<.2&&p.chips>=a+5?5:0,t3=Math.random()<.2&&p.chips>=a+pp+5?5:0;bet={amt:a,pp,t3}}
+    p.bet=bet;p.ready=true;p.nextAct=0;SND.chip&&SND.chip();render();pushAll();maybeStart();
+  }
+  function botMove(p){
+    const h=p.hands[p.hi];if(!h)return;const c=h.c,t=total(c),up=bjv(G.dealer[0]);
+    let hard=0;c.forEach(x=>hard+=x.r===12?1:bjv(x));const soft=c.some(x=>x.r===12)&&hard+10===t;
+    if(canSplit(p,h)&&(c[0].r===12||bjv(c[0])===8))return act(p,'split');
+    if(c.length===2&&p.chips>=h.stake&&(t===11||(t===10&&up<10)||(t===9&&up>=3&&up<=6)))return act(p,'double');
+    if(soft)return act(p,t<=17||(t===18&&up>=9)?'hit':'stand');
+    if(t<=11)return act(p,'hit');if(t===12)return act(p,up>=4&&up<=6?'stand':'hit');
+    return act(p,t<=16&&up>=7?'hit':'stand');
+  }
+  function botTick(now){
+    for(const p of G.players.filter(x=>x.bot)){
+      if(G.phase==='bet'&&!p.ready){if(!p.nextAct)p.nextAct=now+1200+Math.random()*3500;else if(now>p.nextAct)botBet(p)}
+      else if(G.phase==='play'&&G.game==='bj'&&G.order[G.turn]===p.id&&!p.done){if(!p.nextAct)p.nextAct=now+900+Math.random()*900;else if(now>p.nextAct){p.nextAct=0;botMove(p)}}
+      else if(G.phase!=='bet'&&!(G.phase==='play'&&G.order[G.turn]===p.id))p.nextAct=0;
+    }
+  }
 
   /* ----- views ----- */
   function shell(inner){
     app.innerHTML=`<div class="tv"><header><div class="logo fun">${LOGO}Casino Night</div>${G.code?`<span class="pill">Room ${G.code}</span>`:''}${G.phase!=='lobby'&&G.code?`<span class="muted jn">Join: ${esc(joinURL().replace(/^https?:\/\//,''))}</span>`:''}<span class="sp"></span>
-    <label class="muted" style="font-size:14px">Theme <select id="theme" aria-label="Theme">${[['','Auto'],['th-light','Light'],['th-white','White'],['th-dark','Dark'],['th-blue','Blue'],['th-green','Green'],['th-red','Red'],['th-pink','Pink'],['th-purple','Purple']].map(([v,n])=>`<option value="${v}"${v===G.theme?' selected':''}>${n}</option>`).join('')}</select></label>
-    ${G.phase!=='lobby'?'<button id="lob">Change game</button>':''}<button id="snd" aria-pressed="${SND.on}">${SND.on?'Sound on':'Sound off'}</button><button id="fs">Full screen</button>${langBtn('lng')}</header><main>${inner}</main></div>`;
+    <label class="muted" style="font-size:14px">Theme ${hq('theme')} <select id="theme" aria-label="Theme">${[['','Auto'],['th-light','Light'],['th-white','White'],['th-dark','Dark'],['th-blue','Blue'],['th-green','Green'],['th-red','Red'],['th-pink','Pink'],['th-purple','Purple']].map(([v,n])=>`<option value="${v}"${v===G.theme?' selected':''}>${n}</option>`).join('')}</select></label>
+    ${G.phase!=='lobby'?`<button id="lob">Change game ${hq('lob')}</button>`:''}<button id="snd" aria-pressed="${SND.on}">${SND.on?'Sound on':'Sound off'}</button>${hq('snd')}<button id="fs">Full screen ${hq('fs')}</button>${langBtn('lng')}${hq('lng')}</header><main>${inner}</main></div>`;
     $('#lng').onclick=()=>{setLang(LANG==='es'?'en':'es');render()};
     $('#theme').onchange=e=>{G.theme=e.target.value;store.set('cn-theme',G.theme);setTheme(G.theme);pushAll()};
     $('#snd').onclick=e=>{const on=SND.toggle();e.target.textContent=LANG==='es'?(on?'Sonido sí':'Sonido no'):on?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',on)};
@@ -700,19 +829,20 @@ function host(){
       <section class="hero">
         <h1 class="fun">Place your bets. Beat the house.</h1>
         <p>The TV is the casino table and your phone is your stack of chips. Everyone bets at once, the house deals, and the leaderboard keeps score all night. Play chips only, no real money.</p>
-        <div class="games" id="games">${Object.entries(GAMES).map(([k,g])=>`<button data-g="${k}" aria-pressed="${k===G.game}">${g.icon}<b>${g.name}</b><span>${g.blurb}</span></button>`).join('')}</div>
-        <h2 style="margin:0 0 10px;font-size:18px;color:var(--ink-3)">Players (${ps.length}/${MAXP})</h2>
+        <h2 style="margin:0 0 10px;font-size:18px;color:var(--ink-3)">Pick a table ${hq('games')}</h2><div class="games" id="games">${Object.entries(GAMES).map(([k,g])=>`<button data-g="${k}" aria-pressed="${k===G.game}">${g.icon}<b>${g.name}</b><span>${g.blurb}</span></button>`).join('')}</div>
+        <h2 style="margin:0 0 10px;font-size:18px;color:var(--ink-3)">Players (${ps.length}/${MAXP}) ${ps.length?hq('kick'):''}</h2>
         <div class="chips">${ps.length?ps.map(p=>`<span class="chip ${p.connected?'':'off'}">${av(p)}${esc(p.name)} <small><span class="chipi"></span>${fmt(p.chips)}</small><button data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span>`).join(''):'<span class="muted" style="font-size:20px">Waiting for phones to join…</span>'}</div>
         <div class="settings">
-          <label>New players start with ${sel('start',[[1000,'1,000 chips'],[2500,'2,500 chips'],[5000,'5,000 chips'],[10000,'10,000 chips']],G.set.start)}</label>
-          <label>Betting time ${sel('betTime',[[15,'15 sec'],[25,'25 sec'],[40,'40 sec'],[60,'60 sec']],G.set.betTime)}</label>
-          <button id="wipe">Reset everyone's chips</button>
+          <label>New players start with ${hq('start')} ${sel('start',[[1000,'1,000 chips'],[2500,'2,500 chips'],[5000,'5,000 chips'],[10000,'10,000 chips']],G.set.start)}</label>
+          <label>Betting time ${hq('betTime')} ${sel('betTime',[[15,'15 sec'],[25,'25 sec'],[40,'40 sec'],[60,'60 sec']],G.set.betTime)}</label>
+          <label>Bots ${hq('bots')} ${sel('bots',[[0,'No bots'],[1,'1 bot'],[2,'2 bots'],[3,'3 bots'],[4,'4 bots']],G.set.bots)}</label>
+          <button id="wipe">Reset everyone's chips</button>${hq('wipe')}
         </div>
         <div class="settings"><button class="pri bigbtn" id="start" ${on<1?'disabled':''}>Open the ${GAMES[G.game].name} table</button></div>
         <p class="muted" style="margin-top:10px">1 to ${MAXP} players. Chips carry over between games and nights on this TV. Broke players can take a free 500-chip rebuy.</p>
       </section>
       <aside class="joinbox">
-        <div class="fun" style="font-size:30px">Scan to join</div>
+        <div class="fun" style="font-size:30px">Scan to join ${hq('scan')}</div>
         <div class="qr" id="qr"></div>
         <div class="muted">or open the link and enter code</div>
         <div class="code fun">${G.code}</div>
@@ -721,7 +851,7 @@ function host(){
     try{const q=qrcode(0,'M');q.addData(joinURL());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('#qr').textContent='QR unavailable'}
     $('#games').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;G.game=b.dataset.g;store.set('cn-game',G.game);render();pushAll()};
     $('#start').onclick=openBetting;
-    for(const k of ['start','betTime'])$('#'+k).onchange=e=>{G.set[k]=+e.target.value;store.set('cn-'+k,e.target.value)};
+    for(const k of ['start','betTime','bots'])$('#'+k).onchange=e=>{G.set[k]=+e.target.value;store.set('cn-'+k,e.target.value);if(k==='bots'){syncBots();render();pushAll()}};
     $('#wipe').onclick=e=>{if(!e.target.dataset.arm){e.target.dataset.arm=1;e.target.textContent='Tap again to reset';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.arm;e.target.textContent="Reset everyone's chips"}},4000);return}
       bank={};G.players.forEach(p=>{p.chips=G.set.start;p.rebuys=0});G.best=null;saveBank();render();pushAll()};
     app.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>removePlayer(b.dataset.kick));
@@ -764,7 +894,7 @@ function host(){
       const n=G.hist[0];
       const on={};G.players.forEach(p=>{if(p.bet&&p.bet.b&&(p.inRound||G.phase==='bet'&&p.ready))for(const k in p.bet.b)(on[k]=on[k]||[]).push(p)});
       const showWin=G.phase==='result'&&n!=null;
-      const board=`<div class="tb">${tbCells(false,(k,l,c,st)=>`<div class="${c}${showWin&&covers(k,n)?' win':''}" style="${st}">${l}${on[k]?`<span class="bcs">${on[k].slice(0,5).map(p=>`<i style="background:${p.color}">${esc((p.name[0]||'?').toUpperCase())}</i>`).join('')}</span>`:''}</div>`)}</div>`;
+      const board=`<div class="tb">${tbCells(false,(k,l,c,st)=>`<div class="${c}${showWin&&covers(k,n)?' win':''}" style="${st}">${l}${on[k]?`<span class="bcs">${on[k].slice(0,5).map(p=>`<i style="background:${p.color}">${esc((p.name[0]||'?').toUpperCase())}</i>`).join('')}</span>`:''}</div>`)}${hotCells(false,(k,c,st)=>`<div class="${c}${showWin&&covers(k,n)?' win':''}" style="${st}">${chipsOn(on[k])}</div>`,k=>on[k])}</div>`;
       body=`<div class="rlay"><div class="wheel">${wheelSVG()}${showWin?`<div class="bignum" style="background:${ncol(n)}">${n}</div>`:''}</div>${board}</div><div class="hist">${G.hist.map(x=>`<span class="num" style="background:${ncol(x)}">${x}</span>`).join('')}</div>`;
     }else if(g==='bac'){
       if(G.phase==='play')head=`<div class="phase fun">Dealing…</div><div class="sub">Closest to 9 wins. Tens and faces count 0, aces 1.</div>`;
@@ -791,16 +921,22 @@ function host(){
   let spinRaf=0;
   function spinLoop(){
     cancelAnimationFrame(spinRaf);
-    const sp=G.spin,TL=.8,eo3=x=>1-Math.pow(1-x,3),eo4=x=>1-Math.pow(1-x,4),ss=x=>x*x*(3-2*x);
-    const rel0=G.br0-G.wr0,rel1=G.br-G.wr,amp=Math.abs(sp.bounce[0]||10)*.45,nb=sp.bounce.length;
+    const sp=G.spin,TL=.68,ST=360/37,eo3=x=>1-Math.pow(1-x,3),eo4=x=>1-Math.pow(1-x,4),ss=x=>x*x*(3-2*x);
+    // Trickle: the ball reaches the frets a few pockets early, then hops pocket to pocket (each hop lower and shorter) before it settles.
+    const P=[0];sp.bounce.slice().reverse().forEach(x=>P.unshift(P[0]+(Math.abs(x)>18?2:1)*(x>0?1:-1)));P.unshift(P[0]+(P[0]>=0?1:-1));
+    const H=P.length-1,durs=Array.from({length:H},(_,j)=>Math.pow(.62,j)),dsum=durs.reduce((x,y)=>x+y,0),SET=.97;
+    const rel0=G.br0-G.wr0,rel1=G.br-G.wr,relA=rel1+P[0]*ST;let lastHop=-1;
     const frame=()=>{
       if(G.phase!=='play'||G.spin!==sp)return;
       const w=$('#wRot'),b=$('#bRot'),ball=$('#bBall');
       const t=Math.min(1,(Date.now()-sp.t0)/sp.d);
       const wa=G.wr0+(G.wr-G.wr0)*eo3(t);
       let rel,drop;
-      if(t<TL){const u=t/TL;rel=rel0+(rel1-rel0)*eo4(u);drop=-26*(1-ss(Math.max(0,(u-.62)/.38)))}
-      else{const v=(t-TL)/(1-TL),dmp=Math.exp(-4.5*v)*(1-v);rel=rel1+amp*dmp*Math.sin(v*Math.PI*(nb+1));drop=-Math.abs(Math.sin(v*Math.PI*(nb+1)))*6*dmp}
+      if(t<TL){const u=t/TL;rel=rel0+(relA-rel0)*eo4(u);drop=-26*(1-ss(Math.max(0,(u-.55)/.45)))}
+      else if(t<SET){let v=(t-TL)/(SET-TL)*dsum,j=0;while(j<H-1&&v>durs[j]){v-=durs[j];j++}const u=Math.min(1,v/durs[j]);
+        if(j!==lastHop){if(lastHop>=0||j===0)SND.clack&&SND.clack(1-j*.15);lastHop=j}
+        rel=rel1+(P[j]+(P[j+1]-P[j])*ss(u))*ST;drop=-(9*Math.pow(.6,j))*4*u*(1-u)}
+      else{if(lastHop<H){lastHop=H;SND.clack&&SND.clack(.4)}rel=rel1;drop=0}
       if(w){w.style.transition='none';w.style.transform=`rotate(${wa}deg)`}
       if(b){b.style.transition='none';b.style.transform=`rotate(${wa+rel}deg)`}
       if(ball)ball.style.transform=`translateY(${drop}px)`;
@@ -824,7 +960,7 @@ function host(){
     if(G.game==='dice')Object.assign(s,{dice:G.phase==='result'?G.dice:null});
     return s;
   }
-  const pushOne=p=>{if(p&&p.link&&p.connected)p.link.send(stateFor(p))};
+  const pushOne=p=>{if(p&&!p.bot&&p.link&&p.connected)p.link.send(stateFor(p))};
   const pushAll=()=>{G.ver++;G.players.forEach(pushOne)};
 
   /* ----- network ----- */
@@ -870,7 +1006,7 @@ function host(){
     shell(`<div class="center-msg"><h1 class="fun">Opening a table…</h1></div>`);
     const A='BCDFGHJKLMNPQRSTVWXZ';
     const code=GN_ROOM.length===4?GN_ROOM:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
-    try{G.code=await T.listen(code,handlers);viewLobby()}
+    try{G.code=await T.listen(code,handlers);syncBots();viewLobby()}
     catch(e){shell(`<div class="center-msg"><h1 class="fun">Can't open a table</h1><h2>${esc(e&&e.message||'Connection failed')}. Check the internet connection and reload.</h2><button class="pri bigbtn" onclick="location.reload()">Try again</button></div>`)}
   }
   boot();
@@ -885,7 +1021,7 @@ function phone(){
   let lastTouch=0;document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouch<350&&!e.target.closest('input'))e.preventDefault();lastTouch=now},{passive:false});
   const app=$('#app');
   let code=JOIN,link=null,S=null,deadline=0,ver=-1,draftRound=-1;
-  let amt=+(store.get('cn-amt')||25),call='over',tokV=25,rb={},rbGame='';
+  let amt=+(store.get('cn-amt')||25),call='over',tokV=25,rb={},rbGame='',rbHist=[],erase=false;
   let sides={pp:0,t3:0};try{sides={...sides,...JSON.parse(store.get('cn-sides')||'{}')}}catch(e){}
   const pid=Q.get('pid')||(GN_HUB&&store.get('gn-pid'))||(()=>{let v=store.get('cn-pid');if(!v){v=uid();store.set('cn-pid',v)}return v})();
   let name=Q.get('name')||(GN_HUB&&store.get('gn-name'))||store.get('cn-name')||'';
@@ -936,8 +1072,8 @@ function phone(){
         const prev=S;S=d;ver=d.ver;setTheme(d.theme);deadline=Date.now()+(d.left||0);
         if(prev&&prev.phase!=='result'&&d.phase==='result'&&d.inRound){if(d.net>0){SND.fanfare();navigator.vibrate&&navigator.vibrate([60,40,60])}else if(d.net<0)SND.bad()}
         if(prev&&!prev.mine&&d.mine){SND.ding();navigator.vibrate&&navigator.vibrate(120)}
-        if(rbGame!==d.game){rbGame=d.game;rb={}}
-        if(d.phase==='bet'&&draftRound!==d.round){draftRound=d.round;if(d.bet&&d.bet.b)rb={...d.bet.b}}
+        if(rbGame!==d.game){rbGame=d.game;rb={};rbHist=[];erase=false}
+        if(d.phase==='bet'&&draftRound!==d.round){draftRound=d.round;rbHist=[];erase=false;if(d.bet&&d.bet.b)rb={...d.bet.b}}
         render();
       }
     });
@@ -950,35 +1086,35 @@ function phone(){
     if(ph==='lobby'){
       body=`<div class="center"><h1 class="fun">You're in!</h1><p class="muted" style="font-size:18px">${S.me.vip?"You're the first player. Open the table when everyone has joined.":'Waiting for the table to open.'}<br><span style="font-size:15px">Tap your name at the top to change it.</span></p>
         <div class="big"><span class="chipi"></span>${fmt(S.me.chips)}</div><div class="pill">${S.count} player${S.count===1?'':'s'} · ${esc(gn)} is up next</div>
-        ${S.me.vip?`<button class="pri" id="open" style="width:100%;max-width:360px;min-height:56px;font-size:20px">Open the ${esc(gn)} table</button>`:''}</div>`;
+        ${S.me.vip?`<button class="pri" id="open" style="width:100%;max-width:360px;min-height:56px;font-size:20px">Open the ${esc(gn)} table ${hq('open')}</button>`:''}</div>`;
     }else if(ph==='bet'&&S.ready){
       const desc=S.bet?(S.bet.b?Object.entries(S.bet.b).map(([k,v])=>`${fmt(v)} on ${BETNAME(k)}`).join('<br>'):`${fmt(S.bet.amt)}${g==='dice'?' on '+(CALLS.find(c=>c[0]===S.bet.call)||[,''])[1]:''}${SIDES.filter(([k])=>S.bet[k]).map(([k,n])=>`<br>${fmt(S.bet[k])} on ${n}`).join('')}`):'';
       body=`<div class="center"><h1 class="fun">${S.bet?'Bet locked in':'Sitting this one out'}</h1><p style="font-size:19px">${desc}</p><p class="muted">Waiting for everyone else. Watch the TV.</p></div>`;
-      dock=`<div class="row"><button id="unbet">Change my bet</button>${S.me.vip&&S.bet?'<button class="pri" id="deal">Deal now</button>':''}</div>`;
+      dock=`<div class="row"><button id="unbet">Change my bet ${hq('unbet')}</button>${S.me.vip&&S.bet?`<button class="pri" id="deal">Deal now ${hq('deal')}</button>`:''}</div>`;
     }else if(ph==='bet'){
-      if(S.me.chips<10){body=`<div class="center"><h1 class="fun">Out of chips</h1><p class="muted" style="font-size:18px">The house will spot you 500 free play chips.</p><button class="pri" id="rebuy" style="min-height:56px;font-size:20px;width:100%;max-width:340px">Take 500 chips</button></div>`;dock=`<div class="row"><button id="sit">Sit out</button></div>`}
+      if(S.me.chips<10){body=`<div class="center"><h1 class="fun">Out of chips</h1><p class="muted" style="font-size:18px">The house will spot you 500 free play chips.</p><button class="pri" id="rebuy" style="min-height:56px;font-size:20px;width:100%;max-width:340px">Take 500 chips ${hq('rebuy')}</button></div>`;dock=`<div class="row"><button id="sit">Sit out ${hq('sit')}</button></div>`}
       else if(g==='roul'){
         const sum=Object.values(rb).reduce((a,b)=>a+b,0);
         const mk=(k,l,cls)=>`<button class="${cls}" data-rb="${k}">${l}${rb[k]?`<em>${rb[k]>=1000?(rb[k]/1000).toFixed(1).replace('.0','')+'K':rb[k]}</em>`:''}</button>`;
-        body=`<div class="body"><details class="pd"><summary>What each bet pays</summary>${payHTML('roul')}</details><h2>Chip size</h2>${tokRow(tokV,'data-tok')}
-          <div class="pt">${tbCells(true,(k,l,c,st)=>{const cov=k[0]==='n'&&Object.keys(rb).some(b=>b[0]!=='n'&&rb[b]&&covers(b,+k.slice(1)));return `<button class="${c}${cov?' cov':''}" style="${st}" data-rb="${k}" aria-label="${esc(BETNAME(k))}">${l}${rb[k]?`<em>${rb[k]>=1000?(rb[k]/1000).toFixed(1).replace('.0','')+'K':rb[k]}</em>`:''}</button>`})}</div>
-          <p class="muted" style="margin:0;font-size:14px;text-align:center">Col 1, 2 and 3 each bet the whole column above them and pay 2 to 1. Numbers your outside bets cover get a gold edge.</p></div>`;
-        dock=`<div class="hint">${sum?`${fmt(sum)} on the board${sum>S.me.chips?' · more than you have':''}`:'Tap the board to drop chips. Straight numbers pay 36x.'}</div><div class="row"><button id="clr">Clear</button><button class="pri" id="place" ${sum&&sum<=S.me.chips?'':'disabled'}>Place ${sum?fmt(sum):'bets'}</button></div><div class="row"><button id="sit">Sit out</button></div>`;
+        body=`<div class="body"><details class="pd"><summary>What each bet pays</summary>${payHTML('roul')}</details><h2>Chip size ${hq('chip')}</h2>${tokRow(tokV,'data-tok')}
+          <div class="muted" style="font-size:14px;text-align:center">How to bet ${hq('board')}</div><div class="pt">${tbCells(true,(k,l,c,st)=>{const cov=k[0]==='n'&&Object.keys(rb).some(b=>b[0]!=='n'&&rb[b]&&covers(b,+k.slice(1)));return `<button class="${c}${cov?' cov':''}" style="${st}" data-rb="${k}" aria-label="${esc(BETNAME(k))}">${l}${rb[k]?`<em>${rb[k]>=1000?(rb[k]/1000).toFixed(1).replace('.0','')+'K':rb[k]}</em>`:''}</button>`})}${hotCells(true,(k,c,st)=>`<button class="${c}${rb[k]?' on':''}" style="${st}" data-rb="${k}" aria-label="${esc(BETNAME(k))}">${rb[k]?`<em>${rb[k]>=1000?(rb[k]/1000).toFixed(1).replace('.0','')+'K':rb[k]}</em>`:''}</button>`)}</div>
+          <p class="muted" style="margin:0;font-size:14px;text-align:center">Tap the line between two numbers for a split, or the cross between four for a corner. Col 1, 2 and 3 bet the whole column above them. Numbers your bets cover get a gold edge.</p></div>`;
+        dock=`<div class="hint">${sum?`${fmt(sum)} on the board${sum>S.me.chips?' · more than you have':''}`:'Tap the board to drop chips. Straight numbers pay 36x.'}</div><div class="row"><button id="undo" ${rbHist.length?'':'disabled'}>Undo ${hq('undo')}</button><button id="ers" aria-pressed="${erase}" ${sum||erase?'':'disabled'}>${erase?'Removing: tap a bet':'Remove a bet'} ${hq('ers')}</button><button id="clr" ${sum?'':'disabled'}>Clear ${hq('clr')}</button></div><div class="row"><button id="sit">Sit out ${hq('sit')}</button><button class="pri" id="place" ${sum&&sum<=S.me.chips&&!erase?'':'disabled'}>Place ${sum?fmt(sum):'bets'} ${hq('place')}</button></div>`;
       }else if(g==='bac'){
         const sum=Object.values(rb).reduce((a,b)=>a+b,0);const K=v=>v>=1000?(v/1000).toFixed(1).replace('.0','')+'K':v;
         const mk=(k,sub)=>`<button class="${k}" data-rb="${k}"><b>${BACN[k]}</b><small>${sub}</small>${rb[k]?`<em>${K(rb[k])}</em>`:''}</button>`;
-        body=`<div class="body"><details class="pd"><summary>What each bet pays</summary>${payHTML('bac')}</details><h2>Chip size</h2>${tokRow(tokV,'data-tok')}
-          <div class="bpt">${mk('PP','11 to 1')}${mk('T','8 to 1')}${mk('BP','11 to 1')}${mk('P','1 to 1')}${mk('B','0.95 to 1')}</div>
+        body=`<div class="body"><details class="pd"><summary>What each bet pays</summary>${payHTML('bac')}</details><h2>Chip size ${hq('chip')}</h2>${tokRow(tokV,'data-tok')}
+          <div class="muted" style="font-size:14px;text-align:center">How baccarat works ${hq('bacT')}</div><div class="bpt">${mk('PP','11 to 1')}${mk('T','8 to 1')}${mk('BP','11 to 1')}${mk('P','1 to 1')}${mk('B','0.95 to 1')}</div>
           <p class="muted" style="margin:0;font-size:14px;text-align:center">Closest to 9 wins. Tens and faces count 0, aces count 1. If it's a tie, Player and Banker bets come back.</p></div>`;
-        dock=`<div class="hint">${sum?`${fmt(sum)} on the table${sum>S.me.chips?' · more than you have':''}`:'Tap a spot to drop chips.'}</div><div class="row"><button id="clr">Clear</button><button class="pri" id="place" ${sum&&sum<=S.me.chips?'':'disabled'}>Place ${sum?fmt(sum):'bets'}</button></div><div class="row"><button id="sit">Sit out</button></div>`;
+        dock=`<div class="hint">${sum?`${fmt(sum)} on the table${sum>S.me.chips?' · more than you have':''}`:'Tap a spot to drop chips.'}</div><div class="row"><button id="undo" ${rbHist.length?'':'disabled'}>Undo ${hq('undo')}</button><button id="ers" aria-pressed="${erase}" ${sum||erase?'':'disabled'}>${erase?'Removing: tap a bet':'Remove a bet'} ${hq('ers')}</button><button id="clr" ${sum?'':'disabled'}>Clear ${hq('clr')}</button></div><div class="row"><button id="sit">Sit out ${hq('sit')}</button><button class="pri" id="place" ${sum&&sum<=S.me.chips&&!erase?'':'disabled'}>Place ${sum?fmt(sum):'bets'} ${hq('place')}</button></div>`;
       }else{
         amt=Math.max(1,Math.min(amt,S.me.chips));
         body=`<div class="body"><details class="pd"><summary>What each bet pays</summary>${payHTML(g)}</details><h2>${esc(gn)}: your bet</h2><div class="betv"><span class="chipi"></span>${fmt(amt)}</div>${tokRow(0,'data-add')}
-          <div class="row"><button id="half">Half</button><button id="dbl">Double</button><button id="max">All in</button><button id="rst">Reset</button></div>
-          ${g==='bj'?`<h2>Side bets <span class="muted" style="font-weight:400">(optional)</span></h2>${SIDES.map(([k,n,dsc])=>`<div class="sbr"><div><b>${n}</b><small>${dsc}</small></div><div class="seg">${[0,5,10,25,50].map(v=>`<button data-side="${k}:${v}" aria-pressed="${sides[k]===v}">${v?v:'Off'}</button>`).join('')}</div></div>`).join('')}`:''}
-          ${g==='dice'?`<h2>Your call</h2><div class="calls">${CALLS.map(c=>`<button data-call="${c[0]}" aria-pressed="${call===c[0]}"><b>${c[1]}</b><span>${c[2]} · pays ${+(c[3]-1).toFixed(1)} to 1</span></button>`).join('')}</div>`:''}</div>`;
+          <div class="row"><button id="half">Half ${hq('half')}</button><button id="dbl">Double ${hq('dbl')}</button><button id="max">All in ${hq('max')}</button><button id="rst">Reset ${hq('rst')}</button></div>
+          ${g==='bj'?`<h2>Side bets <span class="muted" style="font-weight:400">(optional)</span> ${hq('sides')}</h2>${SIDES.map(([k,n,dsc])=>`<div class="sbr"><div><b>${n}</b> ${hq(k)}<small>${dsc}</small></div><div class="seg">${[0,5,10,25,50].map(v=>`<button data-side="${k}:${v}" aria-pressed="${sides[k]===v}">${v?v:'Off'}</button>`).join('')}</div></div>`).join('')}`:''}
+          ${g==='dice'?`<h2>Your call ${hq('call')}</h2><div class="calls">${CALLS.map(c=>`<button data-call="${c[0]}" aria-pressed="${call===c[0]}"><b>${c[1]}</b><span>${c[2]} · pays ${+(c[3]-1).toFixed(1)} to 1</span></button>`).join('')}</div>`:''}</div>`;
         const tot=amt+(g==='bj'?sides.pp+sides.t3:0);
-        dock=`${tot>amt?`<div class="hint">${fmt(amt)} hand + ${fmt(tot-amt)} side bets${tot>S.me.chips?' · more than you have':''}</div>`:''}<div class="row"><button id="sit">Sit out</button><button class="pri" id="place" ${tot>S.me.chips?'disabled':''}>Bet ${fmt(tot)}</button></div>`;
+        dock=`${tot>amt?`<div class="hint">${fmt(amt)} hand + ${fmt(tot-amt)} side bets${tot>S.me.chips?' · more than you have':''}</div>`:''}<div class="row"><button id="sit">Sit out ${hq('sit')}</button><button class="pri" id="place" ${tot>S.me.chips?'disabled':''}>Bet ${fmt(tot)} ${hq('place')}</button></div>`;
       }
     }else if(!S.inRound){
       body=`<div class="center"><h1 class="fun">Watching this round</h1><p class="muted" style="font-size:18px">You'll get a chance to bet when the next round opens.</p></div>`;
@@ -987,15 +1123,15 @@ function phone(){
       body=`<div class="body" style="align-items:center"><h2>Dealer ${S.dealer?S.dtot:S.up?'shows '+bjv(S.up):''}</h2><div class="hand" style="font-size:13px">${up}</div>
         ${S.hands.length>1?`<h2 style="margin-top:10px">Hand ${S.hi+1} of ${S.hands.length} · ${fmt(S.hands[S.hi].stake)} bet</h2>`:`<h2 style="margin-top:10px">Your hand · ${fmt(S.stake)} bet</h2>`}<div class="hand myhand">${(S.hands[S.hi]||{c:[]}).c.map(c=>cardHTML(c)).join('')}</div><div class="big">${S.tot}${S.tot>21?' bust':''}</div>${S.side&&S.side.length?`<p class="muted" style="margin:0;text-align:center">${S.side.map(esc).join('<br>')}</p>`:''}
         ${S.hands.length>1?`<div class="row" style="width:100%">${S.hands.map((h,i)=>i===S.hi?'':`<div class="card" style="padding:8px;align-items:center;gap:4px"><div class="hand" style="font-size:9px">${h.c.map(c=>cardHTML(c)).join('')}</div><b>Hand ${i+1}: ${h.tot}${h.tot>21?' bust':''}</b></div>`).join('')}</div>`:''}</div>`;
-      dock=S.mine?`<div class="hint">Your turn</div><div class="row"><button class="pri" id="hit">Hit</button><button class="pri" id="stand">Stand</button></div>${S.canDouble||S.canSplit?`<div class="row">${S.canDouble?'<button id="double">Double down</button>':''}${S.canSplit?'<button id="split">Split</button>':''}</div>`:''}`:`<div class="hint">${ph==='dealer'?'Dealer is playing…':S.turnName?`Waiting for ${esc(S.turnName)}`:'Waiting…'}</div>`;
+      dock=S.mine?`<div class="hint">Your turn</div><div class="row"><button class="pri" id="hit">Hit ${hq('hit')}</button><button class="pri" id="stand">Stand ${hq('stand')}</button></div>${S.canDouble||S.canSplit?`<div class="row">${S.canDouble?`<button id="double">Double down ${hq('double')}</button>`:''}${S.canSplit?`<button id="split">Split ${hq('split')}</button>`:''}</div>`:''}`:`<div class="hint">${ph==='dealer'?'Dealer is playing…':S.turnName?`Waiting for ${esc(S.turnName)}`:'Waiting…'}</div>`;
     }else if(ph==='play'){
       const desc=S.bet.b?Object.entries(S.bet.b).map(([k,v])=>`${fmt(v)} on ${BETNAME(k)}`).join('<br>'):`${fmt(S.stake)} on ${(CALLS.find(c=>c[0]===S.bet.call)||[,''])[1]}`;
       body=`<div class="center"><h1 class="fun">${g==='roul'?'Spinning…':g==='bac'?'Dealing…':'Rolling…'}</h1>${g==='bac'&&S.bac?bacMini(S.bac):''}<p style="font-size:19px">${desc}</p><p class="muted">Eyes on the TV!</p></div>`;
     }else{
       const extra=g==='roul'&&S.n!=null?`<div class="bignum" style="background:${ncol(S.n)};font-size:56px">${S.n}</div>`:g==='dice'&&S.dice?`<div class="dice" style="gap:16px"><div class="die" style="width:90px">${dieSVG(S.dice[0])}</div><div class="die" style="width:90px">${dieSVG(S.dice[1])}</div></div>`:g==='bac'&&S.bac?bacMini(S.bac):g==='bj'?`<div class="row" style="justify-content:center;gap:14px">${(S.hands||[]).map(h=>`<div class="hand" style="font-size:12px">${h.c.map(c=>cardHTML(c)).join('')}</div>`).join('')}</div>`:'';
       body=`<div class="center">${extra}<h1 class="fun ${S.net>0?'pos':S.net<0?'neg':''}" style="font-size:52px">${sgn(S.net)}</h1><p style="font-size:19px">${esc(S.res)}</p>
-        <div class="reacts">${REACTS.map((t,i)=>`<button data-r="${i}">${t}</button>`).join('')}</div></div>`;
-      dock=`<div class="hint">Next round starts in a few seconds.</div>${S.me.vip?'<div class="row"><button class="pri" id="next">Next round now</button></div>':''}`;
+        <div class="muted" style="font-size:14px">Reactions ${hq('react')}</div><div class="reacts">${REACTS.map((t,i)=>`<button data-r="${i}">${t}</button>`).join('')}</div></div>`;
+      dock=`<div class="hint">Next round starts in a few seconds.</div>${S.me.vip?`<div class="row"><button class="pri" id="next">Next round now ${hq('next')}</button></div>`:''}`;
     }
     app.innerHTML=`<div class="ph">${bar()}${body}${dock?`<div class="dock">${dock}</div>`:''}<p class="fine">Play chips only. No real money.</p></div>`;
     bind();tick();
@@ -1012,8 +1148,12 @@ function phone(){
     app.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{SND.chip&&SND.chip();setAmt((setAmt.fresh?0:amt)+(+b.dataset.add))});
     app.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>{call=b.dataset.call;render()});
     app.querySelectorAll('[data-tok]').forEach(b=>b.onclick=()=>{tokV=+b.dataset.tok;render()});
-    app.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>{const k=b.dataset.rb;rb[k]=(rb[k]||0)+tokV;SND.chip&&SND.chip();render()});
-    on('clr',()=>{rb={};render()});
+    app.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>{const k=b.dataset.rb;
+      if(erase){if(rb[k]){delete rb[k];rbHist=rbHist.filter(h=>h[0]!==k);navigator.vibrate&&navigator.vibrate(30)}erase=false;render();return}
+      rb[k]=(rb[k]||0)+tokV;rbHist.push([k,tokV]);SND.chip&&SND.chip();render()});
+    on('clr',()=>{rb={};rbHist=[];erase=false;render()});
+    on('undo',()=>{const h=rbHist.pop();if(h&&rb[h[0]]){rb[h[0]]-=h[1];if(rb[h[0]]<=0)delete rb[h[0]]}render()});
+    on('ers',()=>{erase=!erase;render()});
     app.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.side.split(':');sides[k]=+v;store.set('cn-sides',JSON.stringify(sides));SND.chip&&SND.chip();render()});
     on('place',()=>{if(S.game==='roul'||S.game==='bac')send({t:'bet',b:rb});else send({t:'bet',amt,call,pp:S.game==='bj'?sides.pp:0,t3:S.game==='bj'?sides.t3:0})});
     app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>send({t:'react',i:+b.dataset.r}));

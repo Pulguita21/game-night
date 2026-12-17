@@ -27,6 +27,8 @@ function host(){
   const joinURL=()=>{const u=new URL(location.href);u.search='';u.hash='';return u.href+'?join='+H.code+(LOCAL?'&local=1':'')+(T.broker?'&b='+T.broker:'')};
   const P=id=>H.players.find(p=>p.id===id);
   const live=()=>H.players.filter(p=>p.connected);
+  // players a game can use: bots only join games that know how to play them
+  const playable=g=>live().filter(p=>!p.bot||g.bot);
   const setting=(gid,k)=>{const s=(GAMES[gid].settings||[]).find(x=>x.k===k);const v=store.get('cc-set-'+gid+'-'+k);return v!==null&&s.opts.some(o=>String(o[0])===v)?(isNaN(+v)?v:+v):s.def};
 
   function shell(inner){
@@ -47,11 +49,11 @@ function host(){
   }
   function redraw(){if(H.phase==='lobby')viewLobby();else if(H.phase==='over')viewOver();else drawGame()}
   function notice(t){let n=$('#notice');if(!n){n=document.createElement('div');n.id='notice';n.className='toast';document.body.appendChild(n)}n.textContent=t;clearTimeout(notice.t);notice.t=setTimeout(()=>n.remove(),5000)}
-  function fixVip(){const first=H.players.find(p=>p.connected)||H.players[0];H.players.forEach(p=>p.vip=p===first)}
+  function fixVip(){const first=H.players.find(p=>p.connected&&!p.bot)||H.players.find(p=>!p.bot);H.players.forEach(p=>p.vip=p===first)}
 
   /* ----- lobby with game picker ----- */
   function viewLobby(){
-    const g=GAMES[H.gid],n=live().length;
+    const g=GAMES[H.gid],n=playable(g).length,bots=H.players.filter(p=>p.bot).length;
     const tooFew=n<g.players[0],tooMany=n>g.players[1];
     shell(`<div class="lobby">
       <section>
@@ -68,6 +70,8 @@ function host(){
         <div class="code">${H.code}</div>
         <div class="url">${esc(joinURL())}</div>
         <div class="chips" style="justify-content:center;margin-top:6px">${H.players.length?H.players.map(p=>chipHTML(p,'',`<button data-kick="${p.id}" aria-label="${t('Remove')} ${esc(p.name)}">✕</button>`)).join(''):`<span class="muted" style="font-size:18px">${t('Waiting for phones to join…')}</span>`}</div>
+        <div class="botrow"><button id="addbot" ${H.players.length>=12?'disabled':''}>${t('+ Add a bot')}</button>${bots?`<button id="rmbot">${t('Remove bots')}</button>`:''}${QM('Bots are computer players for when you are short on people. They follow simple rules, use no AI and never go online.')}</div>
+        ${bots&&!g.bot?`<p class="muted" style="margin:0">${t("Bots sit out {g}: it's a game you play by talking.",{g:esc(g.name)})}</p>`:''}
         <div class="g-${g.id}" style="width:100%"><button class="pri bigbtn" id="start" ${tooFew||tooMany?'disabled':''} style="width:100%">${t('Start {g}',{g:esc(g.name)})}</button></div>
         <p class="muted" style="margin:0">${tooFew?t('Needs at least {n} players.',{n:g.players[0]}):tooMany?t('{g} takes up to {n} players.',{g:g.name,n:g.players[1]}):t('The first player who joined can also pick and start from their phone.')}</p>
       </aside></div>`);
@@ -76,6 +80,7 @@ function host(){
     $$('[data-set]').forEach(s=>s.onchange=()=>store.set('cc-set-'+g.id+'-'+s.dataset.set,s.value));
     $$('[data-kick]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.kick);if(p&&p.link)p.link.send({t:'kicked'});H.players=H.players.filter(x=>x!==p);fixVip();viewLobby();pushAll()});
     $('#start').onclick=()=>startGame();
+    $('#addbot').onclick=()=>addBot();const rb=$('#rmbot');if(rb)rb.onclick=()=>{H.players=H.players.filter(p=>!p.bot);fixVip();viewLobby();pushAll()};
   }
   function pickGame(id){if(!GAMES[id]||H.phase!=='lobby')return;H.gid=id;store.set('cc-game',id);SND.pop();viewLobby();pushAll()}
 
@@ -94,8 +99,25 @@ function host(){
     over(res){H.phase='over';H.over=res;H.deadline=0;SND.fanfare();viewOver();pushAll()},
   };
   function drawGame(){if(H.phase!=='game'||!inst)return;shell(inst.render());inst.mounted&&inst.mounted()}
+  const BOTNAMES=['Robo Rita','Beep Bob','Chip','Pixel','Bolt','Nova','Sprocket','Gizmo'];
+  function addBot(){
+    if(H.players.length>=12)return;const n=BOTNAMES.find(x=>!H.players.some(p=>p.name===x))||'Bot '+(H.players.length+1);
+    const used=new Set(H.players.map(x=>x.color));
+    H.players.push({id:'bot-'+Math.random().toString(36).slice(2,8),name:n,color:COLORS.find(c=>!used.has(c))||COLORS[H.players.length%COLORS.length],vip:false,bot:true,connected:true,link:null});
+    fixVip();SND.pop();viewLobby();pushAll()}
+  // bots read the same screen a phone would get, then answer after a human-ish pause
+  setInterval(()=>{
+    if(H.phase!=='game'||!inst)return;const g=GAMES[H.gid];if(!g.bot)return;
+    H.players.forEach(p=>{if(!p.bot||!H.roster.includes(p.id))return;
+      let S;try{S=stateFor(p)}catch(e){return}if(!S||!S.v)return;
+      const k=S.v+':'+S.k+':'+(S.err||'');if(p._k===k)return;
+      if(!p._at||p._pk!==k){p._pk=k;p._at=Date.now()+1200+Math.random()*2600;return}
+      if(Date.now()<p._at)return;
+      p._k=k;p._at=0;let d=null;try{d=g.bot(S,p)}catch(e){}
+      if(d&&H.phase==='game'&&inst)inst.msg(p,{...d,t:'g'})})
+  },400);
   function startGame(){
-    const g=GAMES[H.gid],ps=live();
+    const g=GAMES[H.gid],ps=playable(g);
     if(ps.length<g.players[0]||ps.length>g.players[1]){notice(ps.length<g.players[0]?t('Needs at least {n} players.',{n:g.players[0]}):t('{g} takes up to {n} players.',{g:g.name,n:g.players[1]}));return}
     if(inst&&inst.destroy)inst.destroy();
     const set={};(g.settings||[]).forEach(s=>set[s.k]=setting(g.id,s.k));
