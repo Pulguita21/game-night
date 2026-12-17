@@ -733,7 +733,6 @@ function host(){
     const spinning=G.phase==='play'&&G.spin;const wr=spinning?G.wr0:G.wr,br=spinning?G.br0:G.br;
     return `<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="148" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/><g id="wRot" style="transform:rotate(${wr}deg)">${w}<circle cx="150" cy="150" r="98" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/><circle cx="150" cy="150" r="58" fill="var(--accent)"/><circle cx="150" cy="150" r="22" fill="#e8a23a"/><path d="M150 96v108M96 150h108" stroke="#e8a23a" stroke-width="6" stroke-linecap="round"/></g>
      <g id="bRot" style="transform:rotate(${br}deg)"><circle id="bBall" cx="150" cy="48" r="7" fill="#fff" stroke="#999"/></g><path d="M139 0h22l-11 18z" fill="#e8a23a" stroke="#b87a10"/></svg>`};
-  let animSpin=-1;
   function seatsHTML(){
     const ps=G.players.slice().sort((a,b)=>b.chips-a.chips);
     return `<div class="seats">${ps.map(p=>{const now=G.game==='bj'&&G.phase==='play'&&G.order[G.turn]===p.id;
@@ -785,17 +784,29 @@ function host(){
       `;
     }
     shell(`<div class="table"><section class="zone">${head}${body}</section><aside>${seatsHTML()}</aside></div>`);
-    if(g==='roul'&&G.phase==='play'&&G.spin){const w=$('#wRot'),b=$('#bRot'),ball=$('#bBall'),sp=G.spin,el=Date.now()-sp.t0;
-      if(w&&w.animate){w.style.transition=b.style.transition='none';
-        const opt={duration:sp.d,fill:'forwards'};
-        w.animate([{transform:`rotate(${G.wr0}deg)`},{transform:`rotate(${G.wr}deg)`}],{...opt,easing:'cubic-bezier(.12,.6,.15,1)'}).currentTime=el;
-        const fr=[{transform:`rotate(${G.br0}deg)`,easing:'cubic-bezier(.2,.55,.35,1)'},{transform:`rotate(${G.br-sp.over}deg)`,offset:.72}];
-        sp.bounce.forEach((x,i)=>fr.push({transform:`rotate(${G.br+x}deg)`,offset:.72+(i+1)*.26/(sp.bounce.length+1),easing:'ease-in-out'}));
-        fr.push({transform:`rotate(${G.br}deg)`});
-        b.animate(fr,opt).currentTime=el;
-        const dr=[{transform:'translateY(-26px)'},{transform:'translateY(-26px)',offset:.66}];
-        sp.bounce.forEach((x,i)=>{const o=.72+(i+1)*.26/(sp.bounce.length+1);dr.push({transform:'translateY(-2px)',offset:o-.04},{transform:`translateY(-${Math.round(4+Math.abs(x)/3)}px)`,offset:o})});
-        dr.push({transform:'translateY(0)'});ball.animate(dr,opt).currentTime=el}}
+    if(g==='roul'&&G.phase==='play'&&G.spin)spinLoop();
+  }
+  /* Roulette motion: one frame loop computes wheel + ball each frame, so re-renders never restart or jump it.
+     The ball's angle is measured against the wheel and eases smoothly to the winning pocket, then rides with it. */
+  let spinRaf=0;
+  function spinLoop(){
+    cancelAnimationFrame(spinRaf);
+    const sp=G.spin,TL=.8,eo3=x=>1-Math.pow(1-x,3),eo4=x=>1-Math.pow(1-x,4),ss=x=>x*x*(3-2*x);
+    const rel0=G.br0-G.wr0,rel1=G.br-G.wr,amp=Math.abs(sp.bounce[0]||10)*.45,nb=sp.bounce.length;
+    const frame=()=>{
+      if(G.phase!=='play'||G.spin!==sp)return;
+      const w=$('#wRot'),b=$('#bRot'),ball=$('#bBall');
+      const t=Math.min(1,(Date.now()-sp.t0)/sp.d);
+      const wa=G.wr0+(G.wr-G.wr0)*eo3(t);
+      let rel,drop;
+      if(t<TL){const u=t/TL;rel=rel0+(rel1-rel0)*eo4(u);drop=-26*(1-ss(Math.max(0,(u-.62)/.38)))}
+      else{const v=(t-TL)/(1-TL),dmp=Math.exp(-4.5*v)*(1-v);rel=rel1+amp*dmp*Math.sin(v*Math.PI*(nb+1));drop=-Math.abs(Math.sin(v*Math.PI*(nb+1)))*6*dmp}
+      if(w){w.style.transition='none';w.style.transform=`rotate(${wa}deg)`}
+      if(b){b.style.transition='none';b.style.transform=`rotate(${wa+rel}deg)`}
+      if(ball)ball.style.transform=`translateY(${drop}px)`;
+      if(t<1)spinRaf=requestAnimationFrame(frame);
+    };
+    frame();
   }
   function render(){if(G.phase==='lobby')viewLobby();else viewTable()}
 
