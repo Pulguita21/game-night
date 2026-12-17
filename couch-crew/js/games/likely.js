@@ -64,6 +64,9 @@ const BANK=[
  W('run a marathon','correr un maratón'),
  W('show up with a surprise gift','aparecer con un regalo sorpresa'),
 ];
+// the prompt in the other language, shown under the main one
+const HEAD={en:'Who is most likely to…',es:'¿Quién tiene más probabilidades de…'};
+const other=q=>{const o=LANG==='es'?'en':'es';return`${HEAD[o]} ${q[o]}?`};
 const ART=`<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="12" y="10" width="96" height="40" rx="12" fill="#fff" stroke="#d6336c" stroke-width="4"/><path d="M40 50l-6 12 16-12" fill="#fff" stroke="#d6336c" stroke-width="4" stroke-linejoin="round"/><text x="60" y="38" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="22" font-weight="700" fill="#d6336c">WHO?</text><g fill="#f4c542" stroke="#b8860b" stroke-width="2"><path d="M70 66l14-8 14 8v16H70z"/></g><path d="M74 60l4-8 6 6 6-6 4 8" fill="#f4c542" stroke="#b8860b" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="74" r="9" fill="#2f7fd8"/><circle cx="46" cy="76" r="9" fill="#3aa676"/></svg>`;
 
 function create(ctx,roster,set){
@@ -98,7 +101,7 @@ function create(ctx,roster,set){
     start(){newRound()},
     render(){
       const head=`<div class="topline"><span class="pill" style="font-size:18px">${t('Round {a} of {b}',{a:G.round,b:G.rounds})}</span><span class="sp"></span>${G.phase==='vote'?`<button id="skip">${t('Skip question')}</button>${ctx.clock()}`:''}</div>`;
-      const prompt=`<h2 style="margin:0">${t('Who is most likely to…')}</h2><div class="big pop">${qText()}?</div>`;
+      const prompt=`<h2 style="margin:0">${t('Who is most likely to…')}</h2><div class="big pop">${qText()}?</div><h2 class="pop" style="margin:0;font-style:italic;color:var(--ink-3)">${esc(other(G.q))}</h2>`;
       if(G.phase==='vote')return`${head}<div class="stage">${prompt}<h2>${t('Vote on your phone. You can pick yourself!')}</h2>
         <div class="chips" style="justify-content:center">${ids().map(id=>ctx.chip(P(id),G.votes[id]?'done':'')).join('')}</div></div>`;
       const max=Math.max(1,...Object.values(G.tally));
@@ -128,7 +131,7 @@ function create(ctx,roster,set){
 
 const phone={
   render(S,api,el){
-    const q=`<div class="card"><h2>${t('Round {a} of {b}',{a:S.round,b:S.rounds})} · ${t('Who is most likely to…')}</h2><div style="font:600 24px/1.2 var(--f-fun)">${bi(S.q)}?</div></div>`;
+    const q=`<div class="card"><h2>${t('Round {a} of {b}',{a:S.round,b:S.rounds})} · ${t('Who is most likely to…')}</h2><div style="font:600 24px/1.2 var(--f-fun)">${bi(S.q)}?</div><div class="muted" style="font-style:italic;margin-top:4px">${esc(other(S.q))}</div></div>`;
     if(S.v==='vote'){
       el.innerHTML=`${q}${S.voted?`<div class="center"><h1>${t('Vote locked in!')}</h1><p class="muted" style="font-size:18px">${t('You picked {p}.',{p:`<b style="color:var(--ink)">${esc(S.voted)}</b>`})}</p><p class="muted">${t('Waiting for the others…')}</p></div>`
         :`<h1 style="font-size:24px">${t('Pick someone')}</h1><div class="list">${S.options.map(o=>`<button data-v="${o.id}"><i style="background:${o.color}"></i>${esc(o.name)}${o.me?` <small class="muted">(${t('you')})</small>`:''}</button>`).join('')}</div>`}`;
