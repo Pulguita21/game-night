@@ -93,6 +93,13 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .deck-luxury .pc .ace{top:56%;font-size:1.3em;text-shadow:0 0 .05em #d4af37}
 .deck-luxury .pc .face{background:#121212;box-shadow:inset 0 0 0 .03em #d4af37}
 .deck-luxury .face-svg path,.deck-luxury .face-svg circle{fill:none!important;stroke:#d4af37!important;stroke-width:1.1}
+.pc.gn{background:#fff;color:#1f2a28;overflow:hidden}.pc.gn.red{color:#d8473a}
+.pc.gn .k{position:absolute;left:.12em;top:.1em;display:flex;flex-direction:column;align-items:center;font-weight:800;line-height:.95;font-family:var(--f-fun)}
+.pc.gn .k b{font-size:.62em;letter-spacing:-.04em}.pc.gn .k i{font-style:normal;font-size:.44em}
+.pc.gn .k.br{left:auto;top:auto;right:.12em;bottom:.1em;transform:rotate(180deg)}
+.pc.gn .m{position:absolute;inset:0;display:grid;place-items:center;font-size:1.45em;padding-top:.08em}
+.pc.gn .gnf{position:absolute;left:.5em;top:.3em;width:calc(100% - 1em);height:calc(100% - .6em)}
+.pc.gn.hi{box-shadow:0 0 0 .14em var(--gold),0 .1em .4em rgba(0,0,0,.4)}
 .pc.img{background-color:#fff;background-image:url(cards/deck.jpg);background-size:1300% 2000%;background-repeat:no-repeat}
 .deck-luxury .pc.img{background-color:#121212;box-shadow:0 .08em .25em rgba(0,0,0,.5)}
 .deck-cartoon .pc.img{box-shadow:0 .1em 0 rgba(0,0,0,.35)}
@@ -317,7 +324,7 @@ i18nAdd({
   'on your phone any time.':'en tu teléfono cuando quieras.','Hand rankings':'Ranking de manos','Hand rankings (best at the top)':'Ranking de manos (la mejor arriba)','Cheat sheet':'Chuleta','Rankings':'Ranking',
   'Starting chips':'Fichas iniciales','Starting blinds':'Ciegas iniciales','Blinds go up':'Las ciegas suben','Antes':'Ante','Pre-action buttons':'Botones de jugada previa',
   'Show cards after a fold win':'Mostrar cartas al ganar sin showdown','Sit out button':'Botón para ausentarse','Night stats':'Estadísticas de la noche','Allowed':'Permitido',
-  'Shuffle up and deal':'Barajar y repartir','Card style':'Estilo de cartas','Modern':'Moderna','Traditional':'Tradicional','Luxury':'Lujo','Cartoon':'Caricatura','Classic':'Clásica',
+  'Shuffle up and deal':'Barajar y repartir','Card style':'Estilo de cartas','Modern':'Moderna','Traditional':'Tradicional','Luxury':'Lujo','Cartoon':'Caricatura','Classic':'Clásica','Game Night':'Game Night',
   'Pre-flop':'Preflop','Flop':'Flop','Turn':'Turn','River':'River','Hand over':'Mano terminada','Waiting for players':'Esperando jugadores','Game over':'Fin del juego',
   'Pot':'Bote','Next hand in':'Siguiente mano en','Table talk':'Charla de mesa','End game':'Terminar juego','Deal next hand now':'Repartir ya la siguiente mano',
   'Press "End game" again to finish and show the final standings.':'Pulsa "Terminar juego" otra vez para acabar y ver la clasificación final.',
@@ -351,7 +358,7 @@ i18nAdd({
   ['(\\d+) to (\\d+) players\\. The first player to join can also start from their phone\\. Busted players can rebuy with play chips\\.','De $1 a $2 jugadores. El primero en unirse también puede empezar desde su teléfono. Quien se quede sin fichas puede recomprar con fichas de juego.'],
   ['(\\d+) player at the table','$1 jugador en la mesa'],['(\\d+) players at the table','$1 jugadores en la mesa'],
   ['Every (\\d+) hands','Cada $1 manos'],['Every (\\d+) minutes','Cada $1 minutos'],['On \\((\\d+)% of big blind\\)','Sí ($1% de la ciega grande)'],
-  ['Cards: (Classic|Modern|Traditional|Luxury|Cartoon)','Cartas: {1}'],
+  ['Cards: (Game Night|Classic|Modern|Traditional|Luxury|Cartoon)','Cartas: {1}'],
   ['(.+) · Blinds (\\S+) · ante (\\S+) · next level','{1} · Ciegas $2 · ante $3 · siguiente nivel'],['(.+) · Blinds (\\S+) · ante (\\S+)','{1} · Ciegas $2 · ante $3'],
   ['(.+) · Blinds (\\S+) · next level','{1} · Ciegas $2 · siguiente nivel'],['(.+) · Blinds (\\S+)','{1} · Ciegas $2'],
   ['· blinds (\\S+) · your bet (.+)','· ciegas $1 · tu apuesta $2'],['· blinds (\\S+)','· ciegas $1'],['Pot (.+)','Bote $1'],
@@ -399,8 +406,8 @@ const rv=c=>RANKS.indexOf(c[0])+2;
 // classic pip positions (x%, y%) for number cards; pips below the middle are drawn upside down
 const PIPS={2:[[50,20],[50,80]],3:[[50,20],[50,50],[50,80]],4:[[37,20],[63,20],[37,80],[63,80]],5:[[37,20],[63,20],[50,50],[37,80],[63,80]],6:[[37,20],[63,20],[37,50],[63,50],[37,80],[63,80]],7:[[37,20],[63,20],[50,35],[37,50],[63,50],[37,80],[63,80]],8:[[37,20],[63,20],[50,35],[37,50],[63,50],[50,65],[37,80],[63,80]],9:[[37,20],[63,20],[37,40],[63,40],[50,50],[37,60],[63,60],[37,80],[63,80]],10:[[37,20],[63,20],[50,30],[37,40],[63,40],[37,60],[63,60],[50,70],[37,80],[63,80]]};
 // Deck styles: classic (default, Guy's 2026-12-17 deck), modern, traditional, luxury, cartoon (set by the TV, shared with phones)
-let DECK=store.get('pn-deck2')||'classic';
-function setDeck(d){DECK=['classic','modern','traditional','luxury','cartoon'].includes(d)?d:'classic';document.body.classList.remove('deck-classic','deck-modern','deck-traditional','deck-luxury','deck-cartoon');document.body.classList.add('deck-'+DECK)}
+let DECK=store.get('pn-deck3')||'night';
+function setDeck(d){DECK=['night','classic','modern','traditional','luxury','cartoon'].includes(d)?d:'night';document.body.classList.remove('deck-night','deck-classic','deck-modern','deck-traditional','deck-luxury','deck-cartoon');document.body.classList.add('deck-'+DECK)}
 // Original court-card portraits (simple drawn figures), 40x56 box
 function portrait(r,red){
   const robe=red?'#c0392b':'#2b4c9b',robe2=red?'#2b4c9b':'#c0392b',gold='#e2b43c',skin='#f2c7a0',dark='#222';
@@ -419,10 +426,33 @@ function faceSVG(r,red){
   if(DECK==='traditional')return `<svg class="face-svg" viewBox="0 0 40 56" preserveAspectRatio="none" aria-hidden="true"><svg x="0" y="0" width="40" height="28" viewBox="0 6 40 32" preserveAspectRatio="xMidYMid slice">${p}</svg><g transform="rotate(180 20 28)"><svg x="0" y="0" width="40" height="28" viewBox="0 6 40 32" preserveAspectRatio="xMidYMid slice">${p}</svg></g><path d="M2 28H38" stroke="currentColor" stroke-width=".6" opacity=".5"/></svg>`;
   return `<svg class="face-svg" viewBox="0 0 40 56" aria-hidden="true">${p}</svg>`;
 }
+
+// "Game Night" deck (default, Guy 2026-12-17): matches the Casino Night card look; faces drawn so K/Q/J are obvious.
+function gnFace(r,red,s){
+  const robe=red?'#d8473a':'#2f4f8f',trim=red?'#f2b31b':'#f2b31b',bg={K:'#fbeec5',Q:'#fde2ea',J:'#e2eefb'}[r],word={K:'KING',Q:'QUEEN',J:'JACK'}[r];
+  const skin='#f7dcc2',hair={K:'#9aa0a6',Q:'#7a4a2a',J:'#b5742f'}[r];
+  let head='',extra='';
+  if(r==='K'){head=`<path d="M17 25 L19 11 L25 18 L30 8 L35 18 L41 11 L43 25 Z" fill="#f2b31b" stroke="#a87a00" stroke-width="1.2"/><circle cx="30" cy="16" r="2" fill="#d8473a"/><circle cx="22" cy="20" r="1.5" fill="#2f74d0"/><circle cx="38" cy="20" r="1.5" fill="#2f74d0"/>`;
+    extra=`<path d="M22 37 Q30 50 38 37 Q36 44 30 46 Q24 44 22 37Z" fill="#e8e8ea" stroke="#9aa0a6"/><path d="M25 36 Q30 34 35 36" stroke="#9aa0a6" stroke-width="1.6" fill="none"/>`}
+  if(r==='Q'){head=`<path d="M17 37 Q14 22 22 18 Q30 13 38 18 Q46 22 43 37 L43 47 L38 40 L22 40 L17 47Z" fill="${hair}"/><path d="M22 21 L26 15 L30 19 L34 15 L38 21 Z" fill="#f2b31b" stroke="#a87a00" stroke-width="1"/><circle cx="30" cy="17.5" r="1.6" fill="#d8473a"/>`;
+    extra=`<path d="M27.5 37.5 Q30 39 32.5 37.5" stroke="#d8473a" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="24.5" cy="34" r="1.6" fill="#f3a9b5" opacity=".8"/><circle cx="35.5" cy="34" r="1.6" fill="#f3a9b5" opacity=".8"/>`}
+  if(r==='J'){head=`<path d="M19 25 Q20 14 31 14 Q42 14 41 25 Z" fill="${robe}"/><rect x="18" y="23" width="25" height="4" rx="2" fill="${trim}"/><path d="M38 17 Q48 6 52 10 Q46 12 41 20Z" fill="#3aa676"/>`;
+    extra=`<path d="M19 27 Q18 34 21 37 L21 27Z M41 27 Q42 34 39 37 L39 27Z" fill="${hair}"/><path d="M27 38 Q30 40 33 38" stroke="#7a4a2a" stroke-width="1.4" fill="none" stroke-linecap="round"/>`}
+  return `<svg class="gnf" viewBox="0 0 60 80" aria-hidden="true"><rect x="2" y="2" width="56" height="76" rx="6" fill="${bg}" stroke="${robe}" stroke-width="1.5"/>
+    <path d="M8 74 Q9 52 30 50 Q51 52 52 74 Z" fill="${robe}"/><path d="M30 50 L26 74 M30 50 L34 74" stroke="${trim}" stroke-width="2"/><path d="M14 60 Q30 66 46 60" stroke="${trim}" stroke-width="2.4" fill="none"/>
+    ${r!=='Q'?`<path d="M20 26 Q19 32 21 36" stroke="${hair}" stroke-width="3" fill="none"/><path d="M40 26 Q41 32 39 36" stroke="${hair}" stroke-width="3" fill="none"/>`:''}
+    ${r==='Q'?head:''}<ellipse cx="30" cy="31" rx="9.5" ry="11" fill="${skin}" stroke="#c99f7f" stroke-width=".8"/>
+    <circle cx="26.5" cy="30" r="1.4" fill="#2a2a2a"/><circle cx="33.5" cy="30" r="1.4" fill="#2a2a2a"/>${extra}${r!=='Q'?head:''}
+    <rect x="9" y="64" width="42" height="11" rx="3" fill="#fff" opacity=".92"/><text x="30" y="72.6" text-anchor="middle" font-family="Calibri,Carlito,sans-serif" font-weight="800" font-size="8.5" fill="${robe}" letter-spacing=".6">${word}</text></svg>`}
+function gnCard(c,cls){
+  const r=c[0]==='T'?'10':c[0],s=c[1],S=SUIT[s]+'︎',red=s==='h'||s==='d',face='KQJ'.includes(c[0]);
+  const k=`<b>${r}</b><i>${S}</i>`;
+  return `<span class="pc gn ${red?'red':''} ${face?'face':''} ${cls}" role="img" aria-label="${(RNAME[c[0]]||c[0])} of ${SUITN[s]}"><span class="k">${k}</span>${face?gnFace(c[0],red,s):`<span class="m">${S}</span>`}<span class="k br">${k}</span></span>`}
 function cardHTML(c,cls=''){
   if(!c)return `<span class="pc slot ${cls}"></span>`;
   if(c==='??')return `<span class="pc back ${cls}"></span>`;
   const r=c[0]==='T'?'10':c[0],s=c[1],S=SUIT[s]+'︎',v=rv(c),red=s==='h'||s==='d';
+  if(DECK==='night')return gnCard(c,cls);
   { // every card face comes from Guy's reference sheet: cards/deck.jpg, 13 ranks x (4 styles x 4 suits)
     const col='AKQJT98765432'.indexOf(c[0]),row=(['modern','traditional','luxury','cartoon','classic'].indexOf(DECK)+5)%5*4+'shdc'.indexOf(s);
     return `<span class="pc img ${red?'red':''} ${cls}" role="img" aria-label="${(RNAME[c[0]]||c[0])} of ${SUITN[s]}" style="background-position:${col/12*100}% ${row/19*100}%"></span>`;
@@ -654,7 +684,7 @@ const BLINDS=[[5,10],[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,30
 function host(){
   const S0=k=>store.get('pn-'+k);
   const G={code:'',phase:'lobby',players:[],H:null,btn:null,handNo:0,level:0,log:[],ver:0,between:null,
-    set:{chips:+(S0('chips')||1000),blind:+(S0('blind')??1),up:/^[hm]\d+$|^0$/.test(S0('up')||'')?S0('up'):'h10',timer:+(S0('timer')||0),ante:+(S0('ante')||0),pre:S0('pre')!=='0',show:S0('show')!=='0',stats:S0('stats')!=='0',sitout:S0('sitout')!=='0'},theme:S0('theme')||'',deck:S0('deck2')||'classic',showCheat:false};
+    set:{chips:+(S0('chips')||1000),blind:+(S0('blind')??1),up:/^[hm]\d+$|^0$/.test(S0('up')||'')?S0('up'):'h10',timer:+(S0('timer')||0),ante:+(S0('ante')||0),pre:S0('pre')!=='0',show:S0('show')!=='0',stats:S0('stats')!=='0',sitout:S0('sitout')!=='0'},theme:S0('theme')||'',deck:S0('deck3')||'night',showCheat:false};
   setDeck(G.deck);
   const links=new Map();
   const app=$('#app');
@@ -860,12 +890,12 @@ function host(){
   function shell(inner){
     app.innerHTML=`<div class="tv"><header><div class="logo fun">${LOGO}Poker Night</div>${G.code?`<span class="pill">Room ${G.code}</span>`:''}${G.phase!=='lobby'&&G.code?`<span class="muted">Join: ${esc(joinURL().replace(/^https?:\/\//,''))}</span>`:''}<span class="sp"></span>
     <button id="cheat" aria-pressed="${G.showCheat}">Hand rankings</button>
-    <label class="muted" style="font-size:14px" title="Card style"><select id="deck" aria-label="Card style">${[['classic','Cards: Classic'],['modern','Cards: Modern'],['traditional','Cards: Traditional'],['luxury','Cards: Luxury'],['cartoon','Cards: Cartoon']].map(([v,n])=>`<option value="${v}"${v===G.deck?' selected':''}>${n}</option>`).join('')}</select></label>
+    <label class="muted" style="font-size:14px" title="Card style"><select id="deck" aria-label="Card style">${[['night','Cards: Game Night'],['classic','Cards: Classic'],['modern','Cards: Modern'],['traditional','Cards: Traditional'],['luxury','Cards: Luxury'],['cartoon','Cards: Cartoon']].map(([v,n])=>`<option value="${v}"${v===G.deck?' selected':''}>${n}</option>`).join('')}</select></label>
     <label class="muted" style="font-size:14px" title="Theme"><select id="theme" aria-label="Theme">${[['','Auto'],['th-light','Light'],['th-white','White'],['th-dark','Dark'],['th-blue','Blue'],['th-green','Green'],['th-red','Red'],['th-pink','Pink'],['th-purple','Purple']].map(([v,n])=>`<option value="${v}"${v===G.theme?' selected':''}>${n}</option>`).join('')}</select></label>
     ${G.phase!=='lobby'&&G.phase!=='final'?'<button id="end">End game</button>':''}${langBtn()}<button id="snd" aria-pressed="${SND.on}">${SND.on?'Sound on':'Sound off'}</button><button id="fs" title="Full screen">⛶</button></header><main>${inner}</main></div>
     ${G.showCheat?`<div class="panel cheat-tv"><div style="display:flex;align-items:center"><h3 style="flex:1;margin:0">Cheat sheet</h3><button id="cx">Close</button></div>${cheatHTML()}</div>`:''}`;
     $('#theme').onchange=e=>{G.theme=e.target.value;store.set('pn-theme',G.theme);setTheme(G.theme);pushAll()};
-    $('#deck').onchange=e=>{G.deck=e.target.value;store.set('pn-deck2',G.deck);setDeck(G.deck);render();pushAll()};
+    $('#deck').onchange=e=>{G.deck=e.target.value;store.set('pn-deck3',G.deck);setDeck(G.deck);render();pushAll()};
     $('#snd').onclick=e=>{const on=SND.toggle();e.target.textContent=on?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',on)};
     $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
     $('#cheat').onclick=()=>{G.showCheat=!G.showCheat;render()};
