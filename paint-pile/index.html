@@ -181,6 +181,8 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .drawn{display:flex;align-items:center;gap:12px;justify-content:center}
 .drawn .cd{font-size:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tv header{flex-wrap:nowrap}.tv header>*{flex-shrink:0}.tv header>.muted{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:900px){.tv header{flex-wrap:wrap}}
+.langb{min-height:36px;border-radius:999px;padding:0 12px;font-size:14px;font-weight:800;letter-spacing:.04em}
 </style>
 </head>
 <body class="felt">
@@ -195,6 +197,95 @@ const LOCAL=Q.has('local');
 const JOIN=(Q.get('join')||'').toUpperCase().replace(/[^A-Z]/g,'');
 const IS_PHONE=Q.has('join')||Q.has('play');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* ---------- language (EN / ES), shared with the Game Night menu via gn-lang ---------- */
+let LANG=(()=>{const v=store.get('gn-lang');if(v==='es'||v==='en')return v;try{return /^es\b/i.test(navigator.language||'')?'es':'en'}catch(e){return 'en'}})();
+const I18N_EX={},I18N_RX=[];
+function i18nAdd(ex,rx){Object.assign(I18N_EX,ex);rx.forEach(([r,o])=>I18N_RX.push([new RegExp('^'+r+'$'),o]))}
+function trCore(c){
+  if(Object.prototype.hasOwnProperty.call(I18N_EX,c))return I18N_EX[c];
+  for(const [re,out] of I18N_RX){const m=c.match(re);if(m)return out.replace(/\{(\d)\}|\$(\d)/g,(_,a,b)=>a?(m[a]==null?'':(trCore(m[a])??m[a])):(m[b]??''))}
+  return null}
+function tr(s){if(LANG!=='es'||!s)return s;const m=String(s).match(/^(\s*)([\s\S]*?)(\s*)$/);if(!m[2])return s;const t=trCore(m[2].replace(/\s+/g,' '));return t==null?s:m[1]+t+m[3]}
+const I18N_O=new WeakMap(),I18N_D=new WeakMap(),I18N_ATTR=['placeholder','title','aria-label'];
+function trAttrs(el){for(const a of I18N_ATTR){if(!el.hasAttribute(a))continue;const cur=el.getAttribute(a);let o=el['_i_'+a];if(o===undefined||cur!==el['_d_'+a]){o=cur;el['_i_'+a]=o}const t=tr(o);el['_d_'+a]=t;if(cur!==t)el.setAttribute(a,t)}}
+function trNode(n){
+  if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest('script,style,[data-notr]'))return;let o=I18N_O.get(n);if(o===undefined||n.nodeValue!==I18N_D.get(n)){o=n.nodeValue;I18N_O.set(n,o)}const t=tr(o);I18N_D.set(n,t);if(n.nodeValue!==t)n.nodeValue=t}
+  else if(n.nodeType===1){if(n.matches('script,style,[data-notr]'))return;trAttrs(n);n.childNodes.forEach(trNode)}}
+const I18N_TITLE=document.title;
+function langBtn(){return `<button type="button" class="qbtn langb" data-langb data-notr aria-label="English / Español">${LANG==='es'?'EN':'ES'}</button>`}
+function setLang(l){LANG=l==='es'?'es':'en';store.set('gn-lang',LANG);document.documentElement.lang=LANG;document.title=tr(I18N_TITLE);if(document.body)trNode(document.body);document.querySelectorAll('[data-langb]').forEach(b=>b.textContent=LANG==='es'?'EN':'ES')}
+(function i18nStart(){
+  const go=()=>{document.documentElement.lang=LANG;document.title=tr(I18N_TITLE);trNode(document.body);
+    new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trNode);else if(m.type==='characterData')trNode(m.target);else if(m.target.nodeType===1&&!m.target.closest('[data-notr]'))trAttrs(m.target)}})
+      .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_ATTR});
+    document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-langb]');if(b){e.preventDefault();e.stopPropagation();setLang(LANG==='es'?'en':'es')}},true);
+    addEventListener('storage',e=>{if(e.key==='gn-lang'&&(e.newValue==='es'||e.newValue==='en')&&e.newValue!==LANG)setLang(e.newValue)})};
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
+i18nAdd({
+  'Sound on':'Sonido: sí','Sound off':'Sonido: no','Full screen':'Pantalla completa','Theme':'Tema','Auto':'Auto','Light':'Claro','Dark':'Oscuro','White':'Blanco','Blue':'Azul','Green':'Verde','Red':'Rojo','Pink':'Rosa','Purple':'Morado','Yellow':'Amarillo',
+  'Scan to join':'Escanea para unirte','or open the link and enter code':'o abre el enlace y escribe el código','Waiting for phones to join…':'Esperando a que se unan los teléfonos…',
+  'Room code':'Código de sala','Your name':'Tu nombre','Name':'Nombre','Join game':'Unirse','Change your name':'Cambia tu nombre','Change name or code':'Cambiar nombre o código',
+  'Tap your name at the top to change it.':'Toca tu nombre arriba para cambiarlo.',"You're the first player. Deal when everyone is on the TV.":'Eres el primer jugador. Reparte cuando todos estén en la tele.',
+  "Everyone's in, deal!":'¡Ya estamos todos, reparte!','Starting…':'Empezando…','Waiting for the host to deal.':'Esperando a que la tele reparta.',
+  'Save':'Guardar','Cancel':'Cancelar','Close':'Cerrar','Back':'Atrás','Got it':'Entendido','Lobby':'Sala','Play again':'Jugar otra vez','Try again':'Reintentar','Something went wrong':'Algo salió mal',
+  'Hang tight':'Un momento',"You'll be dealt in as soon as the TV catches up.":'Recibirás cartas en cuanto la tele se ponga al día.',
+  'Reaching the game server…':'Conectando con el servidor…','Connecting to the TV…':'Conectando con la tele…','Connecting…':'Conectando…','Connection dropped, reconnecting…':'Se cortó la conexión, reconectando…',
+  "The game didn't load fully. Reload this page.":'El juego no cargó del todo. Recarga esta página.','Enter the 4-letter code from the TV.':'Escribe el código de 4 letras de la tele.','Enter your name.':'Escribe tu nombre.',
+  'Off':'No','On':'Sí','Never':'Nunca','Yes':'Sí','Turn timer':'Tiempo por turno','QR unavailable':'QR no disponible','Connection failed':'Falló la conexión','Player':'Jugador','Total':'Total',
+  'Opening a room…':'Abriendo una sala…','Opening a table…':'Abriendo una mesa…',"Can't open a room":'No se pudo abrir la sala',"Can't open a table":'No se pudo abrir la mesa',
+  "Can't reach the game relay":'No se pudo conectar con el servidor del juego','All games':'Todos los juegos'
+},[
+  ['Room ([A-Z]{4})','Sala $1'],['Join: (.+)','Unirse: $1'],['Players \\((\\d+)/(\\d+)\\)','Jugadores ($1/$2)'],['(\\d+) sec','$1 s'],
+  ['Joining room ([A-Z]+)…','Entrando a la sala $1…'],['Joining table ([A-Z]+)…','Entrando a la mesa $1…'],
+  ["Can't find (?:room|table) ([A-Z]+)\\. Check the code on the TV and that the TV page is still open\\.",'No se encuentra la sala $1. Revisa el código en la tele y que la página de la tele siga abierta.'],
+  ['(.+)\\. Check the internet connection and reload\\.','{1}. Revisa la conexión a internet y recarga.'],['Something went wrong: (.+)','Algo salió mal: $1'],['Remove (.+)','Quitar a $1']
+]);
+i18nAdd({
+  'Match it. Slap it. Go out first.':'Combina. Lanza. Sal primero.',
+  'Everyone gets a secret hand on their phone. Match the top card by color or number, throw action cards at your friends, and shout':'Cada uno tiene una mano secreta en su teléfono. Combina la carta de arriba por color o número, lanza cartas de acción a tus amigos y grita',
+  'before anyone catches you.':'antes de que te pillen.','Last card!':'¡Última carta!',
+  'Starting cards':'Cartas iniciales','When you draw':'Al robar','Draw until you can play':'Roba hasta poder jugar','Play to':'Jugar hasta','One round':'Una ronda','No (classic)':'No (clásico)',
+  'Deal the cards':'Repartir','Back to lobby':'Volver a la sala','Cards left':'Cartas restantes','Discard pile':'Descarte','Draw':'Robar',
+  'Called ✓':'Avisado ✓','Caught!':'¡Pillado!','Next round':'Siguiente ronda','Nice!':'¡Bien!','Ouch!':'¡Auch!','Oops':'Uy','Ha!':'¡Ja!','Sorry!':'¡Perdón!',
+  'Nothing matches. Draw a card.':'Nada combina. Roba una carta.','Pick the new color':'Elige el nuevo color','Play':'Jugar','Play it':'Jugarla','Keep it':'Quedármela',
+  'Play it now, or keep it and end your turn.':'Juégala ahora, o quédatela y termina tu turno.','Skip!':'¡Salto!','Reverse!':'¡Reversa!',
+  'Stack a matching +card on top, or take the cards.':'Pon encima una carta + que combine, o toma las cartas.',
+  'Tap a bright card, then tap it again (or press Play).':'Toca una carta brillante y luego tócala otra vez (o pulsa Jugar).',
+  'The first player or the TV starts the next round.':'El primer jugador o la tele empieza la siguiente ronda.',
+  'You drew a playable card':'Robaste una carta jugable','You have nothing to stack. Take the cards.':'No tienes nada para acumular. Toma las cartas.',
+  'You went out! 🎉':'¡Te quedaste sin cartas! 🎉',"You're in!":'¡Estás dentro!','Your turn!':'¡Tu turno!','Look at the TV for the room code.':'Mira el código de sala en la tele.',
+  '▲ Turns go up the list (reversed)':'▲ Los turnos suben por la lista (al revés)','▼ Turns go down the list':'▼ Los turnos bajan por la lista',
+  'Press "Back to lobby" again to end this round.':'Pulsa "Volver a la sala" otra vez para terminar esta ronda.',
+  'Not enough players left':'No quedan suficientes jugadores','Reshuffled the pile into a new deck':'Se barajó el descarte en un mazo nuevo',
+  'Wild':'Comodín','Wild +4':'Comodín +4','Skip':'Salto','Reverse':'Reversa'
+},[
+  ['Stack \\+(\\d) / \\+(\\d)','Acumular +$1 / +$2'],['Draw (\\d+) card','Robar $1 carta'],['Draw (\\d+) cards','Robar $1 cartas'],
+  ['(\\d+) points','$1 puntos'],['(\\d+) pts','$1 pts'],['(\\d+) in deck','$1 en el mazo'],['(\\d+) card','$1 carta'],['(\\d+) cards','$1 cartas'],
+  ['(\\d+) player in the room','$1 jugador en la sala'],['(\\d+) players in the room','$1 jugadores en la sala'],
+  ['(\\d+) to (\\d+) players\\. The first player to join can also start from their phone\\.','De $1 a $2 jugadores. El primero en unirse también puede empezar desde su teléfono.'],
+  ["\\+(\\d+) points from everyone else's cards · first to (\\d+) wins the match",'+$1 puntos por las cartas de los demás · gana la partida quien llegue a $2'],
+  ["\\+(\\d+) points from everyone else's cards",'+$1 puntos por las cartas de los demás'],['\\+(\\d+) waiting for (.+)','+$1 esperando a $2'],
+  ["(.+)'s turn",'Turno de $1'],['Catch (.+)!','¡Pilla a $1!'],['(Red|Yellow|Green|Blue)!','¡{1}!'],
+  ['(Red|Yellow|Green|Blue) (\\d)','$2 {1}'],['(Red|Yellow|Green|Blue) (Skip|Reverse|\\+2)','{2} {1}'],
+  ['Play on (Red|Yellow|Green|Blue) · \\+(\\d+) building','Juega sobre {1} · se acumulan +$2'],['Play on (Red|Yellow|Green|Blue)','Juega sobre {1}'],
+  ['Take (\\d+) or stack it','Toma $1 o acumula'],['Take (\\d+)','Tomar $1'],
+  ['You scored (\\d+) points\\.','Sumaste $1 puntos.'],['You were left holding (\\d+) card\\.','Te quedaste con $1 carta.'],['You were left holding (\\d+) cards\\.','Te quedaste con $1 cartas.'],
+  ['You · (.+)','Tú · $1'],['Round (\\d+): (.+) goes first','Ronda $1: empieza $2'],
+  ['(.+) caught (.+)! (.+) draws (\\d+)','$1 pilló a $2. $3 roba $4'],['(.+) draws (\\d+) and loses a turn','$1 roba $2 y pierde el turno'],
+  ['(.+) drew a card and passes','$1 robó una carta y pasa'],['(.+) drew (\\d+) cards and passes','$1 robó $2 cartas y pasa'],
+  ['(.+) drew a card','$1 robó una carta'],['(.+) drew (\\d+) cards','$1 robó $2 cartas'],
+  ['(.+) has one card left…','A $1 le queda una sola carta…'],['(.+) is on their last card!','¡$1 está en su última carta!'],
+  ['(.+) must take (\\d+) or stack','$1 debe tomar $2 o acumular'],['(.+) called Last card!','$1 avisó ¡Última carta!'],
+  ['(.+) played Wild \\+4 and picked (.+)','$1 jugó Comodín +4 y eligió {2}'],['(.+) played Wild and picked (.+)','$1 jugó Comodín y eligió {2}'],
+  ['(.+) played (.+)','$1 jugó {2}'],['(.+) reversed \\(acts as a skip with 2 players\\)','$1 cambió el sentido (con 2 jugadores cuenta como salto)'],
+  ['(.+) reversed the direction','$1 cambió el sentido'],['(.+) skipped (.+)','$1 saltó a $2'],['(.+) took (\\d+) cards','$1 tomó $2 cartas'],
+  ["(.+) couldn't draw \\(deck is empty\\) and passes",'$1 no pudo robar (el mazo está vacío) y pasa'],['(.+) joined and was dealt (\\d+) cards','$1 se unió y recibió $2 cartas'],
+  ['(.+) kept the card','$1 se quedó la carta'],['(.+) left the game','$1 dejó el juego'],['(.+) ran out of time','A $1 se le acabó el tiempo'],
+  ['(.+) went out and scores (\\d+)','$1 se quedó sin cartas y suma $2'],['(.+) wins the round!','¡$1 gana la ronda!'],['(.+) wins!','¡$1 gana!']
+]);
+
+
+
 const COLORS=['#e85d4a','#2f7fd8','#e8a23a','#3aa676','#9b59d0','#e0559a','#14a3a3','#7a5a3a','#5865f2','#c0392b'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
@@ -517,7 +608,7 @@ function host(){
   function shell(inner){
     app.innerHTML=`<div class="tv"><header><div class="logo fun">${LOGO}Paint Pile</div>${G.code?`<span class="pill">Room ${G.code}</span>`:''}${G.phase!=='lobby'&&G.code?`<span class="muted">Join: ${esc(joinURL().replace(/^https?:\/\//,''))}</span>`:''}<span class="sp"></span>
     <label class="muted" style="font-size:14px">Theme <select id="theme" aria-label="Theme">${[['','Auto'],['th-light','Light'],['th-white','White'],['th-dark','Dark'],['th-blue','Blue'],['th-green','Green'],['th-red','Red'],['th-pink','Pink'],['th-purple','Purple']].map(([v,n])=>`<option value="${v}"${v===G.theme?' selected':''}>${n}</option>`).join('')}</select></label>
-    ${G.phase!=='lobby'?'<button id="lob">Back to lobby</button>':''}<button id="snd" aria-pressed="${SND.on}">${SND.on?'Sound on':'Sound off'}</button><button id="fs">Full screen</button></header><main>${inner}</main></div>`;
+    ${G.phase!=='lobby'?'<button id="lob">Back to lobby</button>':''}${langBtn()}<button id="snd" aria-pressed="${SND.on}">${SND.on?'Sound on':'Sound off'}</button><button id="fs">Full screen</button></header><main>${inner}</main></div>`;
     $('#theme').onchange=e=>{G.theme=e.target.value;store.set('pp-theme',G.theme);setTheme(G.theme);G.ver++;pushAll()};
     $('#snd').onclick=e=>{const on=SND.toggle();e.target.textContent=on?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',on)};
     $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
@@ -685,13 +776,13 @@ function phone(){
 
   function bar(){
     if(!S||!S.me)return '';
-    return `<div class="bar"><button class="me" id="me" aria-label="Change your name"><i style="background:${S.me.color}"></i><span>${esc(S.me.name)}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="sp"></span>
+    return `<div class="bar"><button class="me" id="me" aria-label="Change your name"><i style="background:${S.me.color}"></i><span>${esc(S.me.name)}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="sp"></span>${langBtn()}
       ${S.target&&S.players?`<span class="muted">${(S.players.find(x=>x.id===S.me.id)||{}).score||0} pts</span>`:''}
       <span class="timer" id="timer" ${S.view==='play'&&S.timer&&S.mine?'':'hidden'}>–</span></div>`;
   }
   function joinForm(msg){
     S=null;
-    app.innerHTML=`<div class="ph"><div class="center" style="justify-content:flex-start;padding-top:6vh">
+    app.innerHTML=`<div class="ph"><div style="position:fixed;top:12px;right:12px;z-index:5">${langBtn()}</div><div class="center" style="justify-content:flex-start;padding-top:6vh">
       <div class="logo fun" style="font-size:40px">${LOGO}Paint Pile</div>
       <form id="jf" class="card" style="width:100%;max-width:420px;text-align:left">
         <label><h2>Room code</h2><input id="code" value="${esc(code)}" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:4px;font-weight:700"></label>
@@ -836,5 +927,6 @@ function phone(){
 try{IS_PHONE?phone():host()}catch(e){$('#app').innerHTML='<p style="padding:24px">Something went wrong: '+esc(e.message)+'</p>'}
 }
 </script>
+<script src="../back.js"></script>
 </body>
 </html>

@@ -93,7 +93,7 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .deck-luxury .pc .ace{top:56%;font-size:1.3em;text-shadow:0 0 .05em #d4af37}
 .deck-luxury .pc .face{background:#121212;box-shadow:inset 0 0 0 .03em #d4af37}
 .deck-luxury .face-svg path,.deck-luxury .face-svg circle{fill:none!important;stroke:#d4af37!important;stroke-width:1.1}
-.pc.img{background-color:#fff;background-image:url(cards/deck.jpg);background-size:1300% 1600%;background-repeat:no-repeat}
+.pc.img{background-color:#fff;background-image:url(cards/deck.jpg);background-size:1300% 2000%;background-repeat:no-repeat}
 .deck-luxury .pc.img{background-color:#121212;box-shadow:0 .08em .25em rgba(0,0,0,.5)}
 .deck-cartoon .pc.img{box-shadow:0 .1em 0 rgba(0,0,0,.35)}
 .pc.img.hi{box-shadow:0 0 0 .14em var(--gold),0 .1em .4em rgba(0,0,0,.4)}
@@ -247,6 +247,8 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .drawn{display:flex;align-items:center;gap:12px;justify-content:center}
 .drawn .cd{font-size:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tv header{flex-wrap:nowrap}.tv header>*{flex-shrink:0}.tv header>.muted{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:900px){.tv header{flex-wrap:wrap}}
+.langb{min-height:36px;border-radius:999px;padding:0 12px;font-size:14px;font-weight:800;letter-spacing:.04em}
 </style>
 </head>
 <body class="felt">
@@ -261,6 +263,119 @@ const LOCAL=Q.has('local');
 const JOIN=(Q.get('join')||'').toUpperCase().replace(/[^A-Z]/g,'');
 const IS_PHONE=Q.has('join')||Q.has('play');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* ---------- language (EN / ES), shared with the Game Night menu via gn-lang ---------- */
+let LANG=(()=>{const v=store.get('gn-lang');if(v==='es'||v==='en')return v;try{return /^es\b/i.test(navigator.language||'')?'es':'en'}catch(e){return 'en'}})();
+const I18N_EX={},I18N_RX=[];
+function i18nAdd(ex,rx){Object.assign(I18N_EX,ex);rx.forEach(([r,o])=>I18N_RX.push([new RegExp('^'+r+'$'),o]))}
+function trCore(c){
+  if(Object.prototype.hasOwnProperty.call(I18N_EX,c))return I18N_EX[c];
+  for(const [re,out] of I18N_RX){const m=c.match(re);if(m)return out.replace(/\{(\d)\}|\$(\d)/g,(_,a,b)=>a?(m[a]==null?'':(trCore(m[a])??m[a])):(m[b]??''))}
+  return null}
+function tr(s){if(LANG!=='es'||!s)return s;const m=String(s).match(/^(\s*)([\s\S]*?)(\s*)$/);if(!m[2])return s;const t=trCore(m[2].replace(/\s+/g,' '));return t==null?s:m[1]+t+m[3]}
+const I18N_O=new WeakMap(),I18N_D=new WeakMap(),I18N_ATTR=['placeholder','title','aria-label'];
+function trAttrs(el){for(const a of I18N_ATTR){if(!el.hasAttribute(a))continue;const cur=el.getAttribute(a);let o=el['_i_'+a];if(o===undefined||cur!==el['_d_'+a]){o=cur;el['_i_'+a]=o}const t=tr(o);el['_d_'+a]=t;if(cur!==t)el.setAttribute(a,t)}}
+function trNode(n){
+  if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest('script,style,[data-notr]'))return;let o=I18N_O.get(n);if(o===undefined||n.nodeValue!==I18N_D.get(n)){o=n.nodeValue;I18N_O.set(n,o)}const t=tr(o);I18N_D.set(n,t);if(n.nodeValue!==t)n.nodeValue=t}
+  else if(n.nodeType===1){if(n.matches('script,style,[data-notr]'))return;trAttrs(n);n.childNodes.forEach(trNode)}}
+const I18N_TITLE=document.title;
+function langBtn(){return `<button type="button" class="qbtn langb" data-langb data-notr aria-label="English / Español">${LANG==='es'?'EN':'ES'}</button>`}
+function setLang(l){LANG=l==='es'?'es':'en';store.set('gn-lang',LANG);document.documentElement.lang=LANG;document.title=tr(I18N_TITLE);if(document.body)trNode(document.body);document.querySelectorAll('[data-langb]').forEach(b=>b.textContent=LANG==='es'?'EN':'ES')}
+(function i18nStart(){
+  const go=()=>{document.documentElement.lang=LANG;document.title=tr(I18N_TITLE);trNode(document.body);
+    new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trNode);else if(m.type==='characterData')trNode(m.target);else if(m.target.nodeType===1&&!m.target.closest('[data-notr]'))trAttrs(m.target)}})
+      .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_ATTR});
+    document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-langb]');if(b){e.preventDefault();e.stopPropagation();setLang(LANG==='es'?'en':'es')}},true);
+    addEventListener('storage',e=>{if(e.key==='gn-lang'&&(e.newValue==='es'||e.newValue==='en')&&e.newValue!==LANG)setLang(e.newValue)})};
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
+i18nAdd({
+  'Sound on':'Sonido: sí','Sound off':'Sonido: no','Full screen':'Pantalla completa','Theme':'Tema','Auto':'Auto','Light':'Claro','Dark':'Oscuro','White':'Blanco','Blue':'Azul','Green':'Verde','Red':'Rojo','Pink':'Rosa','Purple':'Morado','Yellow':'Amarillo',
+  'Scan to join':'Escanea para unirte','or open the link and enter code':'o abre el enlace y escribe el código','Waiting for phones to join…':'Esperando a que se unan los teléfonos…',
+  'Room code':'Código de sala','Your name':'Tu nombre','Name':'Nombre','Join game':'Unirse','Change your name':'Cambia tu nombre','Change name or code':'Cambiar nombre o código',
+  'Tap your name at the top to change it.':'Toca tu nombre arriba para cambiarlo.',"You're the first player. Deal when everyone is on the TV.":'Eres el primer jugador. Reparte cuando todos estén en la tele.',
+  "Everyone's in, deal!":'¡Ya estamos todos, reparte!','Starting…':'Empezando…','Waiting for the host to deal.':'Esperando a que la tele reparta.',
+  'Save':'Guardar','Cancel':'Cancelar','Close':'Cerrar','Back':'Atrás','Got it':'Entendido','Lobby':'Sala','Play again':'Jugar otra vez','Try again':'Reintentar','Something went wrong':'Algo salió mal',
+  'Hang tight':'Un momento',"You'll be dealt in as soon as the TV catches up.":'Recibirás cartas en cuanto la tele se ponga al día.',
+  'Reaching the game server…':'Conectando con el servidor…','Connecting to the TV…':'Conectando con la tele…','Connecting…':'Conectando…','Connection dropped, reconnecting…':'Se cortó la conexión, reconectando…',
+  "The game didn't load fully. Reload this page.":'El juego no cargó del todo. Recarga esta página.','Enter the 4-letter code from the TV.':'Escribe el código de 4 letras de la tele.','Enter your name.':'Escribe tu nombre.',
+  'Off':'No','On':'Sí','Never':'Nunca','Yes':'Sí','Turn timer':'Tiempo por turno','QR unavailable':'QR no disponible','Connection failed':'Falló la conexión','Player':'Jugador','Total':'Total',
+  'Opening a room…':'Abriendo una sala…','Opening a table…':'Abriendo una mesa…',"Can't open a room":'No se pudo abrir la sala',"Can't open a table":'No se pudo abrir la mesa',
+  "Can't reach the game relay":'No se pudo conectar con el servidor del juego','All games':'Todos los juegos'
+},[
+  ['Room ([A-Z]{4})','Sala $1'],['Join: (.+)','Unirse: $1'],['Players \\((\\d+)/(\\d+)\\)','Jugadores ($1/$2)'],['(\\d+) sec','$1 s'],
+  ['Joining room ([A-Z]+)…','Entrando a la sala $1…'],['Joining table ([A-Z]+)…','Entrando a la mesa $1…'],
+  ["Can't find (?:room|table) ([A-Z]+)\\. Check the code on the TV and that the TV page is still open\\.",'No se encuentra la sala $1. Revisa el código en la tele y que la página de la tele siga abierta.'],
+  ['(.+)\\. Check the internet connection and reload\\.','{1}. Revisa la conexión a internet y recarga.'],['Something went wrong: (.+)','Algo salió mal: $1'],['Remove (.+)','Quitar a $1']
+]);
+i18nAdd({
+  "Texas Hold'em, couch style.":"Texas Hold'em, desde el sofá.",
+  "Your two cards stay secret on your phone. The TV is the table: shared cards, the pot, and everyone's chips. Play chips only, no real money. New to poker? Tap":'Tus dos cartas quedan en secreto en tu teléfono. La tele es la mesa: cartas comunes, el bote y las fichas de todos. Solo fichas de juego, sin dinero real. ¿Nuevo en el póker? Toca',
+  'on your phone any time.':'en tu teléfono cuando quieras.','Hand rankings':'Ranking de manos','Hand rankings (best at the top)':'Ranking de manos (la mejor arriba)','Cheat sheet':'Chuleta','Rankings':'Ranking',
+  'Starting chips':'Fichas iniciales','Starting blinds':'Ciegas iniciales','Blinds go up':'Las ciegas suben','Antes':'Ante','Pre-action buttons':'Botones de jugada previa',
+  'Show cards after a fold win':'Mostrar cartas al ganar sin showdown','Sit out button':'Botón para ausentarse','Night stats':'Estadísticas de la noche','Allowed':'Permitido',
+  'Shuffle up and deal':'Barajar y repartir','Card style':'Estilo de cartas','Modern':'Moderna','Traditional':'Tradicional','Luxury':'Lujo','Cartoon':'Caricatura','Classic':'Clásica',
+  'Pre-flop':'Preflop','Flop':'Flop','Turn':'Turn','River':'River','Hand over':'Mano terminada','Waiting for players':'Esperando jugadores','Game over':'Fin del juego',
+  'Pot':'Bote','Next hand in':'Siguiente mano en','Table talk':'Charla de mesa','End game':'Terminar juego','Deal next hand now':'Repartir ya la siguiente mano',
+  'Press "End game" again to finish and show the final standings.':'Pulsa "Terminar juego" otra vez para acabar y ver la clasificación final.',
+  'Call':'Igualar','Bet':'Apostar','Raise':'Subir','Check':'Pasar','Fold':'Retirarse','All-in':'All-in','Min':'Mín','¼ pot':'¼ bote','⅓ pot':'⅓ bote','½ pot':'½ bote','Raise to':'Subir a','Raise amount':'Cantidad a subir',
+  'Folded':'Retirado','Out of chips':'Sin fichas','Sitting out':'Ausente','Joins next hand':'Entra la próxima mano','Away':'Fuera','Big blind':'Ciega grande','Small blind':'Ciega pequeña','Dealer button':'Botón del repartidor',
+  'Royal flush':'Escalera real','Straight flush':'Escalera de color','Four of a kind':'Póker','Full house':'Full','Flush':'Color','Straight':'Escalera','Three of a kind':'Trío','Two pair':'Doble pareja','Pair':'Pareja','High card':'Carta alta',
+  'Aces':'ases','Kings':'reyes','Queens':'reinas','Jacks':'jotas','Tens':'dieces','Nines':'nueves','Eights':'ochos','Sevens':'sietes','Sixes':'seises','Fives':'cincos','Fours':'cuatros','Threes':'treses','Twos':'doses',
+  'Ace':'as','King':'rey','Queen':'reina','Jack':'jota','clubs':'tréboles','diamonds':'diamantes','hearts':'corazones','spades':'picas',
+  'How a hand works':'Cómo va una mano','Everyone gets':'Cada jugador recibe','(on your phone).':'(en su teléfono).','Two players post':'Dos jugadores ponen las','blinds':'ciegas',
+  "(forced starter bets) so there's something to win.":'(apuestas obligatorias) para que haya algo que ganar.','Betting round, then the':'Ronda de apuestas, luego el','flop':'flop','turn':'turn','river':'river',
+  'Your moves':'Tus jugadas',': pass without betting (only when nobody has bet).':': pasar sin apostar (solo si nadie ha apostado).',': match the current bet.':': igualar la apuesta actual.',
+  ': bet more. Everyone else must call, raise, or fold.':': apostar más. Los demás deben igualar, subir o retirarse.',': give up this hand. You lose nothing more.':': abandonar la mano. No pierdes nada más.',
+  ': bet every chip. You can still win up to what you put in.':': apostar todas tus fichas. Puedes ganar hasta lo que pusiste.','Beginner tips':'Consejos para empezar',
+  'Acting last (near the dealer button) is an advantage: you see what others do first.':'Actuar al final (cerca del botón) es una ventaja: ves primero lo que hacen los demás.',
+  'Ties split the pot. Suits never break ties.':'Los empates se reparten el bote. Los palos nunca desempatan.',
+  "Your phone always shows your best current hand, so you don't have to work it out.":'Tu teléfono siempre muestra tu mejor mano actual, así no tienes que calcularla.',
+  'Five in a row, all the same suit':'Cinco seguidas, todas del mismo palo','Four cards of the same rank':'Cuatro cartas del mismo valor','Three of a kind plus a pair':'Un trío más una pareja',
+  'Any five of the same suit':'Cinco cualesquiera del mismo palo','Three cards of the same rank':'Tres cartas del mismo valor','Two different pairs':'Dos parejas distintas',
+  'Two cards of the same rank':'Dos cartas del mismo valor','None of the above: highest card wins':'Ninguna de las anteriores: gana la carta más alta',
+  'Before your turn':'Antes de tu turno','Check / Fold':'Pasar / Retirarse','Call any':'Igualar todo','Nice hand!':'¡Buena mano!','Ouch':'Auch','Bluff!':'¡Farol!','All in!':'¡All in!','Wow':'Guau',
+  'Sit out next hands':'Ausentarme las próximas manos',"I'm back, deal me in":'Ya volví, dame cartas','Show my cards':'Mostrar mis cartas','Deal next hand':'Repartir siguiente mano',
+  'Everyone else folded.':'Todos los demás se retiraron.','Your move':'Tu turno','You folded':'Te retiraste',"You're all-in":'Estás all-in',"You're out of chips":'Te quedaste sin fichas',
+  "You're sitting out":'Estás ausente',"You're seated!":'¡Ya tienes asiento!','You join on the next hand':'Entras en la próxima mano','Waiting for players with chips':'Esperando jugadores con fichas',
+  'No bet to you. Check or bet.':'No hay apuesta. Pasa o apuesta.','Fold? You can check free':'¿Retirarte? Puedes pasar gratis','Chips':'Fichas',
+  'Show amounts in chips or big blinds':'Mostrar cantidades en fichas o en ciegas grandes','Tap to hide or show':'Toca para ocultar o mostrar','Cards hidden · tap to peek':'Cartas ocultas · toca para ver',
+  'New to poker? Open the cheat sheet':'¿Nuevo en el póker? Abre la chuleta','Look at the TV for the room code. Play chips only.':'Mira el código de sala en la tele. Solo fichas de juego.',
+  "That's the night!":'¡Se acabó la noche!','Sent…':'Enviado…','Take a seat':'Sentarse',
+  'Final standings (play chips, rebuys counted)':'Clasificación final (fichas de juego, con recompras)','Rebuys':'Recompras','Up / down':'Gana / pierde','Hands won':'Manos ganadas',
+  'Biggest pot':'Bote más grande','Best hand':'Mejor mano','Best hand of the night':'Mejor mano de la noche','Hands played':'Manos jugadas','is thinking…':'está pensando…'
+},[
+  ['(\\d+) to (\\d+) players\\. The first player to join can also start from their phone\\. Busted players can rebuy with play chips\\.','De $1 a $2 jugadores. El primero en unirse también puede empezar desde su teléfono. Quien se quede sin fichas puede recomprar con fichas de juego.'],
+  ['(\\d+) player at the table','$1 jugador en la mesa'],['(\\d+) players at the table','$1 jugadores en la mesa'],
+  ['Every (\\d+) hands','Cada $1 manos'],['Every (\\d+) minutes','Cada $1 minutos'],['On \\((\\d+)% of big blind\\)','Sí ($1% de la ciega grande)'],
+  ['Cards: (Classic|Modern|Traditional|Luxury|Cartoon)','Cartas: {1}'],
+  ['(.+) · Blinds (\\S+) · ante (\\S+) · next level','{1} · Ciegas $2 · ante $3 · siguiente nivel'],['(.+) · Blinds (\\S+) · ante (\\S+)','{1} · Ciegas $2 · ante $3'],
+  ['(.+) · Blinds (\\S+) · next level','{1} · Ciegas $2 · siguiente nivel'],['(.+) · Blinds (\\S+)','{1} · Ciegas $2'],
+  ['· blinds (\\S+) · your bet (.+)','· ciegas $1 · tu apuesta $2'],['· blinds (\\S+)','· ciegas $1'],['Pot (.+)','Bote $1'],
+  ['(.+) to act · (.+) to call','Le toca a $1 · $2 para igualar'],['(.+) to act','Le toca a $1'],['(.+) to call \\(all your chips\\)','$1 para igualar (todas tus fichas)'],['(.+) to call','$1 para igualar'],
+  ['(.+) wins (\\S+) \\(everyone else folded\\)','$1 gana $2 (todos los demás se retiraron)'],['(.+) wins (\\S+) \\(side pot\\) · (.+)','$1 gana $2 (bote lateral) · {3}'],['(.+) wins (\\S+) \\(side pot\\)','$1 gana $2 (bote lateral)'],
+  ['(.+) wins a side pot of (\\S+) with (.+)','$1 gana un bote lateral de $2 con {3}'],['(.+) wins (\\S+) with (.+)','$1 gana $2 con {3}'],['(.+) wins (\\S+) · (.+)','$1 gana $2 · {3}'],
+  ['(.+) split (\\S+) with (.+)','$1 se reparten $2 con {3}'],['(.+) split (\\S+) · (.+)','$1 se reparten $2 · {3}'],['(.+) split (\\S+)','$1 se reparten $2'],
+  ['(.+) wins!','¡$1 gana!'],['(.+) wins (\\S+)','$1 gana $2'],['You win (.+)!','¡Ganas $1!'],['(.+) takes the night!','¡$1 se lleva la noche!'],
+  ['Hand (\\d+): (.+) deals\\. Blinds (\\S+)','Mano $1: reparte $2. Ciegas $3'],['Blinds go up to (\\S+)','Las ciegas suben a $1'],
+  ['(.+) goes ALL-IN for (\\S+)','¡$1 va ALL-IN con $2!'],['(.+) calls (\\S+) \\(all-in\\)','$1 iguala $2 (all-in)'],['(.+) calls (\\S+)','$1 iguala $2'],['(.+) bets (\\S+)','$1 apuesta $2'],
+  ['(.+) raises to (\\S+)','$1 sube a $2'],['(.+) checks','$1 pasa'],['(.+) folds','$1 se retira'],['(.+) rebuys for (\\S+)','$1 recompra por $2'],['(.+) is back','$1 ha vuelto'],
+  ['(.+) is out of chips','$1 se quedó sin fichas'],['(.+) is sitting out','$1 está ausente'],['(.+) is thinking…','$1 está pensando…'],['(.+) shows (.+)','$1 muestra $2'],
+  ['(.+) · asleep','$1 · dormido'],['(.+) · bet (.+)','$1 · apuesta $2'],['Call (.+)','Igualar $1'],['Bet (.+)','Apuesta $1'],['Raise to (.+)','Subir a $1'],['All-in (.+)','All-in $1'],
+  ['Rebuy (.+) play chips','Recomprar $1 fichas de juego'],['([\\d,]+) chips','$1 fichas'],['✓ (.+)','✓ {1}'],['in (\\d+:\\d+)','en $1'],
+  ['You finished with (\\S+) chips after (\\d+) rebuys?\\. Final standings are on the TV\\.','Terminaste con $1 fichas tras $2 recompra(s). La clasificación final está en la tele.'],
+  ['You finished with (\\S+) chips\\. Final standings are on the TV\\.','Terminaste con $1 fichas. La clasificación final está en la tele.'],
+  ['Need at least (\\d+) players with chips\\. Busted players can tap Rebuy on their phone\\.','Hacen falta al menos $1 jugadores con fichas. Quien se quedó sin fichas puede tocar Recomprar en su teléfono.'],
+  ['(\\d+) private cards','$1 cartas privadas'],['\\((\\d+) shared cards\\), betting, the','($1 cartas comunes), apuestas, el'],['\\((\\d+) card\\), betting, the','($1 carta), apuestas, el'],
+  ['\\((\\d+) card\\), last betting\\.','($1 carta), última ronda de apuestas.'],
+  ["Make your best (\\d+)-card hand from your (\\d+) cards plus the (\\d+) shared cards\\. Best hand at the end wins the pot, or the last player who didn't fold\\.",'Forma tu mejor mano de $1 cartas con tus $2 cartas más las $3 comunes. Gana el bote la mejor mano al final, o el último que no se retiró.'],
+  ['Strong starting hands: big pairs \\((.+) and up\\), A-K, A-Q, K-Q of the same suit\\.','Buenas manos iniciales: parejas altas ($1 o más), A-K, A-Q, K-Q del mismo palo.'],
+  ['A K Q J (\\d+), all the same suit','A K Q J $1, todas del mismo palo'],['Five in a row, any suits \\((.+) counts\\)','Cinco seguidas, de cualquier palo (vale $1)'],
+  ['Pair of (\\w+)','Pareja de {1}'],['Two pair, (\\w+) and (\\w+)','Doble pareja, {1} y {2}'],['Three (\\w+)','Trío de {1}'],['Four (\\w+)','Póker de {1}'],
+  ['Full house, (\\w+) over (\\w+)','Full, {1} y {2}'],['Flush, (\\w+) high','Color al {1}'],['Straight flush, (\\w+) high','Escalera de color al {1}'],['Straight, (\\w+) high','Escalera al {1}'],
+  ['(\\w+) high','Carta alta: {1}'],['(Ace|King|Queen|Jack|\\d+) of (clubs|diamonds|hearts|spades)','{1} de {2}']
+]);
+
+
+
 const COLORS=['#e85d4a','#2f7fd8','#e8a23a','#3aa676','#9b59d0','#e0559a','#14a3a3','#7a5a3a','#5865f2','#c0392b'];
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const MAXP=10;
@@ -278,9 +393,9 @@ const rv=c=>RANKS.indexOf(c[0])+2;
 // classic pip positions (x%, y%) for number cards; pips below the middle are drawn upside down
 // classic pip positions (x%, y%) for number cards; pips below the middle are drawn upside down
 const PIPS={2:[[50,20],[50,80]],3:[[50,20],[50,50],[50,80]],4:[[37,20],[63,20],[37,80],[63,80]],5:[[37,20],[63,20],[50,50],[37,80],[63,80]],6:[[37,20],[63,20],[37,50],[63,50],[37,80],[63,80]],7:[[37,20],[63,20],[50,35],[37,50],[63,50],[37,80],[63,80]],8:[[37,20],[63,20],[50,35],[37,50],[63,50],[50,65],[37,80],[63,80]],9:[[37,20],[63,20],[37,40],[63,40],[50,50],[37,60],[63,60],[37,80],[63,80]],10:[[37,20],[63,20],[50,30],[37,40],[63,40],[37,60],[63,60],[50,70],[37,80],[63,80]]};
-// Deck styles: modern, traditional, luxury, cartoon (set by the TV, shared with phones)
-let DECK=store.get('pn-deck')||'modern';
-function setDeck(d){DECK=['modern','traditional','luxury','cartoon'].includes(d)?d:'modern';document.body.classList.remove('deck-modern','deck-traditional','deck-luxury','deck-cartoon');document.body.classList.add('deck-'+DECK)}
+// Deck styles: classic (default, Guy's 2026-12-17 deck), modern, traditional, luxury, cartoon (set by the TV, shared with phones)
+let DECK=store.get('pn-deck2')||'classic';
+function setDeck(d){DECK=['classic','modern','traditional','luxury','cartoon'].includes(d)?d:'classic';document.body.classList.remove('deck-classic','deck-modern','deck-traditional','deck-luxury','deck-cartoon');document.body.classList.add('deck-'+DECK)}
 // Original court-card portraits (simple drawn figures), 40x56 box
 function portrait(r,red){
   const robe=red?'#c0392b':'#2b4c9b',robe2=red?'#2b4c9b':'#c0392b',gold='#e2b43c',skin='#f2c7a0',dark='#222';
@@ -304,8 +419,8 @@ function cardHTML(c,cls=''){
   if(c==='??')return `<span class="pc back ${cls}"></span>`;
   const r=c[0]==='T'?'10':c[0],s=c[1],S=SUIT[s]+'︎',v=rv(c),red=s==='h'||s==='d';
   { // every card face comes from Guy's reference sheet: cards/deck.jpg, 13 ranks x (4 styles x 4 suits)
-    const col='AKQJT98765432'.indexOf(c[0]),row=['modern','traditional','luxury','cartoon'].indexOf(DECK)*4+'shdc'.indexOf(s);
-    return `<span class="pc img ${red?'red':''} ${cls}" role="img" aria-label="${(RNAME[c[0]]||c[0])} of ${SUITN[s]}" style="background-position:${col/12*100}% ${row/15*100}%"></span>`;
+    const col='AKQJT98765432'.indexOf(c[0]),row=(['modern','traditional','luxury','cartoon','classic'].indexOf(DECK)+5)%5*4+'shdc'.indexOf(s);
+    return `<span class="pc img ${red?'red':''} ${cls}" role="img" aria-label="${(RNAME[c[0]]||c[0])} of ${SUITN[s]}" style="background-position:${col/12*100}% ${row/19*100}%"></span>`;
   }
   const ix=`<b>${r}</b><i>${S}</i>`;
   let mid;
@@ -534,7 +649,7 @@ const BLINDS=[[5,10],[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,30
 function host(){
   const S0=k=>store.get('pn-'+k);
   const G={code:'',phase:'lobby',players:[],H:null,btn:null,handNo:0,level:0,log:[],ver:0,between:null,
-    set:{chips:+(S0('chips')||1000),blind:+(S0('blind')??1),up:/^[hm]\d+$|^0$/.test(S0('up')||'')?S0('up'):'h10',timer:+(S0('timer')||0),ante:+(S0('ante')||0),pre:S0('pre')!=='0',show:S0('show')!=='0',stats:S0('stats')!=='0',sitout:S0('sitout')!=='0'},theme:S0('theme')||'',deck:S0('deck')||'modern',showCheat:false};
+    set:{chips:+(S0('chips')||1000),blind:+(S0('blind')??1),up:/^[hm]\d+$|^0$/.test(S0('up')||'')?S0('up'):'h10',timer:+(S0('timer')||0),ante:+(S0('ante')||0),pre:S0('pre')!=='0',show:S0('show')!=='0',stats:S0('stats')!=='0',sitout:S0('sitout')!=='0'},theme:S0('theme')||'',deck:S0('deck2')||'classic',showCheat:false};
   setDeck(G.deck);
   const links=new Map();
   const app=$('#app');
@@ -701,12 +816,12 @@ function host(){
   function shell(inner){
     app.innerHTML=`<div class="tv"><header><div class="logo fun">${LOGO}Poker Night</div>${G.code?`<span class="pill">Room ${G.code}</span>`:''}${G.phase!=='lobby'&&G.code?`<span class="muted">Join: ${esc(joinURL().replace(/^https?:\/\//,''))}</span>`:''}<span class="sp"></span>
     <button id="cheat" aria-pressed="${G.showCheat}">Hand rankings</button>
-    <label class="muted" style="font-size:14px" title="Card style"><select id="deck" aria-label="Card style">${[['modern','Cards: Modern'],['traditional','Cards: Traditional'],['luxury','Cards: Luxury'],['cartoon','Cards: Cartoon']].map(([v,n])=>`<option value="${v}"${v===G.deck?' selected':''}>${n}</option>`).join('')}</select></label>
+    <label class="muted" style="font-size:14px" title="Card style"><select id="deck" aria-label="Card style">${[['classic','Cards: Classic'],['modern','Cards: Modern'],['traditional','Cards: Traditional'],['luxury','Cards: Luxury'],['cartoon','Cards: Cartoon']].map(([v,n])=>`<option value="${v}"${v===G.deck?' selected':''}>${n}</option>`).join('')}</select></label>
     <label class="muted" style="font-size:14px" title="Theme"><select id="theme" aria-label="Theme">${[['','Auto'],['th-light','Light'],['th-white','White'],['th-dark','Dark'],['th-blue','Blue'],['th-green','Green'],['th-red','Red'],['th-pink','Pink'],['th-purple','Purple']].map(([v,n])=>`<option value="${v}"${v===G.theme?' selected':''}>${n}</option>`).join('')}</select></label>
-    ${G.phase!=='lobby'&&G.phase!=='final'?'<button id="end">End game</button>':''}<button id="snd" aria-pressed="${SND.on}">${SND.on?'Sound on':'Sound off'}</button><button id="fs" title="Full screen">⛶</button></header><main>${inner}</main></div>
+    ${G.phase!=='lobby'&&G.phase!=='final'?'<button id="end">End game</button>':''}${langBtn()}<button id="snd" aria-pressed="${SND.on}">${SND.on?'Sound on':'Sound off'}</button><button id="fs" title="Full screen">⛶</button></header><main>${inner}</main></div>
     ${G.showCheat?`<div class="panel cheat-tv"><div style="display:flex;align-items:center"><h3 style="flex:1;margin:0">Cheat sheet</h3><button id="cx">Close</button></div>${cheatHTML()}</div>`:''}`;
     $('#theme').onchange=e=>{G.theme=e.target.value;store.set('pn-theme',G.theme);setTheme(G.theme);pushAll()};
-    $('#deck').onchange=e=>{G.deck=e.target.value;store.set('pn-deck',G.deck);setDeck(G.deck);render();pushAll()};
+    $('#deck').onchange=e=>{G.deck=e.target.value;store.set('pn-deck2',G.deck);setDeck(G.deck);render();pushAll()};
     $('#snd').onclick=e=>{const on=SND.toggle();e.target.textContent=on?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',on)};
     $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
     $('#cheat').onclick=()=>{G.showCheat=!G.showCheat;render()};
@@ -922,14 +1037,14 @@ function phone(){
 
   function bar(){
     if(!S||!S.me)return '';
-    return `<div class="bar"><button class="me" id="me" aria-label="Change your name"><i style="background:${S.me.color}"></i><span>${esc(S.me.name)}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="sp"></span>
+    return `<div class="bar"><button class="me" id="me" aria-label="Change your name"><i style="background:${S.me.color}"></i><span>${esc(S.me.name)}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="sp"></span>${langBtn()}
       ${S.view==='table'?`<span style="font-weight:800"><i class="chipi" style="width:14px;height:14px;border-width:2px;vertical-align:-2px"></i> ${M(S.chips)}</span><button class="qbtn" id="unit" aria-label="Show amounts in chips or big blinds">${unit==='bb'?'BB':'Chips'}</button>`:''}
       <span class="timer" id="timer" ${S.mine&&S.timer?'':'hidden'}>–</span>
       <button class="qbtn" id="cheatb">Rankings</button></div>`;
   }
   function joinForm(msg){
     S=null;
-    app.innerHTML=`<div class="ph"><div class="center" style="justify-content:flex-start;padding-top:6vh">
+    app.innerHTML=`<div class="ph"><div style="position:fixed;top:12px;right:12px;z-index:5">${langBtn()}</div><div class="center" style="justify-content:flex-start;padding-top:6vh">
       <div class="logo fun" style="font-size:40px">${LOGO}Poker Night</div>
       <form id="jf" class="card" style="width:100%;max-width:420px;text-align:left">
         <label><h2>Room code</h2><input id="code" value="${esc(code)}" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:4px;font-weight:700"></label>
@@ -1091,5 +1206,6 @@ function phone(){
 try{IS_PHONE?phone():host()}catch(e){$('#app').innerHTML='<p style="padding:24px">Something went wrong: '+esc(e.message)+'</p>'}
 }
 </script>
+<script src="../back.js"></script>
 </body>
 </html>
