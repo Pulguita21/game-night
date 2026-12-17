@@ -158,6 +158,11 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .netbar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:#d8473a;color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;z-index:20;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+.vcard.end{max-width:440px}.vcard.end canvas{width:auto;height:min(300px,32vh);max-width:100%}.vcard.end .txt{font-size:40px;margin:4px 0}
+.prog{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:12px}
+.prog canvas{width:96px;height:72px;background:#fff;border:1px solid var(--line);border-radius:6px}
+.prog .pt{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:15px}
+.prog .pa{color:var(--ink-3);font-size:14px}
 .vsecs[hidden]{display:none}
 .vs{display:flex;align-items:center;gap:18px;justify-content:center;flex-wrap:wrap}
 .vcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;min-width:280px;max-width:520px;flex:1;text-align:center}
@@ -806,13 +811,13 @@ function host(){
   function standingsHTML(){return `<div class="stand"><b class="fun">${L('Scores')}</b>${ranked().map((p,i)=>`<span class="srow"><span class="rk">${i+1}</span><i style="background:${p.color}"></i>${esc(p.name)}<b>${L('{p} pts',{p:sc(p.id)})}</b></span>`).join('')}</div>`}
   function viewVote(){
     const v=G.vote,b=G.books[v.b],owner=P(b.owner)||{name:'?'};const first=b.entries[0],last=b.entries[b.entries.length-1];
-    const st=v.stage,lastBook=v.b===G.books.length-1;const lastGuess=last.kind==='draw'?[...b.entries].reverse().find(e=>e.kind==='guess'):null;
+    const st=v.stage,lastBook=v.b===G.books.length-1;const lastGuess=[...b.entries].reverse().find(e=>e.kind==='guess');const lastDraw=[...b.entries].reverse().find(e=>e.kind==='draw');
     const btn=st==='match'||st==='fav'?L('Close voting'):st==='matchDone'&&canFav()?L('Pick favorites'):L(lastBook?'Round results':'Next chain');
     let body='';
     if(st==='match'||st==='matchDone'){
       body=`<div class="vs"><div class="vcard"><small>${L('Start')}</small><div class="txt fun">${esc(first.text)}</div></div><div class="arrow fun">→</div>
-        ${lastGuess?`<div class="vcard"><small>${L('Final guess')}</small><div class="txt fun">${esc(lastGuess.text)}</div></div><div class="arrow fun">→</div>`:''}
-        <div class="vcard"><small>${last.kind==='draw'?L('Final drawing'):L('Final guess')}</small>${last.kind==='draw'?'<canvas id="lastcv"></canvas>':`<div class="txt fun">${esc(last.text)}</div>`}</div></div>
+        <div class="vcard end"><small>${L('Final guess')}</small><div class="txt fun">${lastGuess?esc(lastGuess.text):'—'}</div>${lastDraw?'<canvas id="lastcv"></canvas>':''}</div></div>
+        <div class="prog">${b.entries.map((e,i)=>(i?'<span class="pa">→</span>':'')+(e.kind==='draw'?`<canvas data-pi="${i}"></canvas>`:`<span class="pt">${esc(e.text)}</span>`)).join('')}</div>
         <div id="meterbox">${meterHTML()}</div>
         ${st==='matchDone'?`<div class="award fun">${v.res.n?L('{p}% said it matches',{p:v.res.pct})+' · ':L('No votes')+' · '}${L('+{p} for {n}',{p:v.res.pts,n:esc(owner.name)})}</div>`:''}`;
     }else{
@@ -826,7 +831,7 @@ function host(){
       <div class="navrow"><span class="pill vsecs" id="vsecs" hidden></span><button class="pri bigbtn" id="next">${btn}</button></div></div>
       <p class="muted" style="margin:0">${L("{n}'s chain",{n:esc(owner.name)})} · ${L('Match points go to the chain\'s starter. Favorite drawing gets +2.')}</p>
       ${body}${st==='matchDone'||st==='favDone'?standingsHTML():''}</div>`);
-    const lc=$('#lastcv');if(lc)paintCanvas(lc,last.strokes,false);
+    const lc=$('#lastcv');if(lc)paintCanvas(lc,lastDraw.strokes,false);app.querySelectorAll('[data-pi]').forEach(cv=>paintCanvas(cv,b.entries[+cv.dataset.pi].strokes,false));
     app.querySelectorAll('[data-fi]').forEach(cv=>paintCanvas(cv,b.entries[+cv.dataset.fi].strokes,false));
     $('#next').onclick=advance;
   }
