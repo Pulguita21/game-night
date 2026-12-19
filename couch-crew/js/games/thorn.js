@@ -2,9 +2,14 @@
    Bid how many tiles you can flip without hitting a thorn. Flip your own stack first. Two good flips wins. */
 (()=>{
 const ART=`<svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="82" rx="50" ry="6" fill="#d9c7a8"/><g><ellipse cx="38" cy="70" rx="22" ry="7" fill="#9c5a32"/><ellipse cx="38" cy="64" rx="22" ry="7" fill="#b86b3c"/><ellipse cx="38" cy="58" rx="22" ry="7" fill="#c97a46" stroke="#8a4a26" stroke-width="2"/></g><g transform="translate(38 58)"><circle r="3" fill="#f4c542"/><g fill="#e0559a"><ellipse cx="0" cy="-6" rx="3" ry="4.5"/><ellipse cx="0" cy="6" rx="3" ry="4.5"/><ellipse cx="-6" cy="0" rx="4.5" ry="3"/><ellipse cx="6" cy="0" rx="4.5" ry="3"/></g></g><g transform="rotate(14 86 44)"><ellipse cx="86" cy="44" rx="22" ry="22" fill="#2f6b34" stroke="#1d4a22" stroke-width="3"/><path d="M76 54l10-24 10 24z" fill="#a7d18c"/><path d="M80 40l-6-4M92 40l6-4M86 30v-6" stroke="#a7d18c" stroke-width="3" stroke-linecap="round"/></g></svg>`;
-const tileHTML=(k,cls='')=>k==='t'?`<span class="pt thorn ${cls}"><svg viewBox="0 0 40 40"><path d="M10 32L20 8l10 24z" fill="#a7d18c"/><path d="M14 22l-7-4M26 22l7-4M20 8V2" stroke="#a7d18c" stroke-width="3" stroke-linecap="round"/></svg></span>`
-  :k==='r'?`<span class="pt petal ${cls}"><svg viewBox="0 0 40 40"><g fill="#e0559a"><ellipse cx="20" cy="10" rx="6" ry="8"/><ellipse cx="20" cy="30" rx="6" ry="8"/><ellipse cx="10" cy="20" rx="8" ry="6"/><ellipse cx="30" cy="20" rx="8" ry="6"/></g><circle cx="20" cy="20" r="6" fill="#f4c542"/></svg></span>`
-  :`<span class="pt back ${cls}"></span>`;
+// round cards drawn in the owner's color: face-down back, petal (flower) or thorn (bramble)
+const tileHTML=(k,cls='',c='#3f8f3a')=>{
+  const ring=`<circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="3"/>${Array.from({length:16},(_,i)=>{const a=i*Math.PI/8;return`<circle cx="${50+41*Math.cos(a)}" cy="${50+41*Math.sin(a)}" r="2.6" fill="#fff" fill-opacity=".85"/>`}).join('')}<circle cx="50" cy="50" r="35" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>`;
+  let inner;
+  if(k==='r')inner=`<circle cx="50" cy="50" r="33" fill="#fff8ee"/><g transform="translate(50 50)">${Array.from({length:8},(_,i)=>`<ellipse rx="7" ry="15" cy="-14" transform="rotate(${i*45})" fill="${c}" stroke="#000" stroke-opacity=".3" stroke-width="1.2"/>`).join('')}${Array.from({length:8},(_,i)=>`<ellipse rx="3" ry="8" cy="-10" transform="rotate(${i*45+22.5})" fill="#fff" fill-opacity=".7"/>`).join('')}<circle r="7" fill="#f4c542" stroke="#b8860b" stroke-width="1.5"/></g>`;
+  else if(k==='t')inner=`<circle cx="50" cy="50" r="33" fill="#1e2a1f"/><path d="M30 72C40 58 32 46 44 38S62 30 70 24" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/><g fill="${c}"><path d="M37 60l-15-3 11-9z"/><path d="M42 45l-6-15 13 6z"/><path d="M52 35l2-15 9 12z"/><path d="M63 30l14 5-12 6z"/><path d="M33 67l8 12 3-13z"/></g><circle cx="70" cy="24" r="4" fill="#e85d4a"/>`;
+  else inner=`<circle cx="50" cy="50" r="33" fill="${c}"/><circle cx="50" cy="50" r="33" fill="#000" fill-opacity=".22"/><g transform="translate(50 50)" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none">${Array.from({length:8},(_,i)=>`<path d="M0 0L0 -26" transform="rotate(${i*45})"/><circle cy="-20" r="4" transform="rotate(${i*45+22.5})"/>`).join('')}<circle r="10"/><circle r="4" fill="#fff" fill-opacity=".7"/></g>`;
+  return`<span class="pt ${k?'up':'back'} ${cls}"><svg viewBox="0 0 100 100">${ring}${inner}</svg></span>`};
 
 function create(ctx,roster,set){
   const G={phase:'place',order:roster.slice(),own:{},stack:{},pts:{},cur:0,hi:0,bidder:null,passed:{},flips:[],need:0,res:null,out:{},round:0,log:''};
@@ -89,7 +94,7 @@ function create(ctx,roster,set){
     render(){
       const a=alive(),cid=curId();
       const seat=id=>{const s=G.stack[id]||[],n=flippedOf(id),out=G.out[id];
-        const tiles=s.map((k,i)=>{const fromTop=s.length-1-i;return fromTop<n?tileHTML(k,'up'):tileHTML(null)}).join('');
+        const tiles=s.map((k,i)=>{const fromTop=s.length-1-i;return fromTop<n?tileHTML(k,'flipped',P(id).color):tileHTML(null,'',P(id).color)}).join('');
         const tag=out?t('Out'):G.phase==='bid'&&G.passed[id]?t('Passed'):G.bidder===id&&G.phase!=='place'?t('Bid {n}',{n:G.hi}):'';
         const turn=!out&&((G.phase==='turn'||G.phase==='bid')&&id===cid||G.phase==='flip'&&id===G.bidder);
         const waiting=G.phase==='place'&&!s.length&&!out;
@@ -147,9 +152,9 @@ function create(ctx,roster,set){
 const phone={
   render(S,api,el){
     const mine=`<div class="card" style="display:grid;gap:8px"><h2 style="margin:0">${t('Your pot')}</h2>
-      <div class="tstack big">${S.stack&&S.stack.length?S.stack.map(k=>tileHTML(k,'up')).join(''):`<span class="muted">${t('Nothing placed yet')}</span>`}</div>
+      <div class="tstack big">${S.stack&&S.stack.length?S.stack.map(k=>tileHTML(k,'',S.me.color)).join(''):`<span class="muted">${t('Nothing placed yet')}</span>`}</div>
       <div class="muted">${t('In your hand: {r} petals, {t} thorn',{r:S.hand?S.hand.r:0,t:S.hand?S.hand.t:0})} · ${'★'.repeat(S.pts)}${'☆'.repeat(2-S.pts)}</div></div>`;
-    const addBtns=()=>`<div class="row2"><button class="wide" data-place="r" ${S.hand.r?'':'disabled'}>${tileHTML('r','up')} ${t('Add a petal')}</button><button class="wide" data-place="t" ${S.hand.t?'':'disabled'}>${tileHTML('t','up')} ${t('Add the thorn')}</button></div>`;
+    const addBtns=()=>`<div class="row2"><button class="wide" data-place="r" ${S.hand.r?'':'disabled'}>${tileHTML('r','',S.me.color)} ${t('Add a petal')}</button><button class="wide" data-place="t" ${S.hand.t?'':'disabled'}>${tileHTML('t','',S.me.color)} ${t('Add the thorn')}</button></div>`;
     const bidSel=min=>`<div class="row2"><select id="bn" style="font-size:20px;min-height:52px">${Array.from({length:Math.max(0,S.total-min+1)},(_,i)=>min+i).map(n=>`<option>${n}</option>`).join('')}</select><button class="pri wide" id="bid">${t('Bid')}</button></div>`;
     if(S.v==='out'){el.innerHTML=`<div class="center"><h1>${t("You're out of tiles")}</h1><p class="muted">${t('Watch the TV and enjoy the chaos.')}</p></div>`;return}
     if(S.v==='place'){el.innerHTML=`${mine}${S.stack.length?`<div class="center"><h1>${t('Placed!')}</h1><p class="muted">${t('Waiting for the others…')}</p></div>`:`<h1 style="font-size:24px">${t('Place your first tile, face down')}</h1>${addBtns()}`}`}

@@ -286,23 +286,22 @@ textarea{height:auto;padding:10px 14px;resize:none}
 .callwrap .callout{font-size:clamp(30px,3.2vw,54px);padding:26px 40px;text-align:center}
 /* ---------- Petal & Thorn ---------- */
 .g-thorn{--g:#3f8f3a;--g-soft:#e1f1dc}
-.pt{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;flex:none;border:3px solid #8a4a26;background:#c97a46;box-shadow:0 3px 0 #8a4a26}
-.pt svg{width:78%;height:78%}
-.pt.back{background:repeating-radial-gradient(circle,#c97a46 0 5px,#b86b3c 5px 9px)}
-.pt.petal.up{background:#fff4e8}
-.pt.thorn.up{background:#2f6b34;border-color:#1d4a22;box-shadow:0 3px 0 #1d4a22}
+.pt{display:inline-block;width:120px;height:120px;flex:none;border-radius:50%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
+.pt svg{width:100%;height:100%;display:block}
+
 .tseats{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%}
-.tseat{display:grid;gap:8px;justify-items:center;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-width:190px}
+.tseat{display:grid;gap:8px;justify-items:center;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-width:270px}
 .tseat.turn{border-color:var(--g);background:var(--g-soft);transform:scale(1.04)}
 .tseat.out{opacity:.4}
-.tstack{display:flex;gap:4px;min-height:48px;align-items:center;flex-wrap:wrap;justify-content:center}
-.tstack .pt{width:40px;height:40px}
-.tstack.big .pt{width:54px;height:54px}
+.tstack{display:flex;min-height:124px;align-items:center;justify-content:center;padding-left:72px}
+.tstack>*{margin-left:-72px}
+.tstack.big{padding-left:50px}.tstack.big>*{margin-left:-50px}.tstack.big .pt{width:110px;height:110px}
 .tmeta{display:flex;gap:10px;align-items:center;font-weight:700;color:var(--ink-3)}
 .tmeta span:first-child{color:#e8a23a;font-size:20px}
 .tmeta b{color:var(--g)}
 .row2{display:flex;gap:8px}.row2>*{flex:1}
-button .pt{width:30px;height:30px;vertical-align:middle;box-shadow:none;border-width:2px}
+button .pt{width:56px;height:56px;vertical-align:middle;margin:4px 6px 4px 0}
+.row2 button.wide{display:flex;align-items:center;justify-content:center;min-height:72px}
 /* ---------- Word Agents ---------- */
 .g-agents{--g:#1d2b3a;--g-soft:#e3e8ef}
 .alay{display:grid;grid-template-columns:minmax(150px,220px) 1fr minmax(150px,220px);gap:18px;align-items:start;flex:1;width:100%;margin-top:12px}
