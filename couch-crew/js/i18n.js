@@ -170,3 +170,33 @@ Object.assign(I18N,{
 '{p}, those beans are for the board, not for your imagination.':'{p}, los frijoles son para la tabla, no para tu imaginación.',
 'The deck has spoken: {p} did NOT win.':'La baraja ha hablado: {p} NO ganó.'
 });
+// Petal & Thorn + Word Agents
+Object.assign(I18N,{
+'Stack petals, hide a thorn, bid how many you can flip.':'Apila pétalos, esconde una espina y apuesta cuántas puedes voltear.',
+'Passed':'Pasó','Bid {n}':'Apostó {n}','{n} tiles':'{n} fichas','{n} tiles on the table':'{n} fichas en la mesa',
+'Everyone: place your first tile face down on your phone.':'Todos: pongan su primera ficha boca abajo desde el teléfono.',
+"{p}'s turn: add a tile or start the bidding.":'Turno de {p}: añade una ficha o empieza la apuesta.',
+'{p} bids {n}. {q}: raise or pass?':'{p} apuesta {n}. {q}: ¿subes o pasas?',
+'{p} must flip {n} tiles without hitting a thorn. {f} flipped so far.':'{p} debe voltear {n} fichas sin encontrar una espina. Lleva {f}.',
+'{p} flipped a petal and scores a point!':'¡{p} volteó un pétalo y gana un punto!','{p} flipped {n} petals and scores a point!':'¡{p} volteó {n} pétalos y gana un punto!',
+'{p} hit their OWN thorn! They lose a tile.':'¡{p} encontró su PROPIA espina! Pierde una ficha.',
+"{p} hit {o}'s thorn! {p} loses a tile.":'¡{p} encontró la espina de {o}! {p} pierde una ficha.',
+'{p} is out of tiles!':'¡{p} se quedó sin fichas!','Two clean flips, no thorns':'Dos volteos limpios, sin espinas','1 point':'1 punto','{n} points':'{n} puntos',
+'Your pot':'Tu maceta','Nothing placed yet':'Nada puesto todavía','In your hand: {r} petals, {t} thorn':'En tu mano: {r} pétalos, {t} espina',
+'Add a petal':'Añadir pétalo','Add the thorn':'Añadir la espina','Bid':'Apostar',"You're out of tiles":'Te quedaste sin fichas','Watch the TV and enjoy the chaos.':'Mira la tele y disfruta el caos.',
+'Placed!':'¡Puesta!','Place your first tile, face down':'Pon tu primera ficha boca abajo','Bidding: {n}':'Apuesta: {n}',"{p}'s turn":'Turno de {p}',
+"It's {p}'s turn to raise or pass.":'Le toca a {p} subir o pasar.','Waiting…':'Esperando…','Your turn':'Tu turno',
+'Or bid how many tiles you can flip without a thorn (your own stack flips first):':'O apuesta cuántas fichas puedes voltear sin espina (tu maceta se voltea primero):',
+'{p} bid {n}':'{p} apostó {n}','Pass':'Paso','{p} is flipping':'{p} está volteando','{a} of {b} flipped. Cross your fingers…':'{a} de {b} volteadas. Crucen los dedos…',
+'Flipping your own pot first…':'Volteando primero tu maceta…','Flip {n} more. Pick a pot:':'Voltea {n} más. Elige una maceta:','{n} left':'quedan {n}',
+'{p} scores!':'¡{p} anota!','Ouch, a thorn!':'¡Auch, una espina!','You lost a {k}.':'Perdiste un(a) {k}.','thorn':'espina','petal':'pétalo',
+'Two teams, one-word clues, and a Trap you must not touch.':'Dos equipos, pistas de una palabra y una Trampa que no deben tocar.',
+'Red':'Rojo','Blue':'Azul','Handler':'Enlace','{t} team wins!':'¡Gana el equipo {t}!','The other team found the Trap!':'¡El otro equipo tocó la Trampa!','Found all their words':'Encontró todas sus palabras',
+'{t} team: your Handler {p} is thinking of a clue…':'Equipo {t}: su Enlace {p} está pensando una pista…','Clue:':'Pista:','{n} guesses left':'quedan {n} intentos',
+"That word is on the board. Pick another clue.":'Esa palabra está en el tablero. Elige otra pista.','You are on the {t} team':'Estás en el equipo {t}',
+'Red {a} left · Blue {b} left':'Rojo: quedan {a} · Azul: quedan {b}','Give your team a one-word clue and a number':'Dale a tu equipo una pista de una palabra y un número',
+'One word':'Una palabra','Send clue':'Enviar pista','Colored words are yours. Avoid the other team and the 💣 Trap!':'Las palabras de tu color son tuyas. ¡Evita las del otro equipo y la 💣 Trampa!',
+"Waiting for the {t} Handler's clue…":'Esperando la pista del Enlace {t}…','Talk it over, then tap a word. {n} guesses left.':'Háblenlo y toquen una palabra. Quedan {n} intentos.',
+'Your team is guessing. No hints, Handler!':'Tu equipo está adivinando. ¡Sin pistas, Enlace!','The {t} team is guessing.':'El equipo {t} está adivinando.','End our turn':'Terminar nuestro turno',
+'Turn timer':'Tiempo por turno','Off':'Sin límite','2 min':'2 min','3 min':'3 min','90 sec':'90 s'
+});
