@@ -200,3 +200,12 @@ Object.assign(I18N,{
 'Your team is guessing. No hints, Handler!':'Tu equipo está adivinando. ¡Sin pistas, Enlace!','The {t} team is guessing.':'El equipo {t} está adivinando.','End our turn':'Terminar nuestro turno',
 'Turn timer':'Tiempo por turno','Off':'Sin límite','2 min':'2 min','3 min':'3 min','90 sec':'90 s'
 });
+// Pigeon Plaza
+Object.assign(I18N,{
+'You are one of 40 identical pigeons. Blend in, grab crumbs, shoo the players.':'Eres una de 40 palomas idénticas. Pásate desapercibido, junta migajas y espanta a los jugadores.',
+'{a} shooed {b}!':'¡{a} espantó a {b}!','Round over!':'¡Se acabó la ronda!','Still blending in: {p} (+2 each)':'Siguen camuflados: {p} (+2 cada uno)','Nobody survived!':'¡Nadie sobrevivió!',
+'Top pigeon':'La mejor paloma','You got shooed! 💫':'¡Te espantaron! 💫','Watch the TV and see who else gets caught.':'Mira la tele y ve a quién más atrapan.',
+'You blended in! +2':'¡Pasaste desapercibido! +2','Round over':'Se acabó la ronda','Find your pigeon: move a little and watch the TV. Act natural!':'Encuentra tu paloma: muévete un poco y mira la tele. ¡Actúa natural!',
+'Peck':'Picotear','Shoo!':'¡Fuera!','Shoo the pigeon next to yours. A player is out (+3 for you). A real pigeon just flaps off, and everyone saw where you are.':'Espanta a la paloma junto a la tuya. Si es un jugador, queda fuera (+3 para ti). Si es una paloma de verdad, sale volando y todos vieron dónde estás.',
+'Round length':'Duración de la ronda','Pigeons in the square':'Palomas en la plaza'
+});

@@ -323,3 +323,14 @@ button .pt{width:56px;height:56px;vertical-align:middle;margin:4px 6px 4px 0}
 .agrid.ph .aw.mine{outline:3px solid #e8a23a;outline-offset:1px}
 .agrid.ph .aw:disabled{opacity:1}.agrid.ph .aw.rev:disabled{opacity:.35}
 @media (max-width:900px){.alay{grid-template-columns:1fr}}
+/* ---------- Pigeon Plaza ---------- */
+.g-pigeon{--g:#6a5acd;--g-soft:#e7e3fa}
+.plaza{position:relative;flex:1;display:grid;place-items:center;width:100%;margin-top:8px}
+.plaza canvas{width:min(100%,calc((100vh - 250px)*16/9));height:auto;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.18);background:#d9cfbf}
+.pzfeed{position:absolute;left:24px;top:60px;display:grid;gap:6px}
+.pzf{background:rgba(0,0,0,.72);color:#fff;border-radius:10px;padding:6px 12px;font:600 20px var(--f-fun);animation:pop .45s both}
+.pzres{position:absolute;inset:auto;display:grid;gap:10px;justify-items:center;background:var(--surface);border:3px solid var(--g);border-radius:18px;padding:22px 34px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center}
+.pzres h1{margin:0;font:600 48px var(--f-fun)}.pzres p{margin:0;font-size:22px}
+#pzsb{gap:6px}#pzsb .chip{font-size:16px;padding:3px 10px 3px 3px}#pzsb .chip i{width:26px;height:26px}
+.joy{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:6px auto;border-radius:50%;background:radial-gradient(circle,var(--g-soft) 0 60%,#fff 61%);border:4px solid var(--g);touch-action:none}
+.joy .knob{position:absolute;left:50%;top:50%;width:34%;height:34%;margin:-17% 0 0 -17%;border-radius:50%;background:var(--g);box-shadow:0 6px 14px rgba(0,0,0,.3)}
