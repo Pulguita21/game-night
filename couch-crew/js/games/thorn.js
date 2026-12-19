@@ -98,7 +98,7 @@ function create(ctx,roster,set){
         const tag=out?t('Out'):G.phase==='bid'&&G.passed[id]?t('Passed'):G.bidder===id&&G.phase!=='place'?t('Bid {n}',{n:G.hi}):'';
         const turn=!out&&((G.phase==='turn'||G.phase==='bid')&&id===cid||G.phase==='flip'&&id===G.bidder);
         const waiting=G.phase==='place'&&!s.length&&!out;
-        return`<div class="tseat ${turn?'turn':''} ${out?'out':''}"><div class="tname">${ctx.chip(P(id),waiting?'':G.phase==='place'?'done':'')}</div>
+        return`<div class="tseat ${turn?'turn':''} ${out?'out':''}">${!out?`<div class="tcount" title="${t('Tiles placed')}">${s.length}</div>`:''}<div class="tname">${ctx.chip(P(id),waiting?'':G.phase==='place'?'done':'')}</div>
           <div class="tstack">${tiles||`<span class="muted">${out?'':'…'}</span>`}</div>
           <div class="tmeta"><span>${'★'.repeat(G.pts[id])}${'☆'.repeat(2-G.pts[id])}</span><span>${t('{n} tiles',{n:left(id)})}</span>${tag?`<b>${esc(tag)}</b>`:''}</div></div>`};
       let msg='';
@@ -111,7 +111,7 @@ function create(ctx,roster,set){
         :t("{p} hit {o}'s thorn! {p} loses a tile.",{p:esc(name(G.res.by)),o:esc(name(G.res.owner))});
       const tl=G.phase==='place'||G.phase==='turn'||G.phase==='bid'||(G.phase==='flip'&&!G.autoAt);
       return`<div class="topline"><span class="pill" style="font-size:18px">${t('Round {n}',{n:G.round})}</span><span class="pill" style="font-size:18px">${t('{n} tiles on the table',{n:total()})}</span><span class="sp"></span>${tl?ctx.clock():''}</div>
-        <div class="stage" style="gap:18px"><div class="banner ${G.phase==='result'?'pop':''}" style="${G.res&&!G.res.ok?'background:#c0392b;border-color:#c0392b':''}">${msg}${G.res&&G.res.out?' '+t('{p} is out of tiles!',{p:esc(name(G.res.by))}):''}</div>
+        <div class="stage" style="gap:18px">${G.phase!=='place'?`<div class="bidrow"><div class="bidbox"><small>${t('Tiles on the table')}</small><b>${total()}</b></div><div class="bidbox hi ${G.hi?'':'none'}"><small>${t('Highest bid')}</small><b>${G.hi||'–'}</b>${G.bidder?`<span>${esc(name(G.bidder))}</span>`:''}</div>${G.phase==='flip'||G.phase==='result'?`<div class="bidbox"><small>${t('Flipped')}</small><b>${G.flips.length} / ${G.need}</b></div>`:''}</div>`:''}<div class="banner ${G.phase==='result'?'pop':''}" style="${G.res&&!G.res.ok?'background:#c0392b;border-color:#c0392b':''}">${msg}${G.res&&G.res.out?' '+t('{p} is out of tiles!',{p:esc(name(G.res.by))}):''}</div>
         <div class="tseats">${G.order.map(seat).join('')}</div>
         ${G.phase==='result'?`<button class="pri bigbtn" id="next">${t(finished()?'See final scores':'Next round')}</button>`:''}</div>`;
     },
@@ -153,7 +153,7 @@ const phone={
   render(S,api,el){
     const mine=`<div class="card" style="display:grid;gap:8px"><h2 style="margin:0">${t('Your pot')}</h2>
       <div class="tstack big">${S.stack&&S.stack.length?S.stack.map(k=>tileHTML(k,'',S.me.color)).join(''):`<span class="muted">${t('Nothing placed yet')}</span>`}</div>
-      <div class="muted">${t('In your hand: {r} petals, {t} thorn',{r:S.hand?S.hand.r:0,t:S.hand?S.hand.t:0})} · ${'★'.repeat(S.pts)}${'☆'.repeat(2-S.pts)}</div></div>`;
+      ${S.v==='turn'||S.v==='bid'?`<div class="pstats"><span>${t('Tiles on the table')}<b>${S.total}</b></span><span>${t('Highest bid')}<b>${S.hi||'–'}</b></span></div>`:''}<div class="muted">${t('In your hand: {r} petals, {t} thorn',{r:S.hand?S.hand.r:0,t:S.hand?S.hand.t:0})} · ${'★'.repeat(S.pts)}${'☆'.repeat(2-S.pts)}</div></div>`;
     const addBtns=()=>`<div class="row2"><button class="wide" data-place="r" ${S.hand.r?'':'disabled'}>${tileHTML('r','',S.me.color)} ${t('Add a petal')}</button><button class="wide" data-place="t" ${S.hand.t?'':'disabled'}>${tileHTML('t','',S.me.color)} ${t('Add the thorn')}</button></div>`;
     const bidSel=min=>`<div class="row2"><select id="bn" style="font-size:20px;min-height:52px">${Array.from({length:Math.max(0,S.total-min+1)},(_,i)=>min+i).map(n=>`<option>${n}</option>`).join('')}</select><button class="pri wide" id="bid">${t('Bid')}</button></div>`;
     if(S.v==='out'){el.innerHTML=`<div class="center"><h1>${t("You're out of tiles")}</h1><p class="muted">${t('Watch the TV and enjoy the chaos.')}</p></div>`;return}

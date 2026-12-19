@@ -209,3 +209,4 @@ Object.assign(I18N,{
 'Peck':'Picotear','Shoo!':'¡Fuera!','Shoo the pigeon next to yours. A player is out (+3 for you). A real pigeon just flaps off, and everyone saw where you are.':'Espanta a la paloma junto a la tuya. Si es un jugador, queda fuera (+3 para ti). Si es una paloma de verdad, sale volando y todos vieron dónde estás.',
 'Round length':'Duración de la ronda','Pigeons in the square':'Palomas en la plaza'
 });
+Object.assign(I18N,{'Tiles placed':'Fichas puestas','Tiles on the table':'Fichas en la mesa','Highest bid':'Apuesta más alta','Flipped':'Volteadas'});

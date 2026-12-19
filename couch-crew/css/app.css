@@ -334,3 +334,14 @@ button .pt{width:56px;height:56px;vertical-align:middle;margin:4px 6px 4px 0}
 #pzsb{gap:6px}#pzsb .chip{font-size:16px;padding:3px 10px 3px 3px}#pzsb .chip i{width:26px;height:26px}
 .joy{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:6px auto;border-radius:50%;background:radial-gradient(circle,var(--g-soft) 0 60%,#fff 61%);border:4px solid var(--g);touch-action:none}
 .joy .knob{position:absolute;left:50%;top:50%;width:34%;height:34%;margin:-17% 0 0 -17%;border-radius:50%;background:var(--g);box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.tseat{position:relative}
+.tcount{position:absolute;top:-14px;right:-14px;width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 28px var(--f-fun);box-shadow:0 3px 8px rgba(0,0,0,.25);border:3px solid #fff}
+.bidrow{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.bidbox{display:grid;justify-items:center;background:var(--surface);border:3px solid var(--line);border-radius:18px;padding:8px 26px;min-width:170px}
+.bidbox small{font-weight:700;color:var(--ink-3);font-size:18px;text-transform:uppercase;letter-spacing:1px}
+.bidbox b{font:700 64px/1 var(--f-fun);color:var(--ink)}
+.bidbox span{font-weight:700;font-size:20px;color:var(--g)}
+.bidbox.hi{border-color:#e8a23a;background:#fff4dc}.bidbox.hi b{color:#b8700f}
+.bidbox.none{opacity:.6}
+.pstats{display:flex;gap:10px}.pstats span{flex:1;display:grid;justify-items:center;background:var(--g-soft);border-radius:12px;padding:6px;font-weight:700;font-size:14px;color:var(--ink-3)}
+.pstats b{font:700 34px/1.1 var(--f-fun);color:var(--ink)}
