@@ -77,6 +77,8 @@ function shapes(size,pat){
   if(pat==='full')return[R.flatMap(r=>R.map(c=>idx(r,c)))];
   return[...rows,...cols,d1,d2];
 }
+// funny call-outs for a false claim ({p} = player, {c} = BINGO! or ¡Lotería!)
+const ROASTS=['{p} yelled {c} with a card full of wishful thinking!','Nice try, {p}. The numbers don\'t lie… but you do!','{p} called it early. Confidence: 100%. Accuracy: 0%.','Somebody check {p}\'s glasses!','{p} is playing a totally different game than the rest of us.','Breaking news: {p} is not a winner. Not even close.','{p} just invented brand new numbers. Bold move.','The judges have reviewed the tape. {p}: DENIED.','{p}, that was a lovely {c}. Too bad it was fake.','Everyone point and laugh at {p}. Gently.'];
 const PATNAME={line:'Any line',corners:'Four corners',x:'Big X',center:'Middle square',full:'Full card'};
 
 function makeGame(kind){
@@ -88,7 +90,7 @@ function makeGame(kind){
     const out=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++)out.push(r===2&&c===2?0:cols[c][r]);return out;
   }
   function create(ctx,roster,set){
-    const G={round:0,rounds:+set.rounds,phase:'play',score:{},cards:{},marks:{},calls:[],calledSet:new Set(),paused:false,nextAt:0,lock:{},winners:[],winCells:{},flash:''};
+    const G={round:0,rounds:+set.rounds,phase:'play',score:{},cards:{},marks:{},calls:[],calledSet:new Set(),paused:false,nextAt:0,lock:{},winners:[],winCells:{},flash:'',fix:{},flashUntil:0,ri:Math.floor(Math.random()*10)};
     roster.forEach(id=>G.score[id]=0);
     const P=ctx.P,ids=()=>roster.filter(id=>P(id)),name=id=>P(id)?P(id).name:'?';
     const nCards=+set.cards||1,speed=(+set.speed||7)*1000,auto=set.auto==='on',voice=set.voice!=='off';
@@ -107,7 +109,7 @@ function makeGame(kind){
     }
     function call(){
       if(G.phase!=='play'||!order.length)return;
-      const v=order.shift();G.calls.push(v);G.calledSet.add(v);G.flash='';
+      const v=order.shift();G.calls.push(v);G.calledSet.add(v);
       if(auto)ids().forEach(id=>G.cards[id].forEach((c,k)=>c.forEach((x,i)=>{if(x===v&&i!==FREE)G.marks[id][k].add(i)})));
       SND.pop();
       if(LOT){const c=DECK[v];say('',[[c[1].en,'en'],[c[1].es,'es']])}else say(BL[Math.floor((v-1)/15)]+', '+v);
@@ -124,7 +126,13 @@ function makeGame(kind){
       if(G.lock[p.id]&&Date.now()<G.lock[p.id])return;
       if(G.winners.includes(p.id))return;
       const w=winOf(p.id);
-      if(!w){G.lock[p.id]=Date.now()+8000;G.flash=t('False alarm from {p}! Keep playing.',{p:esc(name(p.id))});SND.buzz();ctx.draw();ctx.pushOne(p);return}
+      if(!w){G.lock[p.id]=Date.now()+8000;
+        // call them out, then wipe every mark that isn't on a called number
+        const line=ROASTS[G.ri++%ROASTS.length];
+        G.flash=t(line,{p:`<b style="color:${P(p.id).color}">${esc(name(p.id))}</b>`,c:CLAIM});G.flashUntil=Date.now()+6500;
+        let wiped=0;G.cards[p.id].forEach((c,k)=>{const m=G.marks[p.id][k];[...m].forEach(i=>{if(i!==FREE&&!G.calledSet.has(c[i])){m.delete(i);wiped++}})});
+        G.fix[p.id]=(G.fix[p.id]||0)+1;G.wiped=wiped;
+        SND.buzz();say(t(line,{p:name(p.id),c:CLAIM}));ctx.draw();ctx.pushOne(p);return}
       G.winners.push(p.id);G.winCells[p.id]=w;
       if(G.phase==='play'){G.phase='grace';G.graceEnd=Date.now()+1500;say(CLAIM);SND.drum()}
       ctx.draw();ctx.push();
@@ -149,6 +157,7 @@ function makeGame(kind){
       tick(){
         if(G.phase==='play'&&!G.paused&&G.nextAt&&Date.now()>=G.nextAt)call();
         else if(G.phase==='grace'&&Date.now()>=G.graceEnd)endRound();
+        if(G.flash&&Date.now()>=G.flashUntil){G.flash='';ctx.draw()}
         // a soft countdown bar to the next call
         const b=document.querySelector('.nextbar i');if(b&&G.phase==='play'&&G.nextAt&&!G.paused)b.style.width=Math.max(0,Math.min(100,100*(1-(G.nextAt-Date.now())/speed)))+'%';
       },
@@ -165,7 +174,7 @@ function makeGame(kind){
             <button class="pri bigbtn" id="next">${t(G.round>=G.rounds?'See final scores':'Next round')}</button>`:''}</div>`;
         }
         const chips=ids().map(id=>{const a=away(id);return ctx.chip(P(id),a<=1?'turn':'',a===1?` <em>${t('needs 1!')}</em>`:a===0?` <em>${t('has it!')}</em>`:'')}).join('');
-        const flash=G.flash?`<div class="toast" style="position:static;transform:none">${G.flash}</div>`:'';
+        const flash=G.flash?`<div class="callout pop"><span>🚨 ${t('FALSE ALARM!')} 🚨</span>${G.flash}</div>`:'';
         if(LOT){
           const c=last!=null?DECK[last]:null;
           return`${head}<div class="lgrid"><div class="stage" style="gap:14px">
@@ -197,7 +206,7 @@ function makeGame(kind){
         if(G.phase==='won'||G.phase==='grace')return{...base,v:'won',k:G.round+G.phase,winners:G.winners.map(name),iwon:G.winners.includes(me),score:G.score[me]||0,last:G.round>=G.rounds};
         if(!G.cards[me])return{...base,v:'wait',k:''};
         return{...base,v:'play',k:String(G.round),cards:G.cards[me],marks:G.marks[me].map(s=>[...s]),calls:G.calls,auto,pattern:set.pattern,
-          lock:G.lock[me]&&G.lock[me]>Date.now()?G.lock[me]-Date.now():0,bk:G.calls.length+':'+G.marks[me].reduce((a,m)=>a+m.size,0)};
+          lock:G.lock[me]&&G.lock[me]>Date.now()?G.lock[me]-Date.now():0,bk:G.calls.length+':'+G.marks[me].reduce((a,m)=>a+m.size,0),fix:G.fix[me]||0};
       }
     };
   }
@@ -211,18 +220,18 @@ function makeGame(kind){
           <div class="pill" style="font-size:22px">${t(S.score===1?'1 win':'{n} wins',{n:S.score})}</div><p class="muted">${t('Eyes on the TV!')}</p>
           ${S.me.vip&&S.v==='won'&&S.k.endsWith('won')?`<button class="pri wide" id="nx">${t(S.last?'See final scores':'Next round')}</button>`:''}</div>`;
         const n=el.querySelector('#nx');if(n)n.onclick=()=>{n.disabled=true;api.send({a:'next'})};return}
-      api.mem.marks=S.marks.map(a=>new Set(a));
+      api.mem.marks=S.marks.map(a=>new Set(a));api.mem.fix=S.fix;
       el.innerHTML=`<div class="callbox" id="cb"></div>
         <div class="pcards">${S.cards.map((c,k)=>LOT
           ?`<div class="tabla">${c.map((x,i)=>`<button class="tc" data-k="${k}" data-i="${i}">${tile(x)}</button>`).join('')}</div>`
           :`<div class="bcard">${[...BL].map(l=>`<div class="bh">${l}</div>`).join('')}${c.map((x,i)=>`<button class="bc" data-k="${k}" data-i="${i}" ${i===FREE?'disabled':''}>${i===FREE?'★':x}</button>`).join('')}</div>`).join('')}</div>
         <div class="muted" style="text-align:center">${S.auto?t('Your card marks itself. Just watch for a win!'):t('Tap a square to mark it. Tap again to clear it.')} ${t('Win with: {w}',{w:t(PATNAME[S.pattern]||PATNAME.line)})}</div>
-        <button class="pri wide claim" id="claim">${esc(CLAIM)}</button><div class="err" id="cerr" hidden></div>`;
+        <div class="err" id="cerr" hidden></div><button class="pri wide claim" id="claim">${esc(CLAIM)}</button>`;
       el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(S.auto)return;const k=+b.dataset.k,i=+b.dataset.i;if(i===FREE)return;const m=api.mem.marks[k];const on=!m.has(i);on?m.add(i):m.delete(i);api.send({a:'mark',k,i,on});paint(el,api,api.S)});
       el.querySelector('#claim').onclick=()=>{api.send({a:'claim'});const b=el.querySelector('#claim');b.disabled=true;setTimeout(()=>{if(b.isConnected&&!api.mem.lockUntil)b.disabled=false},2500)};
       paint(el,api,S);
     },
-    update(S,api,el){if(S.v!=='play')return;if(S.auto)api.mem.marks=S.marks.map(a=>new Set(a));paint(el,api,S)}
+    update(S,api,el){if(S.v!=='play')return;if(S.auto||S.fix!==api.mem.fix){api.mem.marks=S.marks.map(a=>new Set(a));if(S.fix!==api.mem.fix)api.mem.called=true;api.mem.fix=S.fix}paint(el,api,S)}
   };
   function paint(el,api,S){
     const last=S.calls[S.calls.length-1],cb=el.querySelector('#cb');
@@ -234,8 +243,8 @@ function makeGame(kind){
       b.classList.toggle('miss',!LOT&&i!==FREE&&!m.has(i)&&false)});
     const e=el.querySelector('#cerr'),c=el.querySelector('#claim');
     if(S.lock>0){api.mem.lockUntil=Date.now()+S.lock;}
-    if(api.mem.lockUntil&&Date.now()<api.mem.lockUntil){e.hidden=false;e.textContent=t('Not yet! Check your card. You can try again in a few seconds.');c.disabled=true;
-      clearTimeout(api.mem.lt);api.mem.lt=setTimeout(()=>{api.mem.lockUntil=0;if(c.isConnected){c.disabled=false;e.hidden=true}},api.mem.lockUntil-Date.now())}
+    if(api.mem.lockUntil&&Date.now()<api.mem.lockUntil){e.hidden=false;e.textContent=api.mem.called?t('Called out on the TV! Your marks on numbers that were never called got wiped.'):t('Not yet! Check your card. You can try again in a few seconds.');c.disabled=true;
+      clearTimeout(api.mem.lt);api.mem.lt=setTimeout(()=>{api.mem.lockUntil=0;api.mem.called=false;if(c.isConnected){c.disabled=false;e.hidden=true}},api.mem.lockUntil-Date.now())}
   }
 
   const settings=[

@@ -276,3 +276,8 @@ textarea{height:auto;padding:10px 14px;resize:none}
 .pcards{display:grid;gap:14px}
 .claim{min-height:64px!important;font:700 30px var(--f-fun)!important;background:var(--g)!important;border-color:var(--g)!important;letter-spacing:1px}
 @media (max-width:900px){.bgrid,.lgrid{grid-template-columns:1fr}}
+
+.callout{background:#c0392b;color:#fff;border-radius:16px;padding:14px 24px;font:600 clamp(22px,2.2vw,36px)/1.25 var(--f-fun);max-width:900px;box-shadow:0 10px 30px rgba(192,57,43,.35);animation:pop .45s cubic-bezier(.2,1.4,.4,1) both,shake .5s .45s 2}
+.callout span{display:block;font-size:.7em;letter-spacing:2px;opacity:.9}
+.callout b{color:#fff!important;text-decoration:underline wavy #f4c542}
+@keyframes shake{25%{transform:translateX(-8px) rotate(-1deg)}75%{transform:translateX(8px) rotate(1deg)}}

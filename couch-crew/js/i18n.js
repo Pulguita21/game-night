@@ -147,3 +147,16 @@ Object.assign(I18N,{
 'Waiting for the first call…':'Esperando el primer canto…','Card {n}':'Carta {n}','Ball {n}':'Bola {n}','Not yet! Check your card. You can try again in a few seconds.':'¡Todavía no! Revisa tu cartón. Puedes intentarlo otra vez en unos segundos.',
 'Bingo champion':'Campeón del Bingo','Lotería champion':'Campeón de la Lotería'
 });
+Object.assign(I18N,{
+'FALSE ALARM!':'¡FALSA ALARMA!','Called out on the TV! Your marks on numbers that were never called got wiped.':'¡Te balconearon en la tele! Se borraron tus marcas en lo que no ha salido.',
+'{p} yelled {c} with a card full of wishful thinking!':'¡{p} gritó {c} con un cartón lleno de puras ilusiones!',
+"Nice try, {p}. The numbers don't lie… but you do!":'Buen intento, {p}. Los números no mienten… ¡pero tú sí!',
+'{p} called it early. Confidence: 100%. Accuracy: 0%.':'{p} cantó antes de tiempo. Confianza: 100%. Puntería: 0%.',
+"Somebody check {p}'s glasses!":'¡Que alguien revise los lentes de {p}!',
+'{p} is playing a totally different game than the rest of us.':'{p} está jugando un juego totalmente distinto al de los demás.',
+'Breaking news: {p} is not a winner. Not even close.':'Última hora: {p} no ganó. Ni de cerca.',
+'{p} just invented brand new numbers. Bold move.':'{p} acaba de inventar números nuevos. Qué valiente.',
+'The judges have reviewed the tape. {p}: DENIED.':'Los jueces revisaron la repetición. {p}: RECHAZADO.',
+'{p}, that was a lovely {c}. Too bad it was fake.':'{p}, qué bonito {c}. Lástima que era falso.',
+'Everyone point and laugh at {p}. Gently.':'Todos señalen y ríanse de {p}. Con cariño.'
+});
