@@ -79,6 +79,7 @@ function shapes(size,pat){
 }
 // funny call-outs for a false claim ({p} = player, {c} = BINGO! or ¡Lotería!)
 const ROASTS=['{p} yelled {c} with a card full of wishful thinking!','Nice try, {p}. The numbers don\'t lie… but you do!','{p} called it early. Confidence: 100%. Accuracy: 0%.','Somebody check {p}\'s glasses!','{p} is playing a totally different game than the rest of us.','Breaking news: {p} is not a winner. Not even close.','{p} just invented brand new numbers. Bold move.','The judges have reviewed the tape. {p}: DENIED.','{p}, that was a lovely {c}. Too bad it was fake.','Everyone point and laugh at {p}. Gently.'];
+const ROASTS_L=['{p} put beans on cards that haven\'t even been drawn yet!','{p}\'s beans are confiscated. Back to the pot!','{p} shouted {c} with a board full of daydreams.','Abuela saw that, {p}. Abuela is very disappointed.','{p} is playing Lotería from the future, apparently.','Somebody hide the beans from {p}!','{p}, those beans are for the board, not for your imagination.','The deck has spoken: {p} did NOT win.'];
 const PATNAME={line:'Any line',corners:'Four corners',x:'Big X',center:'Middle square',full:'Full card'};
 
 function makeGame(kind){
@@ -128,7 +129,7 @@ function makeGame(kind){
       const w=winOf(p.id);
       if(!w){G.lock[p.id]=Date.now()+8000;
         // call them out, then wipe every mark that isn't on a called number
-        const line=ROASTS[G.ri++%ROASTS.length];
+        const RL=LOT?ROASTS_L:ROASTS,line=RL[G.ri++%RL.length];
         G.flash=t(line,{p:`<b style="color:${P(p.id).color}">${esc(name(p.id))}</b>`,c:CLAIM});G.flashUntil=Date.now()+6500;
         let wiped=0;G.cards[p.id].forEach((c,k)=>{const m=G.marks[p.id][k];[...m].forEach(i=>{if(i!==FREE&&!G.calledSet.has(c[i])){m.delete(i);wiped++}})});
         G.fix[p.id]=(G.fix[p.id]||0)+1;G.wiped=wiped;
@@ -174,7 +175,7 @@ function makeGame(kind){
             <button class="pri bigbtn" id="next">${t(G.round>=G.rounds?'See final scores':'Next round')}</button>`:''}</div>`;
         }
         const chips=ids().map(id=>{const a=away(id);return ctx.chip(P(id),a<=1?'turn':'',a===1?` <em>${t('needs 1!')}</em>`:a===0?` <em>${t('has it!')}</em>`:'')}).join('');
-        const flash=G.flash?`<div class="callout pop"><span>🚨 ${t('FALSE ALARM!')} 🚨</span>${G.flash}</div>`:'';
+        const flash=G.flash?`<div class="callwrap"><div class="callout pop"><span>🚨 ${t('FALSE ALARM!')} 🚨</span>${G.flash}</div></div>`:'';
         if(LOT){
           const c=last!=null?DECK[last]:null;
           return`${head}<div class="lgrid"><div class="stage" style="gap:14px">

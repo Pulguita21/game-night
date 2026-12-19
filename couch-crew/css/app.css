@@ -281,3 +281,6 @@ textarea{height:auto;padding:10px 14px;resize:none}
 .callout span{display:block;font-size:.7em;letter-spacing:2px;opacity:.9}
 .callout b{color:#fff!important;text-decoration:underline wavy #f4c542}
 @keyframes shake{25%{transform:translateX(-8px) rotate(-1deg)}75%{transform:translateX(8px) rotate(1deg)}}
+
+.callwrap{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:30;background:rgba(0,0,0,.18)}
+.callwrap .callout{font-size:clamp(30px,3.2vw,54px);padding:26px 40px;text-align:center}

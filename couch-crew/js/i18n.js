@@ -160,3 +160,13 @@ Object.assign(I18N,{
 '{p}, that was a lovely {c}. Too bad it was fake.':'{p}, qué bonito {c}. Lástima que era falso.',
 'Everyone point and laugh at {p}. Gently.':'Todos señalen y ríanse de {p}. Con cariño.'
 });
+Object.assign(I18N,{
+"{p} put beans on cards that haven't even been drawn yet!":'¡{p} puso frijoles en cartas que ni han salido!',
+"{p}'s beans are confiscated. Back to the pot!":'Los frijoles de {p} quedan confiscados. ¡De vuelta a la olla!',
+'{p} shouted {c} with a board full of daydreams.':'{p} gritó {c} con una tabla llena de sueños.',
+'Abuela saw that, {p}. Abuela is very disappointed.':'La abuela lo vio, {p}. La abuela está muy decepcionada.',
+'{p} is playing Lotería from the future, apparently.':'Parece que {p} juega a la Lotería del futuro.',
+'Somebody hide the beans from {p}!':'¡Que alguien le esconda los frijoles a {p}!',
+'{p}, those beans are for the board, not for your imagination.':'{p}, los frijoles son para la tabla, no para tu imaginación.',
+'The deck has spoken: {p} did NOT win.':'La baraja ha hablado: {p} NO ganó.'
+});
