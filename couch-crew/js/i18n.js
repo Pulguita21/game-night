@@ -131,3 +131,19 @@ Object.assign(I18N,{
 '+ Add a bot':'+ Añadir un bot','Remove bots':'Quitar bots',"Bots sit out {g}: it's a game you play by talking.":'Los bots no juegan a {g}: es un juego de hablar.',
 'Bots are computer players for when you are short on people. They follow simple rules, use no AI and never go online.':'Los bots son jugadores de la computadora para cuando faltan personas. Siguen reglas simples, no usan IA y nunca se conectan a internet.',
 });
+// Bingo + Lotería
+Object.assign(I18N,{
+'The TV calls the balls. First to fill a line wins!':'La tele canta las bolas. ¡El primero en llenar una línea gana!',
+'Picture bingo: the TV sings the cards, you mark your board.':'Bingo con dibujos: la tele canta las cartas y tú marcas tu tabla.',
+'Any line':'Cualquier línea','Four corners':'Cuatro esquinas','Big X':'X grande','Middle square':'Cuadro del centro','Full card':'Cartón lleno',
+'Win with':'Se gana con','Win with: {w}':'Se gana con: {w}','Time between calls':'Tiempo entre cantos','5 sec':'5 s','8 sec':'8 s','12 sec':'12 s',
+'Cards per player':'Cartones por jugador','Boards per player':'Tablas por jugador','Mark for me':'Marcar por mí','Caller voice':'Voz del gritón','1 round':'1 ronda',
+'Yes: phones mark called squares by themselves, so nobody misses one. No: players tap to mark, like the real game.':'Sí: los teléfonos marcan solos lo que se canta, así nadie se pierde nada. No: cada jugador toca para marcar, como en el juego de verdad.',
+'Pause':'Pausa','Resume calling':'Seguir cantando','Call next now':'Cantar la siguiente ya','Winners: {p}':'Ganadores: {p}','{p} wins the round!':'¡{p} gana la ronda!',
+'1 win':'1 victoria','{n} wins':'{n} victorias','needs 1!':'¡le falta 1!','has it!':'¡ya la tiene!','False alarm from {p}! Keep playing.':'¡Falsa alarma de {p}! Sigan jugando.',
+'Get your beans ready…':'Preparen sus frijoles…','{n} of {m} cards called':'{n} de {m} cartas cantadas','Already called':'Ya salieron','Eyes down…':'Atentos…',
+'{n} of {m} balls called':'{n} de {m} bolas cantadas','Next round soon…':'La siguiente ronda empieza pronto…','You won the round!':'¡Ganaste la ronda!',
+'Your card marks itself. Just watch for a win!':'Tu cartón se marca solo. ¡Solo espera a ganar!','Tap a square to mark it. Tap again to clear it.':'Toca una casilla para marcarla. Tócala otra vez para quitarla.',
+'Waiting for the first call…':'Esperando el primer canto…','Card {n}':'Carta {n}','Ball {n}':'Bola {n}','Not yet! Check your card. You can try again in a few seconds.':'¡Todavía no! Revisa tu cartón. Puedes intentarlo otra vez en unos segundos.',
+'Bingo champion':'Campeón del Bingo','Lotería champion':'Campeón de la Lotería'
+});

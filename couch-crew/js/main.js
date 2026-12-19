@@ -110,7 +110,7 @@ function host(){
     if(H.phase!=='game'||!inst)return;const g=GAMES[H.gid];if(!g.bot)return;
     H.players.forEach(p=>{if(!p.bot||!H.roster.includes(p.id))return;
       let S;try{S=stateFor(p)}catch(e){return}if(!S||!S.v)return;
-      const k=S.v+':'+S.k+':'+(S.err||'');if(p._k===k)return;
+      const k=S.v+':'+S.k+':'+(S.err||'')+':'+(S.bk||'');if(p._k===k)return;
       if(!p._at||p._pk!==k){p._pk=k;p._at=Date.now()+1200+Math.random()*2600;return}
       if(Date.now()<p._at)return;
       p._k=k;p._at=0;let d=null;try{d=g.bot(S,p)}catch(e){}
