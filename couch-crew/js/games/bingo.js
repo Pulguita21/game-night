@@ -61,7 +61,7 @@ const DECK=[
 ];
 const HUES=[8,28,45,95,150,175,200,220,265,300,330,350];
 const tile=(i,cls='')=>{const c=DECK[i],h=HUES[i%HUES.length];
-  return`<div class="lcard ${cls}" style="--h:${h}"><span class="ln">${i+1}</span><span class="le">${c[0]}</span><span class="lt">${esc(L(c[1]))}</span></div>`};
+  return`<div class="lcard ${cls}" style="--h:${h}"><span class="ln">${i+1}</span><span class="le">${c[0]}</span><span class="lt">${esc(c[1].en)}<small>${esc(c[1].es)}</small></span></div>`};
 const BL='BINGO';
 const ballName=n=>BL[Math.floor((n-1)/15)]+' '+n;
 const ball=(n,cls='')=>`<span class="bball ${cls}" style="--h:${[350,25,140,205,275][Math.floor((n-1)/15)]}"><b>${BL[Math.floor((n-1)/15)]}</b>${n}</span>`;
@@ -165,7 +165,7 @@ function makeGame(kind){
         if(LOT){
           const c=last!=null?DECK[last]:null;
           return`${head}<div class="lgrid"><div class="stage" style="gap:14px">
-            ${c?`<div class="pop" data-k="${G.calls.length}">${tile(last,'huge')}</div><div class="big" style="font-style:italic">“${esc(L(c[2]))}”</div><h2 style="margin:0">${esc(L(c[1]))} · <span class="muted">${esc(LANG==='es'?c[1].en:c[1].es)}</span></h2>`:`<h1>${t('Get your beans ready…')}</h1>`}
+            ${c?`<div class="pop" data-k="${G.calls.length}">${tile(last,'huge')}</div><div class="big" style="font-style:italic">“${esc(L(c[2]))}”</div>`:`<h1>${t('Get your beans ready…')}</h1>`}
             <div class="nextbar"><i></i></div><div class="muted" style="font-size:20px">${t('{n} of {m} cards called',{n:G.calls.length,m:POOL})}</div>${flash}</div>
             <aside class="side"><h2 style="margin:0 0 8px">${t('Already called')}</h2><div class="lmini">${G.calls.slice().reverse().map(i=>tile(i,'mini')).join('')}</div></aside></div>
             <div class="chips" style="justify-content:center">${chips}</div>`;
@@ -223,7 +223,7 @@ function makeGame(kind){
   function paint(el,api,S){
     const last=S.calls[S.calls.length-1],cb=el.querySelector('#cb');
     if(cb&&cb.dataset.n!==String(S.calls.length)){cb.dataset.n=String(S.calls.length);
-      cb.innerHTML=last==null?`<b>${t('Waiting for the first call…')}</b>`:LOT?`${tile(last,'mid')}<div><small class="muted">${t('Card {n}',{n:S.calls.length})}</small><b>${esc(L(DECK[last][1]))}</b></div>`:`${ball(last)}<div><small class="muted">${t('Ball {n}',{n:S.calls.length})}</small><b>${ballName(last)}</b></div>`;
+      cb.innerHTML=last==null?`<b>${t('Waiting for the first call…')}</b>`:LOT?`${tile(last,'mid')}<div><small class="muted">${t('Card {n}',{n:S.calls.length})}</small><b>${esc(DECK[last][1].en)}</b><span class="muted" style="font:700 18px var(--f-fun)">${esc(DECK[last][1].es)}</span></div>`:`${ball(last)}<div><small class="muted">${t('Ball {n}',{n:S.calls.length})}</small><b>${ballName(last)}</b></div>`;
       if(last!=null)cb.classList.remove('pop'),void cb.offsetWidth,cb.classList.add('pop')}
     const called=new Set(S.calls);
     el.querySelectorAll('[data-i]').forEach(b=>{const k=+b.dataset.k,i=+b.dataset.i;const m=api.mem.marks[k];b.classList.toggle('on',i===FREE||m.has(i));

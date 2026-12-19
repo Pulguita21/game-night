@@ -258,6 +258,7 @@ textarea{height:auto;padding:10px 14px;resize:none}
 .lcard .ln{position:absolute;top:3px;left:5px;font:700 12px var(--f-fun);color:hsl(var(--h) 55% 30%)}
 .lcard .le{font-size:clamp(22px,7vw,40px);line-height:1;padding-top:10%}
 .lcard .lt{width:100%;text-align:center;background:hsl(var(--h) 55% 34%);color:#fff;font:700 clamp(9px,2.6vw,13px)/1.2 var(--f-fun);padding:3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcard .lt small{display:block;font-size:.85em;opacity:.85;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .lcard.huge{width:min(clamp(180px,17vw,280px),34vh);border-width:6px;border-radius:14px}
 .lcard.huge .le{font-size:min(clamp(80px,8vw,140px),16vh)}.lcard.huge .lt{font-size:clamp(20px,1.8vw,30px);padding:8px}.lcard.huge .ln{font-size:22px;top:8px;left:12px}
 .lcard.mid{width:56px}.lcard.mid .le{font-size:26px}.lcard.mid .lt{font-size:8px}.lcard.mid .ln{display:none}
