@@ -210,3 +210,27 @@ Object.assign(I18N,{
 'Round length':'Duración de la ronda','Pigeons in the square':'Palomas en la plaza'
 });
 Object.assign(I18N,{'Tiles placed':'Fichas puestas','Tiles on the table':'Fichas en la mesa','Highest bid':'Apuesta más alta','Flipped':'Volteadas'});
+Object.assign(I18N,{
+'Write slips, then describe, act and one-word them across three rounds.':'Escriban papelitos y luego descríbanlos, actúenlos y díganlos en una palabra en tres rondas.',
+'Sun':'Sol','Moon':'Luna','{t} team':'Equipo {t}','{t} team wins!':'¡Gana el equipo {t}!',"It's a tie!":'¡Es un empate!','{a} to {b}':'{a} a {b}','{n} guessed':'{n} adivinados',
+'Describe it':'Descríbelo','Act it out':'Actúalo','One word':'Una palabra',
+'Say anything except the words on the slip.':'Di lo que sea menos las palabras del papelito.','No talking! Act it out.':'¡Sin hablar! Actúalo.','Say only ONE word per slip.':'Di solo UNA palabra por papelito.',
+'Round {n} of 3':'Ronda {n} de 3','{n} slips left in the hat':'Quedan {n} papelitos en el sombrero',
+'Write {n} secret slips on your phone. English, Spanish or both!':'Escriban {n} papelitos secretos en su teléfono. ¡En inglés, español o los dos!',
+'{n} of {m} players done':'{n} de {m} jugadores listos','Shuffle teams':'Revolver equipos','Start now':'Empezar ya','Start':'Empezar',
+'{t} team: {p} gives the clues. {p}, tap Start on your phone!':'Equipo {t}: {p} da las pistas. {p}, ¡toca Empezar en tu teléfono!',
+'({s}s left from last round)':'(le quedan {s}s de la ronda pasada)','Skip this player':'Saltar a este jugador',
+'{p} is giving clues. {t} team, guess out loud!':'{p} da las pistas. Equipo {t}, ¡adivinen en voz alta!',
+'Guessed slips show up here.':'Aquí salen los papelitos adivinados.','All three rounds done!':'¡Se acabaron las tres rondas!',
+'You are on the {t} team':'Estás en el equipo {t}','Your slips are in the hat!':'¡Tus papelitos están en el sombrero!','Waiting for everyone else…':'Esperando a los demás…',
+'Change my slips':'Cambiar mis papelitos','Write {n} slips':'Escribe {n} papelitos',
+'A person, place, thing or action everyone would know. English, Spanish or both!':'Una persona, lugar, cosa o acción que todos conozcan. ¡En inglés, español o los dos!',
+'Slip {n}':'Papelito {n}','Need an idea?':'¿Necesitas una idea?','Put them in the hat':'Echarlos al sombrero','🎲 gives you an idea in both languages.':'🎲 te da una idea en los dos idiomas.',
+"You're giving the clues!":'¡Tú das las pistas!',"Hold your phone so your team can't see it.":'Sostén el teléfono para que tu equipo no lo vea.',
+'You have {s}s left from last round.':'Te quedan {s}s de la ronda pasada.',
+'Get ready to guess! {p} gives the clues.':'¡Prepárate para adivinar! {p} da las pistas.','{t} team is up. {p} gives the clues.':'Le toca al equipo {t}. {p} da las pistas.',
+'Get your team to say:':'Haz que tu equipo diga:','Got it!':'¡Lo adivinaron!','Skip':'Saltar','{n} so far':'{n} hasta ahora',
+'Guess out loud!':'¡Adivina en voz alta!','{p} is giving clues. {n} so far.':'{p} da las pistas. {n} hasta ahora.',
+'{p} is trying to get:':'{p} quiere que adivinen:','Shh! Make sure they follow the round rule.':'¡Shh! Asegúrate de que sigan la regla de la ronda.',
+'Sent!':'¡Enviado!','Slips per player':'Papelitos por jugador','Turn length':'Duración del turno','Skips per turn':'Saltos por turno','None':'Ninguno','Unlimited':'Sin límite',
+'How many times the clue-giver can put a slip back and draw another during one turn.':'Cuántas veces quien da las pistas puede devolver un papelito y sacar otro en un turno.'});

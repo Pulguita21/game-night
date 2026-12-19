@@ -345,3 +345,31 @@ button .pt{width:56px;height:56px;vertical-align:middle;margin:4px 6px 4px 0}
 .bidbox.none{opacity:.6}
 .pstats{display:flex;gap:10px}.pstats span{flex:1;display:grid;justify-items:center;background:var(--g-soft);border-radius:12px;padding:6px;font-weight:700;font-size:14px;color:var(--ink-3)}
 .pstats b{font:700 34px/1.1 var(--f-fun);color:var(--ink)}
+/* Pass the Hat */
+.hlay{display:grid;grid-template-columns:minmax(180px,260px) 1fr minmax(180px,260px);gap:22px;align-items:start;flex:1;width:100%;margin-top:12px}
+.hteam{display:grid;gap:10px;justify-items:center;text-align:center;border-radius:16px;padding:14px;border:3px solid var(--tc);background:color-mix(in srgb,var(--tc) 12%,var(--surface));transition:transform .3s}
+.hteam.on{transform:scale(1.04);box-shadow:0 0 0 6px color-mix(in srgb,var(--tc) 30%,transparent)}
+.hthead{display:grid;justify-items:center;font:700 22px var(--f-fun);color:var(--tc)}
+.hthead b{font:700 72px/1 var(--f-fun);color:var(--tc)}
+.hteam .chips{flex-direction:column;align-items:stretch}
+.hcenter{display:grid;gap:18px;justify-items:center;text-align:center}
+.hhat{width:min(340px,60%);height:auto}
+.hcount{font:600 26px var(--f-fun)}
+.hrule{display:grid;justify-items:center;gap:2px;background:var(--surface);border:3px solid #d9480f;border-radius:18px;padding:10px 28px}
+.hrule small{font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink-3)}
+.hrule b{font:700 44px/1.1 var(--f-fun);color:#d9480f}
+.hrule span{font-weight:600;font-size:20px}
+.hrule.big{padding:18px 40px}.hrule.big b{font-size:72px}
+.hrule.sm{padding:8px 12px;border-width:2px}.hrule.sm b{font-size:28px}.hrule.sm span{font-size:15px}
+.hgot,.hlist{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:900px}
+.hslip{background:#fffbe8;border:2px solid #e2d49a;border-radius:6px;padding:6px 14px;font:600 22px var(--f-fun);color:#333;box-shadow:0 2px 4px rgba(0,0,0,.12)}
+.hlist .hslip{font-size:17px}
+.card.hphead{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px}.hphead span{font-weight:700;white-space:nowrap}
+.hin input{font-size:18px}.hin .hid{flex:0 0 56px;font-size:24px;padding:0}
+.hcard{background:#fffbe8;border:3px solid #e2d49a;border-radius:16px;padding:22px 14px;text-align:center;display:grid;gap:6px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.hcard small{font-weight:700;color:#8a7a3a}.hcard b{font:700 38px/1.15 var(--f-fun);color:#222;overflow-wrap:anywhere}
+.hcard.other{opacity:.9}.hcard.other b{font-size:30px}
+.ph .hbig{min-height:84px;font-size:28px}
+@media (max-width:900px){.hlay{grid-template-columns:1fr}}
+.ph .hmsg{font-size:26px;line-height:1.15}
+.g-hat{--g:#d9480f;--g-soft:#fde4d6}
