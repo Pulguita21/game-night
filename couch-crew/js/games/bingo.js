@@ -94,7 +94,11 @@ function makeGame(kind){
     const nCards=+set.cards||1,speed=(+set.speed||7)*1000,auto=set.auto==='on',voice=set.voice!=='off';
     const SH=shapes(SIZE,set.pattern);
     let order=[];
-    function say(txt){if(!voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=LANG==='es'?'es-MX':'en-US';u.rate=LOT?1:.95;speechSynthesis.speak(u)}catch(e){}}
+    // speak one or more [text,lang] parts in a row, each with its own language voice
+    function say(txt,parts){if(!voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();
+      const vs=speechSynthesis.getVoices();
+      (parts||[[txt,LANG]]).forEach(([x,l])=>{const u=new SpeechSynthesisUtterance(x);u.lang=l==='es'?'es-MX':'en-US';
+        const v=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)})}catch(e){}}
     function newRound(){
       G.round++;G.phase='play';G.calls=[];G.calledSet=new Set();G.winners=[];G.winCells={};G.lock={};G.paused=false;G.flash='';
       order=shuffle(LOT?[...Array(54).keys()]:[...Array(75).keys()].map(x=>x+1));
@@ -106,7 +110,7 @@ function makeGame(kind){
       const v=order.shift();G.calls.push(v);G.calledSet.add(v);G.flash='';
       if(auto)ids().forEach(id=>G.cards[id].forEach((c,k)=>c.forEach((x,i)=>{if(x===v&&i!==FREE)G.marks[id][k].add(i)})));
       SND.pop();
-      if(LOT){const c=DECK[v];say(L(c[2])+' '+L(c[1]))}else say(BL[Math.floor((v-1)/15)]+', '+v);
+      if(LOT){const c=DECK[v];say('',[[c[1].en,'en'],[c[1].es,'es']])}else say(BL[Math.floor((v-1)/15)]+', '+v);
       G.nextAt=Date.now()+speed;
       if(!order.length)G.nextAt=0;
       ctx.draw();ctx.push();
