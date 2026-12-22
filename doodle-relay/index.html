@@ -860,7 +860,7 @@ function host(){
     $('#again').onclick=()=>startGame();
     $('#lobby').onclick=()=>{SND.stopMusic();G.phase='lobby';G.players=G.players.filter(p=>p.connected);fixVip();viewLobby();pushAll()};
   }
-  function showFinal(){G.phase='final';viewFinal();pushAll()}
+  function showFinal(){{const r=ranked(),top=r.length?sc(r[0].id):0;dispatchEvent(new CustomEvent('gn-result',{detail:{g:'doodle-relay',players:r.map(p=>({id:p.id,name:p.name,bot:!!p.bot,rank:1+r.filter(q=>sc(q.id)>sc(p.id)).length,win:sc(p.id)===top}))}}));}G.phase='final';viewFinal();pushAll()}
   function nextRoundOrFinal(){if(G.round<G.rounds){G.round++;startRound()}else showFinal()}
 
   /* ----- per-player state ----- */

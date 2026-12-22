@@ -772,6 +772,7 @@ function host(){
     const order=[...r.karts].sort((a,b)=>a.place-b.place);
     r.results=order.map((k,i)=>({pid:k.pid,ch:k.ch,name:k.bot?RACERS[k.ch].n:k.name,bot:k.bot,place:i+1,time:k.fin?k.time:null,pts:POINTS[i]||0}));
     if(G.cup)for(const x of r.results)G.cup.pts[x.pid]=(G.cup.pts[x.pid]||0)+x.pts;
+    if(!G.cup||G.cup.i+1>=G.cup.list.length){const v=x=>G.cup?G.cup.pts[x.pid]||0:-x.place,R=r.results;dispatchEvent(new CustomEvent('gn-result',{detail:{g:'sofa-speedway',players:R.map(x=>({id:x.pid,name:x.name,bot:!!x.bot,rank:1+R.filter(y=>v(y)>v(x)).length,win:!R.some(y=>v(y)>v(x))}))}}));}
     setTimeout(()=>{G.phase='results';render();pushAll()},2500);
   }
   function viewResults(){

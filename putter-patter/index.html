@@ -883,7 +883,12 @@ function host(){
     $('#nx').onclick=nextHole;
     cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
   }
-  function finalScores(){cancelAnimationFrame(raf);G.phase='final';render();pushAll();SND.stopMusic();SND.fan()}
+  function finalScores(){
+    if(G.phase==='final')return;
+    cancelAnimationFrame(raf);G.phase='final';render();pushAll();SND.stopMusic();SND.fan();
+    // Game Night tournament and family scoreboard listen for this on the TV page
+    try{dispatchEvent(new CustomEvent('gn-result',{detail:{g:'putter-patter',players:ranking().map(({g,place})=>({id:g.pid,name:g.name,rank:place,win:place===1,bot:!!g.bot}))}}))}catch(e){}
+  }
   function viewFinal(){
     const rk=ranking(),win=rk.filter(r=>r.place===1).map(r=>r.g.name),pod=rk.slice(0,3);
     const names=win.length>1?win.slice(0,-1).join(', ')+' & '+win[win.length-1]:win[0];

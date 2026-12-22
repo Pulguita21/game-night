@@ -769,6 +769,7 @@ function host(){
     if(top&&top.net>0){flash(`${top.name} +${fmt(top.net)}`,top.color);SND.fanfare();if(!G.best||top.net>G.best.net)G.best={name:top.name,net:top.net}}
     else if(ps.some(p=>p.net<0)){flash('House wins','#d8473a');SND.bad()}else if(ps.length)flash('Push','#7a8884');
     ps.forEach(p=>{if(p.net>0)say(`${p.name} won ${fmt(p.net)}`)});
+    dispatchEvent(new CustomEvent('gn-round',{detail:{g:'casino-'+G.game,players:ps.map(p=>({id:p.id,name:p.name,bot:!!p.bot,net:p.net}))}}));
     saveBank();render();pushAll();
   }
   setInterval(()=>{

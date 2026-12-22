@@ -902,7 +902,7 @@ function host(){
     const cx=$('#cx');if(cx)cx.onclick=()=>{G.showCheat=false;render()};
     const en=$('#end');if(en)en.onclick=()=>{const now=Date.now();if(now-(en.arm||G.endArm||0)>4000){G.endArm=now;notice('Press "End game" again to finish and show the final standings.');return}endGame()};
   }
-  function endGame(){clearTimeout(G.between);clearTimeout(G.runout);document.querySelectorAll('.flash,#notice').forEach(x=>x.remove());G.phase='final';G.H=null;render();pushAll()}
+  function endGame(){if(G.handNo>0){const r=G.players.filter(p=>!p.gone||p.chips>0),v=p=>p.chips-G.set.chips*(1+(p.rebuys||0));dispatchEvent(new CustomEvent('gn-result',{detail:{g:'poker-night',players:r.map(p=>({id:p.id,name:p.name,bot:!!p.bot,rank:1+r.filter(q=>v(q)>v(p)).length,win:!r.some(q=>v(q)>v(p))}))}}));}clearTimeout(G.between);clearTimeout(G.runout);document.querySelectorAll('.flash,#notice').forEach(x=>x.remove());G.phase='final';G.H=null;render();pushAll()}
   const av=p=>`<i class="av" style="background:${p.color}">${esc((p.name[0]||'?').toUpperCase())}</i>`;
   function viewLobby(){
     const ps=G.players.filter(p=>!p.gone),on=ps.filter(p=>p.connected).length;

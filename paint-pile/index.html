@@ -576,6 +576,7 @@ function host(){
     let gain=0;G.order.forEach(id=>{const q=P(id);if(q&&q!==w)gain+=q.hand.reduce((s,c)=>s+pts(c),0)});
     w.score=(w.score||0)+gain;G.winner={id:w.id,name:w.name,gain};
     G.matchOver=!G.set.target||w.score>=G.set.target;
+    if(G.matchOver){const r=G.order.map(P).filter(Boolean),v=p=>G.set.target?p.score||0:p===w?1:0;dispatchEvent(new CustomEvent('gn-result',{detail:{g:'paint-pile',players:r.map(p=>({id:p.id,name:p.name,bot:!!p.bot,rank:1+r.filter(q=>v(q)>v(p)).length,win:p===w}))}}));}
     say(`${w.name} went out and scores ${gain}`);
     SND.fanfare();viewOver();pushAll();
   }
