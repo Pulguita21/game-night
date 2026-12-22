@@ -234,3 +234,18 @@ Object.assign(I18N,{
 '{p} is trying to get:':'{p} quiere que adivinen:','Shh! Make sure they follow the round rule.':'¡Shh! Asegúrate de que sigan la regla de la ronda.',
 'Sent!':'¡Enviado!','Slips per player':'Papelitos por jugador','Turn length':'Duración del turno','Skips per turn':'Saltos por turno','None':'Ninguno','Unlimited':'Sin límite',
 'How many times the clue-giver can put a slip back and draw another during one turn.':'Cuántas veces quien da las pistas puede devolver un papelito y sacar otro en un turno.'});
+Object.assign(I18N,{
+'Two teams guess what the crowd said. Questions and answers in English and Spanish at the same time.':'Dos equipos adivinan lo que dijo la gente. Preguntas y respuestas en inglés y español al mismo tiempo.',
+'Lime':'Limón','Chili':'Chile','Team {t}':'Equipo {t}','Team {t} wins!':'¡Gana el Equipo {t}!','Round {n} of {m}':'Ronda {n} de {m}','Double points!':'¡Puntos dobles!',
+'Face-off!':'¡Cara a cara!','vs':'contra','Type an answer on your phone. The higher answer wins control.':'Escriban una respuesta en su teléfono. La respuesta más alta gana el control.',
+"Team {t}'s board. {p} is answering.":'Tablero del Equipo {t}. Responde {p}.',
+'3 strikes! Team {t}, talk it over: {p} gets one guess to steal the points.':'¡3 taches! Equipo {t}, platíquenlo: {p} tiene un intento para robar los puntos.',
+'Team {t} wins the round: +{n}':'El Equipo {t} gana la ronda: +{n}','Game over!':'¡Fin del juego!','(already up there)':'(ya está en el tablero)',
+'Should that count? Click the answer it matches.':'¿Debe contar? Haz clic en la respuesta que corresponde.','Round points':'Puntos de la ronda',
+'See results':'Ver resultados','Next round':'Siguiente ronda','(time ran out)':'(se acabó el tiempo)',
+'Face-off! Your answer:':'¡Cara a cara! Tu respuesta:',"Your team's steal guess:":'El intento de robo de tu equipo:','Your turn! Your answer:':'¡Te toca! Tu respuesta:',
+'English or Spanish':'En inglés o español','Send':'Enviar','Face-off: {p}':'Cara a cara: {p}','{p} is answering. Help out loud!':'Responde {p}. ¡Ayúdale en voz alta!',
+'Listen in. If they get 3 strikes, your team can steal!':'Escucha. Si tienen 3 taches, ¡tu equipo puede robar!',
+"Steal! Talk it over. {p} types your team's answer.":'¡A robar! Platíquenlo. {p} escribe la respuesta del equipo.',
+'3 strikes! The other team is trying to steal.':'¡3 taches! El otro equipo intenta robar.','Team {t} wins the round!':'¡El Equipo {t} gana la ronda!',
+'No points this round.':'Nadie gana puntos esta ronda.','Answer time':'Tiempo para responder','Double points last round':'Puntos dobles en la última ronda'});

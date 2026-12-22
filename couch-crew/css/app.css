@@ -373,3 +373,34 @@ button .pt{width:56px;height:56px;vertical-align:middle;margin:4px 6px 4px 0}
 @media (max-width:900px){.hlay{grid-template-columns:1fr}}
 .ph .hmsg{font-size:26px;line-height:1.15}
 .g-hat{--g:#d9480f;--g-soft:#fde4d6}
+/* Poll Party */
+.g-poll{--g:#1d3f8f;--g-soft:#dfe6f7}
+.pq{display:grid;gap:4px;text-align:center;background:#1d3f8f;color:#fff;border-radius:16px;padding:14px 26px;max-width:900px}
+.pq b{font:700 34px/1.15 var(--f-fun)}.pq span{font-size:24px;font-weight:600;color:#f4c542}
+.pq.ph1{padding:12px}.pq.ph1 b{font-size:22px}
+.pboard{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto);gap:10px;background:#1d3f8f;padding:12px;border-radius:16px;width:min(900px,100%)}
+.ptile{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:76px;border-radius:10px;background:linear-gradient(#2f62cf,#2451b0);border:3px solid #f4c542;color:#fff;padding:6px 14px;font:inherit;text-align:left;cursor:default}
+.ptile i{font:700 40px var(--f-fun);font-style:normal;margin:auto;color:#f4c542}
+.ptile.open{background:#fff;color:#1d3f8f}
+.ptile.late{background:#eef1f8;color:#7a86a8}
+.ptile .pa{display:grid;font:700 26px/1.1 var(--f-fun)}.ptile .pa small{font:600 19px var(--f-body,inherit);color:#c25a00}
+.ptile.late .pa small{color:#9aa}
+.ptile b{font:700 36px var(--f-fun);background:#1d3f8f;color:#fff;border-radius:8px;padding:2px 10px;min-width:58px;text-align:center}
+.ptile.late b{background:#9aa6c4}
+button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-offset:2px}
+.prow{display:flex;align-items:center;gap:24px}
+.ppot{display:grid;justify-items:center;background:var(--surface);border:3px solid #1d3f8f;border-radius:14px;padding:4px 22px}
+.ppot small{font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink-3)}.ppot b{font:700 44px/1 var(--f-fun);color:#1d3f8f}
+.pstrikes{display:flex;gap:8px}.pstrikes span{font:700 44px/1 var(--f-fun);color:#d0d4de;border:3px solid #d0d4de;border-radius:10px;width:62px;text-align:center}
+.pstrikes span.on{color:#fff;background:#d8473a;border-color:#d8473a}
+.psaid{font:600 26px var(--f-fun);padding:6px 18px;border-radius:12px;background:var(--surface);border:2px solid var(--line)}
+.psaid small{font-size:.7em;color:var(--ink-3)}.psaid.ok{border-color:#3aa64a;color:#23742f}.psaid.no{border-color:#d8473a;color:#b33}.psaid.dup{color:var(--ink-3)}
+.pbigx{font:700 min(26vw,260px)/1 var(--f-fun);color:#d8473a;text-shadow:0 6px 0 #fff,0 10px 24px rgba(0,0,0,.35);letter-spacing:.05em}
+.pboard.sm{gap:6px;padding:6px;border-radius:12px}.pboard.sm .ptile{min-height:46px;padding:4px 8px;border-width:2px}
+.pboard.sm .ptile i{font-size:22px}.pboard.sm .pa{font-size:15px}.pboard.sm b{font-size:18px;min-width:34px;padding:1px 6px}
+.prow.sm{justify-content:space-between;gap:10px;font-weight:700}.pstrikes.sm span{font-size:22px;width:36px;border-width:2px}
+.psaid.sm{font-size:18px;padding:4px 12px}
+.g-poll .hcenter{gap:12px}.g-poll .hlay{margin-top:4px}
+.pq b{font-size:30px}.pq span{font-size:21px}.pq{padding:10px 22px}
+.ptile{min-height:64px}.ptile .pa{font-size:24px}.ptile .pa small{font-size:18px}
+.ppot b{font-size:38px}.pstrikes span{font-size:38px;width:54px}
