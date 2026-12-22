@@ -49,12 +49,20 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 @media(max-width:900px){.lobby{grid-template-columns:minmax(0,1fr)}}
 .hero h1{font-size:clamp(36px,4.2vw,70px);line-height:1;margin:0 0 10px;color:var(--accent)}
 .hero p{font-size:clamp(16px,1.3vw,22px);color:var(--ink-2);margin:0 0 16px;max-width:40em}
-.kits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.kits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
 .kits button{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:16px;border:2px solid var(--line);background:var(--surface);text-align:left}
 .kits button canvas{width:100%;aspect-ratio:16/9;border-radius:10px;display:block}
 .kits button b{font:800 clamp(16px,1.3vw,22px)/1 var(--f-fun);padding:4px 4px 0}
 .kits button span{font-size:13px;color:var(--ink-3);font-weight:400;padding:0 4px}
 .kits button .best{color:var(--gold);font-weight:700;padding:0 4px 4px}
+.kits button{position:relative}
+.kits button.lock{opacity:.6;cursor:not-allowed}.kits button.lock canvas{filter:grayscale(1) brightness(.8)}
+.kits .lk{position:absolute;left:8px;right:8px;top:8px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;font-size:44px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.kits .lk small{font:800 18px/1.2 var(--f-fun)}.kits b small{font-size:.75em;color:var(--ink-3)}
+.modes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.modes button{font:800 20px/1 var(--f-fun);padding:10px 18px;border-radius:999px}
+.modes button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}.modes .muted{font-size:15px}
+.storybar{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;background:var(--accent-soft);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:16px}.storybar b{color:var(--gold);font-size:18px}
+.storyres{display:flex;flex-direction:column;gap:6px;font-size:20px;margin:6px 0 10px}.storyres .won{font-size:30px;color:var(--gold)}.storyres .unl{font-size:22px;color:var(--accent)}
 .kits button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 8px 24px rgba(0,0,0,.08)}
 @media(max-width:700px){.kits{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .joinbox{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,1.8vw,26px);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.06)}
@@ -116,7 +124,6 @@ table.tb{width:100%;border-collapse:collapse;font-size:clamp(16px,1.3vw,22px)}
 .tb .face{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;margin-right:8px;font-size:18px;vertical-align:middle}
 dialog{border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);max-width:min(700px,94vw);padding:22px 24px}
 dialog::backdrop{background:rgba(0,0,0,.45)}
-dialog#how{max-width:min(1100px,96vw);max-height:90vh;overflow:auto}.howcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}.howcol[lang=es]{border-left:2px solid var(--line);padding-left:24px}@media (max-width:700px){.howcol[lang=es]{border-left:0;padding-left:0;border-top:2px solid var(--line);margin-top:10px;padding-top:6px}}
 dialog h2{margin:0 0 8px;font:800 30px/1 var(--f-fun)}
 dialog h3{margin:14px 0 4px;font:800 20px/1 var(--f-fun);color:var(--accent)}
 dialog ul{padding-left:1.2em;margin:8px 0}dialog li{margin:6px 0}
@@ -124,6 +131,7 @@ dialog ul{padding-left:1.2em;margin:8px 0}dialog li{margin:6px 0}
 .recs div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
 
 .recs .emo{font-size:22px;line-height:1}
+dialog#how{max-width:min(1100px,96vw);max-height:90vh;overflow:auto}.howcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}.howcol[lang=es]{border-left:2px solid var(--line);padding-left:24px}@media (max-width:700px){.howcol[lang=es]{border-left:0;padding-left:0;border-top:2px solid var(--line);margin-top:10px;padding-top:6px}}
 
 /* ---------- Phone ---------- */
 .ph{min-height:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -220,6 +228,22 @@ const ES={
  'Throw':'Lanzar','Nice catch!':'¡Buena atrapada!','Splash!':'¡Al agua!','Lost!':'¡Se perdió!','In the pot!':'¡A la olla!','Grab to pick it up':'Agarra para recogerlo',
  'Press Throw to toss it across':'Toca Lanzar para aventarlo al otro lado',"Plates can't be thrown":'Los platos no se lanzan','Tip':'Propina','Kitchens':'Cocinas',
  'Canyon Crossing':'Cruce del Cañón','River Market':'Mercado del Río','One rope bridge over a deep canyon, one chef at a time':'Un puente de cuerda sobre un cañón profundo, un cocinero a la vez',
+ 'Grand Banquet':'Gran Banquete','The final feast: every dish, two narrow bridges over the moat':'El festín final: todos los platillos y dos puentes angostos sobre el foso',
+ 'Ways to play':'Formas de jugar',
+ '<b>Story</b>: start at the Picnic Pavilion. Your stars add up and open the next kitchen, all the way to the Grand Banquet. Beat the Banquet to win the story.':'<b>Historia</b>: empiecen en el Kiosco del Parque. Sus estrellas se suman y abren la siguiente cocina, hasta llegar al Gran Banquete. Ganen el Banquete para terminar la historia.',
+ '<b>Free play</b>: every kitchen is open. Play any one just for fun and try to beat your best score.':'<b>Juego libre</b>: todas las cocinas están abiertas. Jueguen cualquiera por diversión y traten de superar su récord.',
+ 'Story':'Historia','Free play':'Juego libre','Level':'Nivel','Story stars':'Estrellas de historia','Need':'Faltan','to unlock':'para desbloquear',
+ 'Earn stars to open the next kitchen, all the way to the Grand Banquet.':'Ganen estrellas para abrir la siguiente cocina, hasta llegar al Gran Banquete.',
+ 'Every kitchen is open. Play any one and beat your best score.':'Todas las cocinas están abiertas. Jueguen cualquiera y superen su récord.',
+ 'New kitchen unlocked:':'Nueva cocina desbloqueada:','Next level':'Siguiente nivel','more stars to unlock the next kitchen':'estrellas más para desbloquear la siguiente cocina',
+ 'You beat the story! The Grand Banquet was a hit.':'¡Terminaron la historia! El Gran Banquete fue un éxito.','Story complete':'Historia completa','Locked':'Bloqueada',
+ "Your crew's first job: lunch in the park. Learn the ropes!":'El primer trabajo del equipo: comida en el parque. ¡Aprendan lo básico!',
+ 'Word got around. Now feed a busy street from a food truck.':'Se corrió la voz. Ahora alimenten una calle llena desde un camión de comida.',
+ 'The ferry hired you. The kitchen is split in two, so pass food across.':'El ferry los contrató. La cocina está dividida en dos, así que pasen la comida de un lado al otro.',
+ 'A grill on the ice. Watch your step!':'Una parrilla sobre el hielo. ¡Cuidado al caminar!',
+ 'A camp by the canyon. Only one chef fits on the rope bridge.':'Un campamento junto al cañón. Solo cabe un cocinero en el puente de cuerda.',
+ 'The river market. There is no way across, so throw the food!':'El mercado del río. No hay forma de cruzar, ¡así que lancen la comida!',
+ 'The Grand Banquet! The royal hall wants every dish. Cook your best.':'¡El Gran Banquete! El salón real quiere todos los platillos. Den lo mejor de sí.',
  'No way across the river. Throw the food to the other side!':'No hay forma de cruzar el río. ¡Lancen la comida al otro lado!',
  '<b>Throw</b> tosses the food in your hands (not plates). It lands on the first counter it hits, drops into a pot that wants it, or a teammate with empty hands catches it. Food that falls in the river or canyon is gone.':'<b>Lanzar</b> avienta la comida que tienes en las manos (los platos no). Cae en el primer mostrador que toca, entra a una olla que la necesite, o la atrapa un compañero con las manos vacías. La comida que cae al río o al cañón se pierde.',
  'Don\'t leave pots and pans too long or the food burns and catches fire. Hold <b>Chop</b> at a burning pot to put it out. Wrong things go in the 🗑️ trash.':'No dejes las ollas y sartenes mucho tiempo o la comida se quema y se prende. Mantén <b>Picar</b> frente a una olla en llamas para apagarla. Lo que no sirve va a la basura 🗑️.',
@@ -281,70 +305,90 @@ const RECIPES={
 const KITCHENS=[
  {n:'Picnic Pavilion',stars:1.1,d:'Salads and tomato soup in the park',menu:['salad','soup_tomato'],
   th:{out:'#8fcf6a',out2:'#7dbd58',f1:'#e9cf9f',f2:'#dfc08c',ct:'#9c6236',top:'#d49a62',floor:'plank'},deco:['🌼','🌷','🌳'],
-  map:["##LL#TT#XXX#SS##",
-       "#..............#",
-       "#..1........2..W",
+  map:["#LL###TT########",
        "#..............W",
-       "P....######....#",
-       "P..............#",
-       "#..3........4..R",
-       "#..............#",
-       "################"]},
+       "X..1...##...2..W",
+       "X......SS......#",
+       "#..XX......##..#",
+       "#..##..3.4.##..#",
+       "#......SS......#",
+       "R......##......#",
+       "###PP###########"]},
  {n:'Food Truck',stars:1.5,d:'Burgers to go on a busy street',menu:['burger','burger_l','burger_c'],
   th:{out:'#5d6266',out2:'#53585c',f1:'#d5dce0',f2:'#c7d0d5',ct:'#6c7984',top:'#b5c1ca',floor:'diamond'},deco:['🚗','🚕','🛵'],
   map:["                ",
        " ##KK#BB#LLCC## ",
-       " X............W ",
-       " X..1......2..W ",
-       " #...######...# ",
-       " P..3......4..R ",
-       " P............# ",
-       " ###GGG###X#### ",
+       " P............W ",
+       " P..1###XX##2.W ",
+       " #...##GGG##..# ",
+       " R..3.......4.# ",
+       " #............# ",
+       " ####X####X#### ",
        "                "]},
  {n:'Ferry Galley',stars:0.75,d:'Three soups, a kitchen split down the middle',menu:['soup_tomato','soup_onion','soup_mushroom'],
   th:{out:'#3d8fc9',out2:'#3482bb',f1:'#eef3f8',f2:'#c9d7e6',ct:'#2f4a66',top:'#5e84ab',floor:'check'},deco:['🐟','🌊','⛵'],
-  map:["################",
-       "#..............S",
-       "T.......#......S",
-       "O...1...#...2..S",
-       "M.......#......W",
-       "X.......#......W",
-       "X...3...#...4..P",
-       "X..............R",
+  map:["##TT#OO#MM##SSS#",
+       "#..............#",
+       "#..1...#....2..W",
+       "X..XX..#..SS...W",
+       "X..XX..#..SS...P",
+       "#..##..#..##...P",
+       "#..3...#....4..R",
+       "#..............#",
        "################"]},
  {n:'Glacier Grill',stars:0.8,d:'Slippery ice floor and a mixed menu',menu:['salad','soup_mushroom','burger_l','burger_c'],ice:true,
   th:{out:'#eef6fb',out2:'#dfeef8',f1:'#d4ecf8',f2:'#c3e3f4',ct:'#4f83a8',top:'#97c3e0',floor:'ice'},deco:['❄️','🐧','🏔️'],
-  map:["##TT#LL#XX#MM###",
-       "#..............#",
-       "B..1........2..W",
-       "B.....####.....W",
-       "#.....####.....#",
-       "C..............R",
-       "K..3........4..#",
-       "#..............P",
-       "###SS##GG##XX###"]},
+  map:["##TT#LL#MM#BB###",
+       "#..............W",
+       "C..1........2..W",
+       "C...XX####XX...#",
+       "K...SS#GG#PP...#",
+       "K..............R",
+       "#..3...##...4..#",
+       "#......##......#",
+       "################"]},
  {n:'Canyon Crossing',stars:.85,d:'One rope bridge over a deep canyon, one chef at a time',menu:['burger','burger_l','salad'],
   th:{out:'#6b4a33',out2:'#5f412c',f1:'#c99a68',f2:'#bb8b5a',ct:'#6e4426',top:'#a9713f',floor:'stone',gap:'chasm'},deco:['💎','🪨','🔦'],
-  map:["#KKBLT#~~#GGG#P#",
+  map:["#KK#BB#~~#GG##P#",
        "X......~~......W",
-       "X..1...~~...2..W",
-       "X......~~......#",
+       "X.1.XX.~~.GG.2.W",
+       "#...##.~~.##...#",
        "#......==......#",
-       "#......~~......R",
-       "#..3...~~...4..P",
-       "#......~~......#",
-       "#######~~#######"]},
+       "#...XX.~~.PP...R",
+       "#.3.##.~~.##.4.#",
+       "X......~~......W",
+       "##LL#TT~~#####P#"]},
  {n:'River Market',stars:1,split:true,d:'No way across the river. Throw the food to the other side!',menu:['soup_tomato','soup_onion','salad'],
   th:{out:'#7cc05a',out2:'#70b450',f1:'#f1e3c9',f2:'#e4d0ae',ct:'#8b5a32',top:'#c99158',floor:'plank',gap:'water'},deco:['🌿','🦆','🌻'],
   map:["#TTOLL#~~#SSS#P#",
        "X......~~......W",
-       "X..1...~~...2..W",
-       "X......~~#.....#",
-       "#......~~#.....#",
-       "#......~~#.....R",
-       "#..3...~~#..4..P",
+       "X.1.XX.~~#..2..W",
+       "#...##.~~#.SS..#",
+       "#......~~#.PP..#",
+       "#...TO.~~#.....R",
+       "#.3.##.~~#...4.P",
        "#......~~......#",
-       "#######~~#######"]}];
+       "#######~~#######"]},
+ {n:'Grand Banquet',stars:.8,finale:true,d:'The final feast: every dish, two narrow bridges over the moat',menu:['salad','soup_tomato','burger_l','burger_c'],
+  th:{out:'#3a6fa8',out2:'#33639a',f1:'#f3e6cf',f2:'#dcc093',ct:'#7a2633',top:'#b8434f',floor:'check',gap:'water'},deco:['👑','🕯️','🏰'],
+  map:["#TTLLC#~~#SSGGP#",
+       "X......~~......W",
+       "X.1....==....2.W",
+       "#..XX#.~~.#SS..#",
+       "#..##..~~..GG..P",
+       "#..KB#.~~.#PP..R",
+       "#.3....==....4.#",
+       "#......~~......#",
+       "####R##~~#######"]}];
+/* Story mode: play the kitchens in order; total stars unlock the next one */
+const STORY={need:[0,1,3,5,7,9,12],lines:[
+ 'Your crew\'s first job: lunch in the park. Learn the ropes!',
+ 'Word got around. Now feed a busy street from a food truck.',
+ 'The ferry hired you. The kitchen is split in two, so pass food across.',
+ 'A grill on the ice. Watch your step!',
+ 'A camp by the canyon. Only one chef fits on the rope bridge.',
+ 'The river market. There is no way across, so throw the food!',
+ 'The Grand Banquet! The royal hall wants every dish. Cook your best.']};
 const TILE=100,GW=16,GH=9,W=GW*TILE,H=GH*TILE;
 const isWalk=c=>c==='.'||c==='='||c==='H'||(c>='1'&&c<='9');
 const isGap=c=>c==='~';
@@ -564,6 +608,8 @@ function howHTML(){
    ${li(['The TV shows one kitchen. Everyone cooks together as one team, and each phone is a controller.','Move with the joystick. <b>Grab</b> picks up and puts down. Hold <b>Chop</b> at a chopping board. <b>Dash</b> gives a quick burst of speed.','<b>Throw</b> tosses the food in your hands (not plates). It lands on the first counter it hits, drops into a pot that wants it, or a teammate with empty hands catches it. Food that falls in the river or canyon is gone.','Orders appear at the top of the TV. Serve them at the 🛎️ window before their timer runs out. Faster serving earns a bigger tip.'])}
    <h3>${t('Cooking')}</h3>
    ${li(['Take food from a crate, chop it on a board (🔪), then put it on a plate.','Soups: put 3 chopped veggies of the same kind in a pot. When it\'s done, bring a plate to the pot to scoop it.','Burgers: chop meat into a patty, fry it in a pan (🍳), then add a bun and the toppings on a plate.','Don\'t leave pots and pans too long or the food burns and catches fire. Hold <b>Chop</b> at a burning pot to put it out. Wrong things go in the 🗑️ trash.','Serve orders from left to right to grow the <b>tip bonus</b> (up to ×4). A missed order resets it.'])}
+   <h3>${t('Ways to play')}</h3>
+   ${li(['<b>Story</b>: start at the Picnic Pavilion. Your stars add up and open the next kitchen, all the way to the Grand Banquet. Beat the Banquet to win the story.','<b>Free play</b>: every kitchen is open. Play any one just for fun and try to beat your best score.'])}
    <h3>${t('Kitchens')}</h3>
    ${li(['Canyon Crossing has one narrow rope bridge. Only one chef fits on it, so plan who crosses, or throw food over the canyon.','River Market has no way across. One side has the food and chopping boards, the other side cooks and serves, so throw everything over the river. It needs at least 2 chefs, so a computer chef joins if you\'re alone.'])}
    <h3>${t('Recipes')}</h3>
@@ -710,6 +756,11 @@ function host(){
   const setTheme=v=>{document.documentElement.className=v||''};
   const vip=()=>G.players.find(p=>p.connected);
   const best=i=>+(store.get('pp-best-'+i)||0);
+  G.mode=store.get('pp-mode')==='free'?'free':'story';
+  const storyStars=()=>{let a=[];try{a=JSON.parse(store.get('pp-story')||'[]')}catch(e){}return KITCHENS.map((k,i)=>Math.max(0,Math.min(3,+a[i]||0)))};
+  const storyTotal=()=>storyStars().reduce((a,b)=>a+b,0);
+  const unlocked=(i,tot=storyTotal())=>i<KITCHENS.length&&tot>=STORY.need[i];
+  if(G.mode==='story'&&!unlocked(G.kit))G.kit=0;
   const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
   /* ----- phone state ----- */
@@ -738,13 +789,19 @@ function host(){
   const face=(ch,cls='face')=>`<span class="${cls} emo" style="background:${CHEFS[ch].c}33">${CHEFS[ch].e}</span>`;
   const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
   function viewLobby(){
-    const ps=G.players,on=ps.filter(p=>p.connected).length;
+    const ps=G.players,on=ps.filter(p=>p.connected).length,st=storyStars(),tot=st.reduce((a,b)=>a+b,0);
+    if(G.mode==='story'&&!unlocked(G.kit,tot))G.kit=0;
     const sel=(id,vals,cur)=>`<select id="${id}">${vals.map(([v,n])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${t(n)}</option>`).join('')}</select>`;
     shell(`<div class="lobby"><section class="hero">
       <h1 class="fun">${t('Cook together. Panic together.')}</h1>
       <p>${t('The kitchen is on the TV and your phone is the controller. Chop, cook, plate and serve the orders as one team before the clock runs out.')}</p>
-      <h2 style="margin:0 0 8px;font-size:18px;color:var(--ink-3)">${t('Pick a kitchen')}</h2>
-      <div class="kits" id="kits">${KITCHENS.map((k,i)=>{const b=best(i);const bs=+(store.get('pp-bests-'+i)||0);return `<button data-k="${i}" aria-pressed="${i===G.kit}"><canvas width="320" height="180"></canvas><b>${t(k.n)}</b><span>${t(k.d)}</span><span class="best">${b?starsTxt(bs)+' '+t('Best')+' '+b:'&nbsp;'}</span></button>`}).join('')}</div>
+      <div class="modes" id="modes"><button data-m="story" aria-pressed="${G.mode==='story'}">📖 ${t('Story')}</button><button data-m="free" aria-pressed="${G.mode==='free'}">🎯 ${t('Free play')}</button>
+        <span class="muted">${G.mode==='story'?t('Earn stars to open the next kitchen, all the way to the Grand Banquet.'):t('Every kitchen is open. Play any one and beat your best score.')}</span></div>
+      ${G.mode==='story'?`<div class="storybar"><b>${t('Story stars')}: ★ ${tot} / ${KITCHENS.length*3}</b><span>${t('Level')} ${G.kit+1}: ${t(STORY.lines[G.kit])}</span></div>`:''}
+      <div class="kits" id="kits">${KITCHENS.map((k,i)=>{
+        if(G.mode==='story'){const ss=st[i],lock=!unlocked(i,tot);
+          return `<button data-k="${i}" aria-pressed="${i===G.kit}" ${lock?'disabled class="lock"':''}${k.finale?' data-fin="1"':''}><canvas width="320" height="180"></canvas>${lock?`<i class="lk">🔒<small>${t('Need')} ★ ${STORY.need[i]}</small></i>`:''}<b><small>${t('Level')} ${i+1} · </small>${t(k.n)}</b><span>${t(k.d)}</span><span class="best">${lock?t('Locked'):starsTxt(ss)}</span></button>`}
+        const b=best(i);const bs=+(store.get('pp-bests-'+i)||0);return `<button data-k="${i}" aria-pressed="${i===G.kit}"${k.finale?' data-fin="1"':''}><canvas width="320" height="180"></canvas><b>${t(k.n)}</b><span>${t(k.d)}</span><span class="best">${b?starsTxt(bs)+' '+t('Best')+' '+b:'&nbsp;'}</span></button>`}).join('')}</div>
       <h2 style="margin:0 0 8px;font-size:18px;color:var(--ink-3)">${t('Chefs')} (${ps.length}/${MAXP})</h2>
       <div class="chips">${ps.length?ps.map(p=>`<span class="chip ${p.connected?'':'off'}">${face(p.ch)}${esc(p.name)} <small>${CHEFS[p.ch].n}</small><button data-kick="${p.id}" aria-label="${t('Remove')} ${esc(p.name)}">✕</button></span>`).join(''):`<span class="muted" style="font-size:20px">${t('Waiting for phones to join…')}</span>`}</div>
       <div class="settings">
@@ -760,7 +817,8 @@ function host(){
       <div class="muted">${t('or open the link and enter code')}</div><div class="code fun">${G.code}</div><div class="url">${esc(joinURL())}</div></aside></div>`);
     document.querySelectorAll('#kits canvas').forEach((c,i)=>drawStatic(KITCHENS[i],c.getContext('2d'),c.width/W));
     try{const q=qrcode(0,'M');q.addData(joinURL());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('#qr').textContent='QR unavailable'}
-    $('#kits').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;G.kit=+b.dataset.k;store.set('pp-kit',G.kit);render();pushAll()};
+    $('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;G.mode=b.dataset.m;store.set('pp-mode',G.mode);render();pushAll()};
+    $('#kits').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;G.kit=+b.dataset.k;store.set('pp-kit',G.kit);render();pushAll()};
     for(const k of ['dur','bots'])$('#'+k).onchange=e=>{G.set[k]=+e.target.value;store.set('pp-'+k,e.target.value)};
     for(const k of ['pace','skill'])$('#'+k).onchange=e=>{G.set[k]=e.target.value;store.set('pp-'+k,e.target.value)};
     $('#start').onclick=()=>startRound(G.kit);
@@ -780,6 +838,7 @@ function host(){
   }
   function startRound(ki){
     const humans=G.players.filter(p=>p.connected);if(!humans.length)return;
+    if(G.mode==='story'&&!unlocked(ki))return;
     const def=KITCHENS[ki],K=makeKitchen(def);
     const chefs=humans.map(p=>({pid:p.id,name:p.name,ch:p.ch,bot:false}));
     const used=new Set(chefs.map(c=>c.ch));const free=CHEFS.map((r,i)=>i).filter(i=>!used.has(i));
@@ -792,7 +851,7 @@ function host(){
         served:0,chopped:0,okN:0,badN:0,job:null,path:null,think:.4+i*.15,stuck:0,lastPos:{x:s.x,y:s.y},chopT:0,
         skill:SKILL[G.set.skill]})});
     const pace=PACE[G.set.pace];
-    G.round={ki,K,chefs,t:G.set.dur,dur:G.set.dur,cd:3.5,score:0,served:0,missed:0,orders:[],oid:0,nextOrder:0,lastR:'',pace,
+    G.round={mode:G.mode,ki,K,chefs,t:G.set.dur,dur:G.set.dur,cd:3.5,score:0,served:0,missed:0,orders:[],oid:0,nextOrder:0,lastR:'',pace,
       parts:[],pops:[],flying:[],floor:[],streak:0,ended:false,banner:'',bannerT:0,hurry:false,tickS:-1};
     newOrder();newOrder();G.round.nextOrder=gap();
     G.phase='play';viewPlay();pushAll();SND.stopMusic();
@@ -1282,7 +1341,7 @@ function host(){
     for(const p of R.pops){const a=Math.min(1,2-p.t*1.25);cx.globalAlpha=Math.max(0,a);cx.font='800 40px "Baloo 2",Calibri,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=8;cx.strokeStyle='rgba(0,0,0,.55)';const y=clamp(p.y*TILE-p.t*50,40,H-30);cx.strokeText(p.txt,clamp(p.x*TILE,180,W-180),y);cx.fillStyle=p.col;cx.fillText(p.txt,clamp(p.x*TILE,180,W-180),y);cx.globalAlpha=1}
     // overlay text
     const ov=$('#over');if(ov){let html='';
-      if(R.cd>0){const n=Math.ceil(R.cd);html=n>3?`<div class="mid">${esc(t(KITCHENS[R.ki].n))}</div>`:`<div class="big">${n}</div>`}
+      if(R.cd>0){const n=Math.ceil(R.cd);html=n>3?`<div class="mid">${R.mode==='story'?`<small style="display:block;font-size:.45em;opacity:.85">${t('Level')} ${R.ki+1}</small>`:''}${esc(t(KITCHENS[R.ki].n))}${R.mode==='story'?`<small style="display:block;font-size:.32em;max-width:900px;margin:10px auto 0;line-height:1.2">${esc(t(STORY.lines[R.ki]))}</small>`:''}</div>`:`<div class="big">${n}</div>`}
       else if(R.cd>-1.2)html=`<div class="big">${t("Let's cook!")}</div>`;
       else if(R.bannerT>0)html=`<div class="mid">${esc(R.banner)}</div>`;
       if(ov.dataset.h!==html){ov.dataset.h=html;ov.innerHTML=html}}
@@ -1332,23 +1391,36 @@ function host(){
     const stars=R.score>=th[2]?3:R.score>=th[1]?2:R.score>=th[0]?1:0;
     const prev=best(R.ki);const isBest=R.score>prev;
     if(isBest){store.set('pp-best-'+R.ki,R.score);store.set('pp-bests-'+R.ki,stars)}
-    G.last={ki:R.ki,score:R.score,served:R.served,missed:R.missed,stars,th,isBest,chefs:R.chefs.map(c=>({pid:c.pid,name:c.bot?CHEFS[c.ch].n:c.name,ch:c.ch,bot:c.bot,served:c.served,chopped:c.chopped}))};
+    let story=null;
+    if(R.mode==='story'){const a=storyStars(),before=a.reduce((x,y)=>x+y,0);if(stars>a[R.ki]){a[R.ki]=stars;store.set('pp-story',JSON.stringify(a))}
+      const after=a.reduce((x,y)=>x+y,0),opened=KITCHENS.map((k,i)=>i).filter(i=>!unlocked(i,before)&&unlocked(i,after));
+      const nx=R.ki+1<KITCHENS.length?R.ki+1:null;
+      story={before,after,opened,next:nx,nextOpen:nx!=null&&unlocked(nx,after),need:nx!=null?Math.max(0,STORY.need[nx]-after):0,won:!!KITCHENS[R.ki].finale&&stars>0}}
+    G.last={story,ki:R.ki,score:R.score,served:R.served,missed:R.missed,stars,th,isBest,chefs:R.chefs.map(c=>({pid:c.pid,name:c.bot?CHEFS[c.ch].n:c.name,ch:c.ch,bot:c.bot,served:c.served,chopped:c.chopped}))};
     G.phase='results';cancelAnimationFrame(raf);render();pushAll();
   }
   function viewResults(){
-    const L=G.last;
-    shell(`<div class="res"><section><h1>${t('Kitchen closed!')}</h1>
+    const L=G.last,S=L.story;
+    const nextBtn=S?(S.nextOpen?`<button class="bigbtn" id="nxk">${t('Next level')}</button>`:''):`<button class="bigbtn" id="nxk">${t('Next kitchen')}</button>`;
+    const storyBox=S?`<div class="storyres">${S.won?`<div class="won fun">🏆 ${t('You beat the story! The Grand Banquet was a hit.')}</div>`:''}
+      <div><b>${t('Story stars')}: ★ ${S.after} / ${KITCHENS.length*3}</b>${S.after>S.before?` <span class="pill">+${S.after-S.before}</span>`:''}</div>
+      ${S.opened.map(i=>`<div class="unl">🔓 ${t('New kitchen unlocked:')} <b>${t(KITCHENS[i].n)}</b></div>`).join('')}
+      ${S.next!=null&&!S.nextOpen?`<div class="muted">${t('Need')} ${S.need} ${t('more stars to unlock the next kitchen')} (${t(KITCHENS[S.next].n)})</div>`:''}</div>`:'';
+    shell(`<div class="res"><section><h1>${S&&S.won?t('Story complete'):t('Kitchen closed!')}</h1>${storyBox}
       <div class="stars">${[0,1,2].map(i=>`<span class="${i<L.stars?'on':''}">★</span>`).join('')}</div>
       <div class="bigscore">${L.score} <small class="muted" style="font-size:.4em">${t('points')}</small></div>
       <p style="font-size:20px">${t('Orders served')}: <b>${L.served}</b> · ${t('Orders missed')}: <b>${L.missed}</b>${L.isBest?` · <span class="pill">${t('New best!')}</span>`:''}</p>
       <p class="muted">${t('Stars at')} ${L.th.join(' / ')} ${t('points')}</p>
-      <div class="settings"><button class="pri bigbtn" id="again">${t('Cook again')}</button><button class="bigbtn" id="nxk">${t('Next kitchen')}</button><button class="bigbtn" id="lob">${t('Back to lobby')}</button></div></section>
+      <div class="settings"><button class="pri bigbtn" id="again">${t('Cook again')}</button>${nextBtn}<button class="bigbtn" id="lob">${t('Back to lobby')}</button></div></section>
       <section><h2 class="fun" style="font-size:30px;margin:0 0 10px">${t('Kitchen crew')}</h2>
       <table class="tb"><tr><th>${t('Chef')}</th><th class="n">${t('Served')}</th><th class="n">${t('Chopped')}</th></tr>${L.chefs.map(c=>`<tr><td>${face(c.ch)}${esc(c.name)}${c.bot?` <small class="muted">${t('CPU')}</small>`:''}</td><td class="n">${c.served}</td><td class="n">${c.chopped}</td></tr>`).join('')}</table></section></div>`);
     $('#again').onclick=()=>startRound(L.ki);
-    $('#nxk').onclick=()=>{G.kit=(L.ki+1)%KITCHENS.length;store.set('pp-kit',G.kit);startRound(G.kit)};
+    if($('#nxk'))$('#nxk').onclick=goNext;
     $('#lob').onclick=()=>{G.phase='lobby';G.round=null;render();pushAll()};
   }
+  function goNext(){const L=G.last;if(!L)return;
+    if(L.story){if(!L.story.nextOpen)return;G.kit=L.story.next}else G.kit=(L.ki+1)%KITCHENS.length;
+    store.set('pp-kit',G.kit);startRound(G.kit)}
   function render(){
     if(G.phase==='lobby')viewLobby();
     else if(G.phase==='play'){if(!$('#cv'))viewPlay()}
@@ -1385,7 +1457,7 @@ function host(){
       if(d.t==='throw'){if(c&&R.cd<=0&&!R.ended)c.throwGo=true;return}
       if(d.t==='pick'&&G.phase!=='play'){const ch=+d.ch;if(ch>=0&&ch<CHEFS.length&&!G.players.some(x=>x!==p&&x.ch===ch)){p.ch=ch;render();pushAll()}return}
       if(d.t==='start'&&vip()===p&&(G.phase==='lobby'||G.phase==='results')){startRound(G.phase==='results'&&G.last?G.last.ki:G.kit);return}
-      if(d.t==='next'&&vip()===p&&G.phase==='results'){G.kit=(G.last.ki+1)%KITCHENS.length;store.set('pp-kit',G.kit);startRound(G.kit);return}
+      if(d.t==='next'&&vip()===p&&G.phase==='results'){goNext();return}
     }
   };
   async function boot(){
