@@ -75,12 +75,23 @@ function create(ctx,roster,set){
   function startRound(){
     G.round++;G.q=qs[G.round-1];G.rev=G.q.a.map(()=>false);G.pot=0;G.strikes=0;G.control=null;G.last=null;G.stealer=null;G.winner=null;
     const fa=G.team.a[(G.round-1)%G.team.a.length],fb=G.team.b[(G.round-1)%G.team.b.length];
-    G.face={a:fa,b:fb,ans:{},first:null};G.phase='face';G.seq++;ctx.timer(ansSec);SND.whoosh();
+    G.face={a:fa,b:fb,ans:{},first:null,stage:'ready',goAt:Date.now()+3000+Math.random()*2500,buzz:{},closeAt:0,who:null};G.phase='face';G.seq++;ctx.stop();SND.whoosh();
   }
   // which unrevealed answer does this guess hit? -1 none, -2 already on the board
   function find(txt){let bi=-1,bs=0;G.q.a.forEach((a,j)=>{const sc=matches(txt,a);if(sc>bs){bs=sc;bi=j}});return bi<0?-1:G.rev[bi]?-2:bi}
   function reveal(i){if(G.rev[i])return;G.rev[i]=true;G.pot+=G.q.a[i][0]*mult();SND.pop()}
   function later(ms,fn){G.hold=Date.now()+ms;G.after=fn}
+  // after an answer in the face-off: a #1 answer (or both answered) settles it, otherwise the other player gets a turn
+  function faceStep(){
+    const f=G.face;
+    later(1800,()=>{const tm=f.a===f.who?'a':'b',r=f.ans[tm];
+      if(f.stage==='ans1'&&!(r&&r.i===0)){f.stage='ans2';f.who=f[other(tm)];G.last=null;G.seq++;ctx.timer(ansSec)}else faceDone()});
+  }
+  function buzzWinner(){
+    const f=G.face,ids=Object.keys(f.buzz);
+    let w=ids.length?ids.sort((x,y)=>f.buzz[x]-f.buzz[y])[0]:(Math.random()<.5?f.a:f.b);
+    f.who=w;f.first=f.a===w?'a':'b';f.stage='ans1';G.seq++;SND.pop();ctx.timer(ansSec);
+  }
   function faceDone(){
     const f=G.face,ra=f.ans.a,rb=f.ans.b;
     const rank=r=>r&&r.i>=0?r.i:99;
@@ -102,11 +113,9 @@ function create(ctx,roster,set){
     txt=String(txt||'').trim().slice(0,40);if(!txt)return;
     const i=find(txt);
     if(G.phase==='face'){
-      const tm=G.face.a===id?'a':G.face.b===id?'b':null;if(!tm||G.face.ans[tm])return;
-      G.face.ans[tm]={txt,i};if(!G.face.first)G.face.first=tm;if(i>=0)reveal(i);
-      G.last={txt,by:id,i,seq:++G.seq};
-      // a #1 answer wins the face-off at once
-      if(i===0||(G.face.ans.a&&G.face.ans.b)){ctx.stop();later(1800,faceDone)}
+      const f=G.face;if(!['ans1','ans2'].includes(f.stage)||id!==f.who)return;
+      const tm=f.a===id?'a':'b';f.ans[tm]={txt,i};if(i>=0)reveal(i);
+      G.last={txt,by:id,i,seq:++G.seq};ctx.stop();faceStep();
       return;
     }
     if(G.phase==='play'&&id===cur()){
@@ -144,6 +153,11 @@ function create(ctx,roster,set){
   return{
     start(){startRound()},
     tick(){
+      if(G.phase==='face'&&G.face){const f=G.face,now=Date.now();
+        if(f.stage==='ready'&&now>=f.goAt){f.stage='buzz';f.liveAt=now;G.seq++;SND.whoosh();ctx.draw();ctx.push();return}
+        // wait a moment after the first buzz so the fastest tap wins, not the fastest Wi-Fi
+        if(f.stage==='buzz'&&((f.closeAt&&now>=f.closeAt)||now-f.liveAt>10000)){buzzWinner();ctx.draw();ctx.push();return}
+      }
       if(G.hold&&Date.now()>=G.hold){G.hold=0;const f=G.after;G.after=null;f&&f();ctx.draw();ctx.push();return}
       if(G.phase==='reveal'){
         // show the answers nobody found, one by one
@@ -160,7 +174,11 @@ function create(ctx,roster,set){
         return`<button class="ptile ${r?'open':''} ${r==='late'?'late':''} ${G.last&&G.last.i===i?'pop':''}" data-tile="${i}" ${can?'':'tabindex="-1"'}>${r?`<span class="pa">${bothLang([a[1],a[2]])}</span><b>${a[0]*mult()}</b>`:`<i>${i+1}</i>`}</button>`}).join('');
       const strikes=`<div class="pstrikes">${[0,1,2].map(i=>`<span class="${i<G.strikes?'on':''}">✕</span>`).join('')}</div>`;
       let msg='';const L=G.last;
-      if(G.phase==='face')msg=`${t('Face-off!')} ${esc(name(G.face.a))} ${t('vs')} ${esc(name(G.face.b))}. ${t('Type an answer on your phone. The higher answer wins control.')}`;
+      if(G.phase==='face'){const f=G.face,vs=`${esc(name(f.a))} ${t('vs')} ${esc(name(f.b))}`;
+        msg=f.stage==='ready'?`${t('Face-off!')} ${vs}. ${t('Get ready to buzz…')}`
+          :f.stage==='buzz'?`${t('BUZZ NOW!')} ${vs}`
+          :`${t('{p} buzzed first ({s}s) and answers. Take your time!',{p:esc(name(f.who)),s:f.buzz[f.who]!=null?(f.buzz[f.who]/1000).toFixed(2):'–'})}`;
+        if(f.stage==='ans2')msg=t('Not the top answer. {p}, can you beat it?',{p:esc(name(f.who))});}
       else if(G.phase==='play')msg=t("Team {t}'s board. {p} is answering.",{t:t(TEAMS[G.control].n),p:esc(name(cur()))});
       else if(G.phase==='steal')msg=t('3 strikes! Team {t}, talk it over: {p} gets one guess to steal the points.',{t:t(TEAMS[other(G.control)].n),p:esc(name(G.stealer))});
       else if(G.phase==='reveal')msg=G.pot?t('Team {t} wins the round: +{n}',{t:t(TEAMS[G.winner].n),n:G.pot}):t('No points this round.');
@@ -168,7 +186,7 @@ function create(ctx,roster,set){
       const tc=G.control?TEAMS[G.phase==='steal'?other(G.control):G.control].c:'var(--g)';
       const said=L?`<div class="psaid ${L.i>=0?'ok':L.i===-2?'dup':'no'} pop"><small>${esc(name(L.by))}:</small> “${esc(L.txt)}” ${L.i>=0?'✓':L.i===-2?t('(already up there)'):'✕'}</div>`:'';
       const fix=L&&L.i===-1&&G.hold?`<div class="muted" style="font-size:18px">${t('Should that count? Click the answer it matches.')}</div>`:'';
-      return`<div class="topline"><span class="pill">${t('Round {n} of {m}',{n:G.round,m:rounds})}${mult()>1?' · '+t('Double points!'):''}</span><span class="sp"></span>${['face','play','steal'].includes(G.phase)&&!G.hold?ctx.clock():''}</div>
+      return`<div class="topline"><span class="pill">${t('Round {n} of {m}',{n:G.round,m:rounds})}${mult()>1?' · '+t('Double points!'):''}</span><span class="sp"></span>${['face','play','steal'].includes(G.phase)&&!G.hold&&!(G.phase==='face'&&['ready','buzz'].includes(G.face.stage))?ctx.clock():''}</div>
         <div class="hlay">${team('a')}<div class="hcenter">
           <div class="pq"><b>${esc(q.q[0])}</b><span>${esc(q.q[1])}</span></div>
           <div class="pboard">${tiles}</div>
@@ -182,12 +200,16 @@ function create(ctx,roster,set){
     mounted(){const n=$('#next');if(n)n.onclick=next;$$('[data-tile]').forEach(b=>b.onclick=()=>overrule(+b.dataset.tile))},
     timeout(){
       if(G.hold)return;
-      if(G.phase==='face'){later(300,faceDone)}
+      if(G.phase==='face'&&['ans1','ans2'].includes(G.face.stage)){const tm=G.face.a===G.face.who?'a':'b';G.face.ans[tm]={txt:'',i:-1};G.last={txt:t('(time ran out)'),by:G.face.who,i:-3,seq:++G.seq};faceStep()}
       else if(G.phase==='play'){G.last={txt:t('(time ran out)'),by:cur(),i:-3,seq:++G.seq};strike()}
       else if(G.phase==='steal'){G.xflash=Date.now();SND.buzz();later(1500,()=>roundWon(G.control))}
       ctx.draw();ctx.push();
     },
-    msg(p,d){if(d.a!=='ans'||G.hold&&G.phase!=='face')return;answer(p.id,d.txt);ctx.draw();ctx.push()},
+    msg(p,d){
+      if(d.a==='buzz'){const f=G.face;if(G.phase!=='face'||!f||f.stage!=='buzz'||(p.id!==f.a&&p.id!==f.b)||f.buzz[p.id]!=null)return;
+        // phones send their own reaction time, measured on the phone, so a slow connection doesn't lose
+        f.buzz[p.id]=Math.max(80,Math.min(9000,+d.rt||9000));if(!f.closeAt)f.closeAt=Date.now()+1200;if(Object.keys(f.buzz).length>=2)f.closeAt=Date.now();SND.pop();ctx.draw();ctx.push();return}
+      if(d.a!=='ans'||G.hold)return;answer(p.id,d.txt);ctx.draw();ctx.push()},
     state(p){
       const me=p.id,tm=teamOf(me),q=G.q;
       const base={team:tm,round:G.round,rounds,sa:G.score.a,sb:G.score.b,q:q?q.q:null,strikes:G.strikes,pot:G.pot,control:G.control,
@@ -195,9 +217,10 @@ function create(ctx,roster,set){
         last:G.last?{txt:G.last.txt,ok:G.last.i>=0,dup:G.last.i===-2,by:name(G.last.by)}:null,bk:G.seq};
       if(G.phase==='end')return{...base,v:'end',k:'end',timed:false};
       let mine=false,who='';
-      if(G.phase==='face'){mine=(G.face.a===me&&!G.face.ans.a)||(G.face.b===me&&!G.face.ans.b);who=name(G.face.a)+' · '+name(G.face.b)}
+      let stage='',facer=false,buzzed=false;
+      if(G.phase==='face'){const f=G.face;stage=f.stage;facer=f.a===me||f.b===me;buzzed=f.buzz[me]!=null;mine=['ans1','ans2'].includes(f.stage)&&f.who===me&&!G.hold;who=['ans1','ans2'].includes(f.stage)?name(f.who):name(f.a)+' · '+name(f.b)}
       else if(G.phase==='play'||G.phase==='steal'){mine=cur()===me&&!G.hold;who=name(cur())}
-      return{...base,v:G.phase,k:G.phase+':'+G.round+':'+G.seq+':'+(mine?1:0),mine,who,stealTeam:G.phase==='steal'?other(G.control):null,timed:!G.hold&&['face','play','steal'].includes(G.phase),winner:G.winner};
+      return{...base,v:G.phase,k:G.phase+':'+G.round+':'+G.seq+':'+(mine?1:0)+':'+stage,mine,who,stage,facer,buzzed,stealTeam:G.phase==='steal'?other(G.control):null,timed:!G.hold&&['face','play','steal'].includes(G.phase)&&!['ready','buzz'].includes(stage),winner:G.winner};
     }
   };
 }
@@ -219,11 +242,20 @@ function draw(S,api,el){
   if(S.mine){
     top=`<h1 class="hmsg">${S.v==='face'?t('Face-off! Your answer:'):S.v==='steal'?t('Your team\'s steal guess:'):t('Your turn! Your answer:')}</h1>
       <div class="row2"><input id="pans" maxlength="40" autocomplete="off" placeholder="${t('English or Spanish')}" style="font-size:20px"><button class="pri" id="psend" style="flex:0 0 96px">${t('Send')}</button></div>`;
-  }else if(S.v==='face')top=`<h1 class="hmsg">${t('Face-off: {p}',{p:esc(S.who)})}</h1>`;
+  }else if(S.v==='face'&&S.facer&&(S.stage==='ready'||S.stage==='buzz')){
+    top=`<h1 class="hmsg">${S.buzzed?t('Buzzed! Wait for the TV…'):S.stage==='ready'?t('Get ready… tap when it turns green!'):t('BUZZ!')}</h1>
+      <button class="pbuzz ${S.stage==='buzz'&&!S.buzzed?'live':''}" id="pbuzz" ${S.buzzed?'disabled':''}>${S.buzzed?'✓':t('BUZZ')}</button>
+      <p class="muted" style="margin:0">${t('Fastest tap answers first, with plenty of time to type.')}</p>`;
+  }else if(S.v==='face')top=`<h1 class="hmsg">${S.stage==='ans1'||S.stage==='ans2'?t('{p} is answering…',{p:esc(S.who)}):t('Face-off: {p}',{p:esc(S.who)})}</h1>`;
   else if(S.v==='play')top=`<h1 class="hmsg">${S.control===S.team?t('{p} is answering. Help out loud!',{p:esc(S.who)}):t('Listen in. If they get 3 strikes, your team can steal!')}</h1>`;
   else if(S.v==='steal')top=`<h1 class="hmsg">${S.stealTeam===S.team?t('Steal! Talk it over. {p} types your team\'s answer.',{p:esc(S.who)}):t('3 strikes! The other team is trying to steal.')}</h1>`;
   else if(S.v==='reveal')top=`<h1 class="hmsg">${t('Team {t} wins the round!',{t:t(TEAMS[S.winner].n)})}</h1>`;
   el.innerHTML=`${head}${q}${top}${last}${board}<div class="prow sm"><span>${t('Round points')}: <b>${S.pot}</b></span>${strikes}</div>`;
+  const bz=el.querySelector('#pbuzz');
+  if(bz){const t0=performance.now();if(!api.mem.pen||api.mem.pen.r!==S.round)api.mem.pen={r:S.round,v:0};
+    bz.onpointerdown=e=>{e.preventDefault();if(bz.disabled)return;
+      if(S.stage!=='buzz'){api.mem.pen.v+=600;bz.classList.add('early');setTimeout(()=>bz.classList.remove('early'),300);return}
+      bz.disabled=true;bz.textContent='✓';api.send({a:'buzz',rt:Math.round(performance.now()-t0+api.mem.pen.v)})}}
   const inp=el.querySelector('#pans');
   if(inp){if(api.mem.ans)inp.value=api.mem.ans;inp.oninput=()=>api.mem.ans=inp.value;
     const go=()=>{const v=inp.value.trim();if(!v)return;api.mem.ans='';el.querySelector('#psend').disabled=true;api.send({a:'ans',txt:v})};
@@ -232,6 +264,7 @@ function draw(S,api,el){
 
 // bots: sometimes know a board answer (in either language), sometimes guess wrong
 function bot(S,p){
+  if(S.v==='face'&&S.facer&&S.stage==='buzz'&&!S.buzzed)return{a:'buzz',rt:350+Math.floor(Math.random()*700)};
   if(!S.mine)return null;
   const id=S.q&&Q.find(x=>x.q[0]===S.q[0]);if(!id)return{a:'ans',txt:'pizza'};
   const open=id.a.map((a,i)=>i).filter(i=>!S.board[i]);
@@ -240,8 +273,8 @@ function bot(S,p){
 }
 
 registerGame({id:'poll',name:'Poll Party',tag:'Two teams guess what the crowd said. Questions and answers in English and Spanish at the same time.',players:[2,12],art:ART,bot,
-  how:['Players split into <b>Team Lime</b> and <b>Team Chili</b>. Each round the TV shows a survey question, in English and Spanish, with hidden answers.','<b>Face-off:</b> one player from each team types an answer. The more popular answer wins control of the board.','The team in control takes turns typing answers. Each hidden answer you find adds its points. A wrong answer is a <b>strike</b>.','After <b>3 strikes</b>, the other team talks it over and gets one guess to <b>steal</b> all the points. Type in English or Spanish, both count!'],
-  howEs:['Los jugadores se dividen en <b>Equipo Limón</b> y <b>Equipo Chile</b>. Cada ronda la tele muestra una pregunta de encuesta, en inglés y español, con respuestas ocultas.','<b>Cara a cara:</b> un jugador de cada equipo escribe una respuesta. La respuesta más popular gana el control del tablero.','El equipo con el control se turna para escribir respuestas. Cada respuesta oculta que encuentren suma sus puntos. Una respuesta incorrecta es un <b>tache</b>.','Con <b>3 taches</b>, el otro equipo lo platica y tiene un intento para <b>robar</b> todos los puntos. Escriban en inglés o español, ¡las dos cuentan!'],
+  how:['Players split into <b>Team Lime</b> and <b>Team Chili</b>. Each round the TV shows a survey question, in English and Spanish, with hidden answers.','<b>Face-off:</b> one player from each team races to tap <b>BUZZ</b>. The fastest tap answers first, with plenty of time to type. A #1 answer wins control; otherwise the other player tries to beat it.','The team in control takes turns typing answers. Each hidden answer you find adds its points. A wrong answer is a <b>strike</b>.','After <b>3 strikes</b>, the other team talks it over and gets one guess to <b>steal</b> all the points. Type in English or Spanish, both count!'],
+  howEs:['Los jugadores se dividen en <b>Equipo Limón</b> y <b>Equipo Chile</b>. Cada ronda la tele muestra una pregunta de encuesta, en inglés y español, con respuestas ocultas.','<b>Cara a cara:</b> un jugador de cada equipo compite por tocar <b>BUZZ</b>. El más rápido responde primero, con tiempo de sobra para escribir. La respuesta #1 gana el control; si no, el otro jugador intenta superarla.','El equipo con el control se turna para escribir respuestas. Cada respuesta oculta que encuentren suma sus puntos. Una respuesta incorrecta es un <b>tache</b>.','Con <b>3 taches</b>, el otro equipo lo platica y tiene un intento para <b>robar</b> todos los puntos. Escriban en inglés o español, ¡las dos cuentan!'],
   settings:[{k:'rounds',label:'Rounds',opts:[[3,'3'],[4,'4'],[5,'5']],def:4},
     {k:'time',label:'Answer time',opts:[[20,'20 sec'],[30,'30 sec'],[45,'45 sec']],def:30},
     {k:'double',label:'Double points last round',opts:[['1','Yes'],['0','No']],def:'1'}],

@@ -249,3 +249,6 @@ Object.assign(I18N,{
 "Steal! Talk it over. {p} types your team's answer.":'¡A robar! Platíquenlo. {p} escribe la respuesta del equipo.',
 '3 strikes! The other team is trying to steal.':'¡3 taches! El otro equipo intenta robar.','Team {t} wins the round!':'¡El Equipo {t} gana la ronda!',
 'No points this round.':'Nadie gana puntos esta ronda.','Answer time':'Tiempo para responder','Double points last round':'Puntos dobles en la última ronda'});
+Object.assign(I18N,{'Get ready to buzz…':'Prepárense para el BUZZ…','BUZZ NOW!':'¡BUZZ YA!','{p} buzzed first ({s}s) and answers. Take your time!':'{p} tocó primero ({s}s) y responde. ¡Sin prisa!',
+'Not the top answer. {p}, can you beat it?':'No es la respuesta #1. {p}, ¿puedes superarla?','Buzzed! Wait for the TV…':'¡Tocaste! Mira la tele…','Get ready… tap when it turns green!':'Prepárate… ¡toca cuando se ponga verde!',
+'BUZZ!':'¡BUZZ!','BUZZ':'BUZZ','Fastest tap answers first, with plenty of time to type.':'El toque más rápido responde primero, con tiempo de sobra para escribir.','{p} is answering…':'{p} está respondiendo…'});

@@ -404,3 +404,7 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .pq b{font-size:30px}.pq span{font-size:21px}.pq{padding:10px 22px}
 .ptile{min-height:64px}.ptile .pa{font-size:24px}.ptile .pa small{font-size:18px}
 .ppot b{font-size:38px}.pstrikes span{font-size:38px;width:54px}
+.pbuzz{width:100%;aspect-ratio:1.4;border-radius:28px;border:6px solid #a9b1c4;background:#c9cfdc;color:#fff;font:700 54px var(--f-fun);touch-action:manipulation;transition:background .1s}
+.pbuzz.live{background:#2fa84f;border-color:#1f7a37;box-shadow:0 8px 0 #1f7a37}
+.pbuzz.early{background:#d8473a;border-color:#a32e24}
+.pbuzz:disabled{background:#1d3f8f;border-color:#1d3f8f;opacity:1}
