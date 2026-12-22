@@ -12,7 +12,8 @@ const clockHTML=total=>`<div class="clock"><svg viewBox="0 0 100 100"><circle cx
 const chipHTML=(p,extra='',after='')=>p?`<span class="chip ${p.connected?'':'off'} ${extra}"><i style="background:${p.color}">${esc((p.name[0]||'?').toUpperCase())}</i>${esc(p.name)}${after}</span>`:'';
 
 function howModal(gid){const g=GAMES[gid];if(!g)return;const d=document.createElement('div');d.className='modal g-'+gid;
-  d.innerHTML=`<div class="card" style="width:100%;max-width:560px;max-height:85vh;overflow:auto"><h1 class="fun" style="margin:0;color:var(--g);font-size:30px">${t('How to play')} ${esc(g.name)}</h1><ol style="margin:0;padding-left:22px;font-size:18px;line-height:1.45">${HOWOF(g).map(x=>`<li style="margin:6px 0">${x}</li>`).join('')}</ol><button class="pri" style="min-height:50px">${t('Got it')}</button></div>`;
+  const col=(lang,title,steps,btn)=>`<div class="howcol" lang="${lang}"><h2 class="fun">${title}</h2><ol>${(steps||[]).map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
+  d.innerHTML=`<div class="card howdlg"><div class="howcols">${col('en','How to play '+esc(g.name),g.how)}${g.howEs?col('es','Cómo se juega '+esc(g.name),g.howEs):''}</div><button class="pri" style="min-height:50px">${t('Got it')}</button></div>`;
   document.body.appendChild(d);d.querySelector('button').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()}}
 
 /* ======================================================

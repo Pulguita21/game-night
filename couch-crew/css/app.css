@@ -408,3 +408,31 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .pbuzz.live{background:#2fa84f;border-color:#1f7a37;box-shadow:0 8px 0 #1f7a37}
 .pbuzz.early{background:#d8473a;border-color:#a32e24}
 .pbuzz:disabled{background:#1d3f8f;border-color:#1d3f8f;opacity:1}
+/* Brain Grid */
+.g-quiz{--g:#5b3cc4;--g-soft:#e6e0f8}
+.qgrid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;width:min(1100px,100%);background:#2a1f6b;padding:10px;border-radius:16px}
+.qcat{display:grid;place-items:center;text-align:center;color:#fff;font:700 22px/1.1 var(--f-fun);padding:8px 4px;min-height:64px}.qcat small{display:block;font:600 15px var(--f-ui);color:#f4c542}
+.qcell{min-height:72px;border-radius:10px;border:2px solid #f4c542;background:#5b3cc4;color:#f4c542;font:700 36px var(--f-fun);cursor:pointer}
+.qcell.used{background:#2a1f6b;border-color:#3b2f86;cursor:default}
+.qgrid.sm{gap:5px;padding:6px}.qgrid.sm .qcat{font-size:12px;min-height:40px;padding:2px}.qgrid.sm .qcell{min-height:52px;font-size:20px}
+.qcard{display:grid;gap:6px;text-align:center;background:#2a1f6b;color:#fff;border-radius:18px;padding:18px 28px;width:min(1000px,100%)}
+.qcard small{font-weight:700;color:#f4c542;font-size:18px}.qcard small small{color:#cfc4ff}
+.qcard b{font:700 40px/1.15 var(--f-fun)}.qcard span{font-size:26px;color:#cfc4ff;font-weight:600}
+.qcard.live{box-shadow:0 0 0 6px #2fa84f}
+.qcard.sm{padding:12px}.qcard.sm b{font-size:22px}.qcard.sm small{font-size:13px}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(1000px,100%)}
+.qopt{display:flex;align-items:center;gap:12px;background:var(--surface);border:3px solid var(--line);border-radius:14px;padding:10px 14px;font:inherit;text-align:left;color:var(--ink)}
+.qopt b{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#5b3cc4;color:#fff;font:700 24px var(--f-fun)}
+.qopt span{display:grid;font:600 26px/1.1 var(--f-fun)}.qopt span small{font:600 18px var(--f-ui);color:var(--ink-3)}
+.qopt.right{border-color:#2fa84f;background:#e3f6e7}.qopt.right b{background:#2fa84f}
+.qopt.wrong{border-color:#d8473a;background:#fde4e0}.qopt.wrong b{background:#d8473a}
+.qopts.sm{grid-template-columns:1fr;gap:8px}.qopts.sm .qopt{min-height:60px}.qopts.sm .qopt span{font-size:20px}
+.qopts.sm button.qopt{cursor:pointer}.qopts.sm .qopt.chosen{border-color:#5b3cc4}
+.chip.out{opacity:.45}
+/* How to play: English and Spanish side by side (stacked on narrow phones) */
+.howdlg{width:100%;max-width:1040px;max-height:88vh;overflow:auto}
+.howcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px}
+.howcol h2{margin:0 0 4px;color:var(--g);font-size:26px}
+.howcol[lang=es]{border-left:2px solid var(--line);padding-left:24px}
+@media (max-width:700px){.howcol[lang=es]{border-left:0;padding-left:0;border-top:2px solid var(--line);padding-top:10px}}
+.howcol ol{margin:0;padding-left:22px;font-size:17px;line-height:1.45}.howcol li{margin:6px 0}

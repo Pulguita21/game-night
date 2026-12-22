@@ -252,3 +252,9 @@ Object.assign(I18N,{
 Object.assign(I18N,{'Get ready to buzz…':'Prepárense para el BUZZ…','BUZZ NOW!':'¡BUZZ YA!','{p} buzzed first ({s}s) and answers. Take your time!':'{p} tocó primero ({s}s) y responde. ¡Sin prisa!',
 'Not the top answer. {p}, can you beat it?':'No es la respuesta #1. {p}, ¿puedes superarla?','Buzzed! Wait for the TV…':'¡Tocaste! Mira la tele…','Get ready… tap when it turns green!':'Prepárate… ¡toca cuando se ponga verde!',
 'BUZZ!':'¡BUZZ!','BUZZ':'BUZZ','Fastest tap answers first, with plenty of time to type.':'El toque más rápido responde primero, con tiempo de sobra para escribir.','{p} is answering…':'{p} está respondiendo…'});
+Object.assign(I18N,{'A quiz board: pick a category, buzz in first, and choose the right answer.':'Un tablero de preguntas: elige una categoría, toca primero y escoge la respuesta correcta.',
+'Categories':'Categorías','{p}, pick a question on your phone (or tap one here).':'{p}, elige una pregunta en tu teléfono (o toca una aquí).','Read it… the buzzers open in a moment.':'Léela… los botones se abren en un momento.',
+'Wrong! Anyone else? BUZZ!':'¡Incorrecto! ¿Alguien más? ¡BUZZ!','{p} is right! +{v}':'¡{p} acertó! +{v}','{p} is wrong. −{v}':'{p} falló. −{v}',
+'{p} buzzed first ({s}s). Pick A, B, C or D on your phone.':'{p} tocó primero ({s}s). Elige A, B, C o D en tu teléfono.','The answer was {a}.':'La respuesta era {a}.',
+'{p} wins!':'¡Gana {p}!','Your score':'Tus puntos','Your pick! Choose a question:':'¡Te toca elegir! Escoge una pregunta:','{p} is picking a question…':'{p} está eligiendo una pregunta…',
+'You missed this one. Others can buzz.':'Fallaste esta. Los demás pueden tocar.','Pick your answer:':'Elige tu respuesta:','Right!':'¡Correcto!','Wrong!':'¡Incorrecto!','8 sec':'8 s','12 sec':'12 s','20 sec':'20 s'});

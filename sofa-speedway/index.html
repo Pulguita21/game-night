@@ -105,6 +105,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:clamp(16px,1.3vw,22px)}
 .podium .blk{width:clamp(90px,10vw,160px);border-radius:12px 12px 0 0;display:grid;place-items:center;color:#fff;font-size:clamp(30px,3vw,54px)}
 dialog{border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);max-width:min(640px,92vw);padding:22px 24px}
 dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog#how{max-width:min(1100px,96vw);max-height:90vh;overflow:auto}.howcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}.howcol[lang=es]{border-left:2px solid var(--line);padding-left:24px}@media (max-width:700px){.howcol[lang=es]{border-left:0;padding-left:0;border-top:2px solid var(--line);margin-top:10px;padding-top:6px}}
 dialog h2{margin:0 0 8px;font:800 30px/1 var(--f-fun)}
 dialog ul{padding-left:1.2em;margin:8px 0}dialog li{margin:6px 0}
 .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:8px 0 12px}
@@ -380,7 +381,11 @@ function howHTML(){
    <div class="items">${Object.values(ITEMS).map(i=>`<div><span class="emo">${i.e}</span><span><b>${t(i.n)}</b>${t(i.d)}</span></div>`).join('')}</div>
    <form method="dialog" style="text-align:right"><button class="pri">${t('Got it')}</button></form>`;
 }
-function showHow(){const d=$('#how');d.innerHTML=howHTML();try{d.showModal()}catch(e){d.setAttribute('open','')}}
+// How to play shows English and Spanish side by side (stacked on narrow phones)
+function showHow(){const d=$('#how');const keep=LANG,noForm=h=>h.replace(/<form method="dialog"[\s\S]*?<\/form>/,'');
+  LANG='en';const en=noForm(howHTML());LANG='es';const es=noForm(howHTML());LANG=keep;
+  d.innerHTML=`<div class="howcols"><div class="howcol" lang="en">${en}</div><div class="howcol" lang="es">${es}</div></div><form method="dialog" style="text-align:right"><button class="pri">${t('Got it')}</button></form>`;
+  try{d.showModal()}catch(e){d.setAttribute('open','')}}
 
 /* ---------- transport ---------- */
 // Host: listen(code, {onConnect(link), onData(link,d), onClose(link)}) -> Promise<code>
