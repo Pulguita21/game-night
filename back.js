@@ -13,6 +13,7 @@
   if(HUBJ.length===4)withHub(()=>{GNHub.open(HUBJ,m=>{if(!m||m.t!=='at'||!m.g||m.g===here)return;
     location.href=m.g==='menu'?`../?hub=${HUBJ}${loc}`:`../${encodeURIComponent(m.g)}/?join=${HUBJ}&hub=1${loc}`})});
   if(q.has('join')||q.has('play'))return;
+  const nj=document.createElement('script');nj.src='../night.js';document.head.appendChild(nj); // tournament + scoreboard, TV only
   const a=document.createElement('a');
   a.href=ROOM.length===4?`../?room=${ROOM}${loc}`:'../';a.id='gn-back';a.setAttribute('aria-label','Back to the Game Night menu');
   let es=false;try{es=(localStorage.getItem('gn-lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en'))==='es'}catch(e){}

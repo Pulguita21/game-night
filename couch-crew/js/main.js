@@ -97,7 +97,7 @@ function host(){
     left(){return H.deadline?Math.max(0,H.deadline-Date.now()):0},
     clock(){return clockHTML(Math.ceil(ctx.left()/1000)||H.total)},
     chip:chipHTML,
-    over(res){H.phase='over';H.over=res;H.deadline=0;SND.fanfare();viewOver();pushAll()},
+    over(res){dispatchEvent(new CustomEvent('gn-result',{detail:{g:H.gid,coop:!!GAMES[H.gid].coop,rows:(res.rows||[]).map(r=>{const p=P(r.id)||{};return{id:r.id,name:p.name,bot:!!p.bot,win:!!r.win,score:r.score,n:r.sv&&r.sv.n}})}}));H.phase='over';H.over=res;H.deadline=0;SND.fanfare();viewOver();pushAll()},
   };
   function drawGame(){if(H.phase!=='game'||!inst)return;shell(inst.render());inst.mounted&&inst.mounted()}
   const BOTNAMES=['Robo Rita','Beep Bob','Chip','Pixel','Bolt','Nova','Sprocket','Gizmo'];
@@ -179,6 +179,8 @@ function host(){
       if(d.t==='hello'){
         const pid=String(d.pid||'').slice(0,40);let name=String(d.name||'').trim().slice(0,16)||'Player';
         let p=P(pid);
+        // a phone that died can come back on another phone: same name takes over the dropped player
+        if(!p)p=H.players.find(x=>!x.bot&&!x.connected&&x.name.toLowerCase()===name.toLowerCase())||null;
         if(!p){
           if(H.players.length>=12){l.send({t:'full'});return}
           let base=name,n=2;while(H.players.some(x=>x.name.toLowerCase()===name.toLowerCase()))name=base.slice(0,13)+' '+n++;
