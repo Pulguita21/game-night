@@ -520,3 +520,5 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .fhfull .fhword{min-height:calc(100dvh - 150px)}.fhskip{width:100%;min-height:56px;font-size:20px}
 .fhbtn{flex:1;min-height:96px;border-radius:18px;font:700 22px var(--f-fun);border:3px solid var(--line);background:var(--surface);color:var(--ink)}.fhbtn.ok{background:#2f9e44;border-color:#2f9e44;color:#fff}
 @media (max-width:700px){.kopts{grid-template-columns:1fr}}
+.focushead{display:flex;gap:22px;align-items:center;margin-bottom:8px}.focushead .art{flex:0 0 180px;background:var(--g-soft,#eef6f6);border-radius:20px;padding:12px}.focushead .art svg{width:100%;height:auto;display:block}
+.focushead h1{margin:0}.focushead .lead{margin:4px 0 10px}

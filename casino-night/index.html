@@ -144,6 +144,13 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .bth{font:800 2em/1 var(--f-fun);color:#ffd34d;padding:.15em .6em;border-radius:999px;border:2px solid transparent}.bth.B{color:#fff}.bth b{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;border-radius:50%;background:#fff;color:#5f0c17;margin-left:.2em}
 .bth.win{border-color:#ffd166;box-shadow:0 0 18px rgba(255,209,102,.8)}
 .bh2{display:flex;align-items:center;gap:.3em}.bh2 .pc{font-size:1em}.sw{display:inline-block;transform:rotate(90deg);margin:0 .9em}
+.road{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;width:100%;max-width:1000px;margin:0 auto}
+.road .rh{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font:700 14px/1.2 var(--f-ui);margin-bottom:8px}.road .rh b{font:800 16px/1 var(--f-fun)}
+.road .rh .B{color:var(--red)}.road .rh .P{color:#2f7fd8}.road .rh .T{color:var(--zero)}.road .rh .last{margin-left:auto;color:var(--ink-2)}
+.rg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,1fr);gap:3px;overflow-x:auto}
+.rg i{aspect-ratio:1;min-width:0;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:800 12px/1 var(--f-ui);font-style:normal;color:#fff;max-width:30px}
+.rg i.P{background:#2f7fd8;border-color:#2f7fd8}.rg i.B{background:var(--red);border-color:var(--red)}.rg i.T{background:var(--zero);border-color:var(--zero)}
+.road.big .rg i{font-size:clamp(11px,.9vw,15px);max-width:36px}
 .pays{width:100%;border-collapse:collapse;font-size:clamp(14px,1.05vw,18px)}.pays td{padding:5px 8px;border-bottom:1px solid var(--line)}.pays td:last-child{text-align:right;font-weight:800;font-family:var(--f-fun);white-space:nowrap}
 .payc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:12px}.payc h3{margin:0 0 6px;font-size:16px;color:var(--ink-3)}
 details.pd{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 12px}details.pd summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
@@ -257,7 +264,7 @@ const IS_PHONE=Q.has('join')||Q.has('play');
 let LANG=(()=>{try{const v=localStorage.getItem('gn-lang');if(v==='es'||v==='en')return v}catch(e){}return /^es/i.test(navigator.language||'')?'es':'en'})();
 const setLang=v=>{LANG=v;try{localStorage.setItem('gn-lang',v)}catch(e){}document.documentElement.lang=v};
 const ES_EX={
- 'Change game':'Cambiar juego','Sound on':'Sonido sí','Sound off':'Sonido no','Full screen':'Pantalla completa','Theme':'Tema','Auto':'Auto','Light':'Claro','White':'Blanco','Dark':'Oscuro','Blue':'Azul','Green':'Verde','Pink':'Rosa','Purple':'Morado',
+ 'Change game':'Cambiar juego','Table settings':'Ajustes de la mesa','Sound on':'Sonido sí','Sound off':'Sonido no','Full screen':'Pantalla completa','Theme':'Tema','Auto':'Auto','Light':'Claro','White':'Blanco','Dark':'Oscuro','Blue':'Azul','Green':'Verde','Pink':'Rosa','Purple':'Morado',
  'Place your bets':'Hagan sus apuestas','No more bets':'No va más','The wheel is spinning…':'La ruleta está girando…','Dealing…':'Repartiendo…','Rolling…':'Lanzando…','Spinning…':'Girando…','Calls are locked in':'Las apuestas están cerradas',
  'Dealer plays':'Juega el crupier','Dealer stands on 17':'El crupier se planta en 17','Dealer':'Crupier','Bets go here':'Aquí van las apuestas','Next round in':'Siguiente ronda en','Winners get paid':'Se paga a los ganadores','The house wins this one':'Esta la gana la casa','Everyone pushes':'Todos empatan',
  'Player':'Jugador','Banker':'Banca','Tie':'Empate','Player Pair':'Pareja Jugador','Banker Pair':'Pareja Banca','Roulette':'Ruleta','Baccarat':'Bacará','Lucky Dice':'Dados de la suerte','Blackjack':'Blackjack',
@@ -348,7 +355,7 @@ const ES_EX={
  "Both dice show the same number.":"Los dos dados muestran el mismo número.",
  "Both dice show 1.":"Los dos dados muestran 1.",
  "Both dice show 6.":"Los dos dados muestran 6.",'What is this?':'¿Qué es esto?',
- 'Reactions':'Reacciones',"That's all your chips":'Esas son todas tus fichas','Extra bets on special hands. They win or lose on their own, no matter who wins the round.':'Apuestas extra a jugadas especiales. Ganan o pierden por su cuenta, gane quien gane la ronda.','Either Pair':'Cualquier pareja','Perfect Pair':'Pareja perfecta','Dragon 7':'Dragón 7','Panda 8':'Panda 8','PLAYER':'JUGADOR','BANKER':'BANCA','TIE':'EMPATE','P PAIR':'PAREJA J','B PAIR':'PAREJA B','EITHER PAIR':'CUALQ. PAREJA','PERFECT PAIR':'PAREJA PERFECTA','DRAGON 7':'DRAGÓN 7','PANDA 8':'PANDA 8','TIE PAYS 8 TO 1':'EMPATE PAGA 8 A 1','Side bets':'Apuestas extra',
+ 'Reactions':'Reacciones','Past rounds':'Rondas anteriores',"That's all your chips":'Esas son todas tus fichas','Extra bets on special hands. They win or lose on their own, no matter who wins the round.':'Apuestas extra a jugadas especiales. Ganan o pierden por su cuenta, gane quien gane la ronda.','Either Pair':'Cualquier pareja','Perfect Pair':'Pareja perfecta','Dragon 7':'Dragón 7','Panda 8':'Panda 8','PLAYER':'JUGADOR','BANKER':'BANCA','TIE':'EMPATE','P PAIR':'PAREJA J','B PAIR':'PAREJA B','EITHER PAIR':'CUALQ. PAREJA','PERFECT PAIR':'PAREJA PERFECTA','DRAGON 7':'DRAGÓN 7','PANDA 8':'PANDA 8','TIE PAYS 8 TO 1':'EMPATE PAGA 8 A 1','Side bets':'Apuestas extra',
  'Either Pair (either hand)':'Cualquier pareja (cualquier mano)','Perfect Pair (same rank and suit)':'Pareja perfecta (mismo valor y palo)','Dragon 7 (Banker wins with a 3-card 7)':'Dragón 7 (Banca gana con 7 de 3 cartas)','Panda 8 (Player wins with a 3-card 8)':'Panda 8 (Jugador gana con 8 de 3 cartas)',
  'The first two cards of either hand are a pair.':'Las dos primeras cartas de cualquier mano son pareja.','Either hand starts with two identical cards: same rank and same suit.':'Cualquier mano empieza con dos cartas idénticas: mismo valor y mismo palo.','Banker wins with a total of 7 made with three cards.':'La Banca gana con un total de 7 hecho con tres cartas.','Player wins with a total of 8 made with three cards.':'El Jugador gana con un total de 8 hecho con tres cartas.','Bots':'Bots','No bots':'Sin bots','1 bot':'1 bot','2 bots':'2 bots','3 bots':'3 bots','4 bots':'4 bots','Computer players that sit at the table and bet on their own, using simple built-in rules. Free, no AI and nothing sent online. Their chips are not saved.':'Jugadores de la computadora que se sientan a la mesa y apuestan solos con reglas sencillas. Gratis, sin IA y sin enviar nada por internet. Sus fichas no se guardan.','How to bet':'Cómo apostar','How baccarat works':'Cómo funciona el bacará','Pick a table':'Elige una mesa',
  'Red':'Rojo','Black':'Negro','Odd':'Impar','Even':'Par','1st 12':'1ª 12','2nd 12':'2ª 12','3rd 12':'3ª 12',
@@ -375,6 +382,7 @@ const ES_RX=[
  [/^([\d,]+) on the (?:table|board)( · more than you have)?$/,(m,a,b)=>`${a} en la mesa${b?' · más de lo que tienes':''}`],
  [/^([\d,]+) hand \+ ([\d,]+) side bets( · more than you have)?$/,(m,a,b,c)=>`${a} mano + ${b} extra${c?' · más de lo que tienes':''}`],
  [/^([\d,]+) on (.+)$/,(m,a,b)=>`${a} a ${trS(b)}`],
+ [/^Banker (\d+)$/,(m,a)=>'Banca '+a],[/^Player (\d+)$/,(m,a)=>'Jugador '+a],[/^Tie (\d+)$/,(m,a)=>'Empate '+a],[/^Last: (Player|Banker|Tie)$/,(m,a)=>'Última: '+trS(a)],
  [/^Biggest win tonight: (.+) \+([\d,]+)$/,(m,a,b)=>`Mayor premio de la noche: ${a} +${b}`],
  [/^Join: (.+)$/,(m,a)=>'Únete: '+a],[/^Room ([A-Z]{4})$/,(m,a)=>'Sala '+a],[/^Players \((\d+)\/(\d+)\)$/,(m,a,b)=>`Jugadores (${a}/${b})`],
  [/^1 to (\d+) players\. Chips carry over between games and nights on this TV\. Broke players can take a free 500-chip rebuy\.$/,(m,a)=>`De 1 a ${a} jugadores. Las fichas se guardan entre juegos y noches en esta TV. Quien se quede sin fichas recibe 500 gratis.`],
@@ -609,6 +617,9 @@ const BSIDE=[['PP','P PAIR','11:1'],['BP','B PAIR','11:1'],['EP','EITHER PAIR','
 const BACK=new Set(Object.keys(BACN));
 const bv=c=>c.r<=7?c.r+2:c.r===12?1:0;
 const btot=h=>h.reduce((a,c)=>a+bv(c),0)%10;
+const roadHTML=(h,big)=>{const a=h.slice().reverse(),n=a.length,c=k=>a.filter(x=>x===k).length,cols=Math.max(big?14:6,Math.ceil(n/6));
+  const cells=Array.from({length:cols*6},(_,i)=>{const x=a[i];return `<i class="${x||''}">${x==='P'?'P':x==='B'?'B':x==='T'?'T':''}</i>`}).join('');
+  return `<div class="road ${big?'big':''}"><div class="rh"><b>Past rounds</b><span class="B">Banker ${c('B')}</span><span class="P">Player ${c('P')}</span><span class="T">Tie ${c('T')}</span>${a.length?`<span class="last">Last: ${a[n-1]==='P'?'Player':a[n-1]==='B'?'Banker':'Tie'}</span>`:''}</div><div class="rg" style="grid-template-columns:repeat(${cols},1fr)">${cells}</div></div>`};
 const PAYS={
  bj:[['Win your hand','1 to 1','p:win'],['Blackjack (ace + 10 card)','3 to 2','p:bj'],['Tie with the dealer','Bet back','p:push'],['Double down','Bet doubles, one card','p:double'],['Split a pair','Second bet, two hands','p:split'],['21 after a split','1 to 1','p:21s'],['Side bet · Perfect pair (same suit)','25 to 1','p:pp'],['Side bet · Colored pair (same color)','12 to 1','p:pp'],['Side bet · Mixed pair','6 to 1','p:pp'],['Side bet · 21+3 suited trips','100 to 1','p:t3'],['Side bet · 21+3 straight flush','40 to 1','p:t3'],['Side bet · 21+3 three of a kind','30 to 1','p:t3'],['Side bet · 21+3 straight','10 to 1','p:t3'],['Side bet · 21+3 flush','5 to 1','p:t3']],
  bac:[['Player wins','1 to 1','p:P'],['Banker wins','0.95 to 1 (5% house fee)','p:B'],['Tie','8 to 1','p:T'],['Player Pair (first 2 cards)','11 to 1','p:PP'],['Banker Pair (first 2 cards)','11 to 1','p:BP'],['Either Pair (either hand)','5 to 1','p:EP'],['Perfect Pair (same rank and suit)','25 to 1','p:PF'],['Dragon 7 (Banker wins with a 3-card 7)','40 to 1','p:D7'],['Panda 8 (Player wins with a 3-card 8)','25 to 1','p:P8'],['On a tie','Player and Banker bets come back','p:tie']],
@@ -632,9 +643,10 @@ const REACTS=['Hit me!','Ouch!','Lucky!','Ha!','Noooo','Big money!'];
    ====================================================== */
 function host(){
   const S0=k=>store.get('cn-'+k);
+  const FOCUS=!!GAMES[Q.get('game')]; // opened from the Game Night menu for one table: no table picker
   const G={code:'',phase:'lobby',game:(GAMES[Q.get('game')]?Q.get('game'):'')||S0('game')||'bj',players:[],ver:0,log:[],theme:S0('theme')||'',deadline:0,
     set:{start:+(S0('start')||1000),betTime:+(S0('betTime')||25),bots:+(S0('bots')||0)},
-    shoe:[],dealer:[],order:[],turn:0,hole:true,spin:null,wr:0,br:0,hist:[],bhist:[],bac:null,bacR:null,dice:[3,4],rolling:false,round:0,best:null};
+    shoe:[],dealer:[],order:[],turn:0,hole:true,spin:null,wr:0,br:0,hist:[],bhist:(()=>{try{return JSON.parse(S0('bhist')||'[]').filter(x=>'PBT'.includes(x)).slice(0,60)}catch(e){return[]}})(),bac:null,bacR:null,dice:[3,4],rolling:false,round:0,best:null};
   let bank={};try{bank=JSON.parse(S0('bank')||'{}')}catch(e){}
   const saveBank=()=>{G.players.filter(p=>!p.bot).forEach(p=>bank[p.id]={c:p.chips,r:p.rebuys,n:p.name});store.set('cn-bank',JSON.stringify(bank))};
   const links=new Map();
@@ -748,7 +760,7 @@ function host(){
   }
   function settleBac(pc,bc){
     const pt=btot(pc),bt=btot(bc),w=pt>bt?'P':bt>pt?'B':'T',pp=pc[0].r===pc[1].r,bp=bc[0].r===bc[1].r,pf=(pp&&pc[0].s===pc[1].s)||(bp&&bc[0].s===bc[1].s),d7=w==='B'&&bc.length===3&&bt===7,p8=w==='P'&&pc.length===3&&pt===8;
-    G.bacR={w,pp,bp,pf,d7,p8,pt,bt};G.bhist.unshift(w);G.bhist.length=Math.min(G.bhist.length,20);
+    G.bacR={w,pp,bp,pf,d7,p8,pt,bt};G.bhist.unshift(w);G.bhist.length=Math.min(G.bhist.length,60);store.set('cn-bhist',JSON.stringify(G.bhist));
     G.players.filter(inRound).forEach(p=>{let pay=0;const hits=[];
       for(const k in p.bet.b){const v=p.bet.b[k];let m=0;
         if(k==='P')m=w==='P'?2:w==='T'?1:0;else if(k==='B')m=w==='B'?1.95:w==='T'?1:0;else if(k==='T')m=w==='T'?9:0;else if(k==='PP')m=pp?12:0;else if(k==='BP')m=bp?12:0;else if(k==='EP')m=pp||bp?6:0;else if(k==='PF')m=pf?26:0;else if(k==='D7')m=d7?41:0;else if(k==='P8')m=p8?26:0;
@@ -829,7 +841,7 @@ function host(){
   function shell(inner){
     app.innerHTML=`<div class="tv"><header><div class="logo fun">${LOGO}Casino Night</div>${G.code?`<span class="pill">Room ${G.code}</span>`:''}${G.phase!=='lobby'&&G.code?`<span class="muted jn">Join: ${esc(joinURL().replace(/^https?:\/\//,''))}</span>`:''}<span class="sp"></span>
     <label class="muted" style="font-size:14px">Theme ${hq('theme')} <select id="theme" aria-label="Theme">${[['','Auto'],['th-light','Light'],['th-white','White'],['th-dark','Dark'],['th-blue','Blue'],['th-green','Green'],['th-red','Red'],['th-pink','Pink'],['th-purple','Purple']].map(([v,n])=>`<option value="${v}"${v===G.theme?' selected':''}>${n}</option>`).join('')}</select></label>
-    ${G.phase!=='lobby'?`<button id="lob">Change game ${hq('lob')}</button>`:''}<button id="snd" aria-pressed="${SND.on}">${SND.on?'Sound on':'Sound off'} ${hq('snd')}</button><button id="fs">Full screen ${hq('fs')}</button>${langBtn('lng')}</header><main>${inner}</main></div>`;
+    ${G.phase!=='lobby'?`<button id="lob">${FOCUS?'Table settings':'Change game'} ${hq('lob')}</button>`:''}<button id="snd" aria-pressed="${SND.on}">${SND.on?'Sound on':'Sound off'} ${hq('snd')}</button><button id="fs">Full screen ${hq('fs')}</button>${langBtn('lng')}</header><main>${inner}</main></div>`;
     $('#lng').onclick=()=>{setLang(LANG==='es'?'en':'es');render()};
     $('#theme').onchange=e=>{G.theme=e.target.value;store.set('cn-theme',G.theme);setTheme(G.theme);pushAll()};
     $('#snd').onclick=()=>{SND.toggle();render()};
@@ -843,9 +855,9 @@ function host(){
     const sel=(id,vals,cur)=>`<select id="${id}">${vals.map(([v,n])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${n}</option>`).join('')}</select>`;
     shell(`<div class="lobby">
       <section class="hero">
-        <h1 class="fun">Place your bets. Beat the house.</h1>
+        <h1 class="fun">${FOCUS?GAMES[G.game].name:'Place your bets. Beat the house.'}</h1>
         <p>The TV is the casino table and your phone is your stack of chips. Everyone bets at once, the house deals, and the leaderboard keeps score all night. Play chips only, no real money.</p>
-        <div class="games" id="games">${Object.entries(GAMES).map(([k,g])=>`<button data-g="${k}" aria-pressed="${k===G.game}">${g.icon}<b>${g.name}</b><span>${g.blurb}</span></button>`).join('')}</div>
+        <div class="games" id="games" ${FOCUS?'style="display:none"':''}>${Object.entries(GAMES).map(([k,g])=>`<button data-g="${k}" aria-pressed="${k===G.game}">${g.icon}<b>${g.name}</b><span>${g.blurb}</span></button>`).join('')}</div>
         <h2 style="margin:0 0 10px;font-size:18px;color:var(--ink-3)">Players (${ps.length}/${MAXP}) ${ps.length?hq('kick'):''}</h2>
         <div class="chips">${ps.length?ps.map(p=>`<span class="chip ${p.connected?'':'off'}">${av(p)}${esc(p.name)} <small><span class="chipi"></span>${fmt(p.chips)}</small><button data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span>`).join(''):'<span class="muted" style="font-size:20px">Waiting for phones to join…</span>'}</div>
         <div class="settings">
@@ -887,6 +899,7 @@ function host(){
       if((G.game==='roul'||G.game==='bac')&&p.bet&&p.bet.b&&(p.inRound||G.phase==='bet'))st+=`<br>${Object.entries(p.bet.b).map(([k,v])=>`${esc(SHORT(k))} <b>${fmt(v)}</b>`).join(' · ')}`;
       return `<div class="seat ${now?'now':''} ${p.connected?'':'off'}">${av(p)}<div class="nm">${esc(p.name)}<small>${st}${p.rebuys?` · ${p.rebuys} rebuy${p.rebuys>1?'s':''}`:''}${p.connected?'':' · phone asleep'}</small></div><div class="ct"><span class="chipi"></span>${fmt(p.chips)}${G.phase==='result'&&p.inRound?`<small class="${p.net>0?'pos':p.net<0?'neg':''}">${sgn(p.net)}</small>`:''}</div></div>`}).join('')}</div>
       ${G.best?`<div class="sub" style="text-align:left">Biggest win tonight: ${esc(G.best.name)} +${fmt(G.best.net)}</div>`:''}
+      ${G.game==='bac'?`<div style="margin-top:12px">${roadHTML(G.bhist,true)}</div>`:''}
       <div class="payc"><h3>What ${esc(GAMES[G.game].name)} pays</h3>${payHTML(G.game)}<div class="muted" style="font-size:13px;margin-top:6px">"2 to 1" means bet 10, win 20 and keep your 10.</div></div>
       <div class="log" style="margin-top:12px">${G.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`;
   }
@@ -945,7 +958,7 @@ function host(){
           <div class="bcards P">${tot('P','PLAYER',B.p)}<div class="bh2">${hand(B.p,'l')}</div></div>
           <div class="bcards B">${tot('B','BANKER',B.b)}<div class="bh2">${hand(B.b,'r')}</div></div></div>
         ${R2?`<div class="phase fun" style="margin:0">${R2.w==='T'?`Tie at ${R2.pt}!`:`${R2.w==='P'?'Player':'Banker'} wins ${Math.max(R2.pt,R2.bt)} to ${Math.min(R2.pt,R2.bt)}`}${[R2.pp&&'Player Pair',R2.bp&&'Banker Pair',R2.d7&&'Dragon 7',R2.p8&&'Panda 8'].filter(Boolean).map(x=>' · '+x).join('')}</div>`:''}
-        <div class="hist">${G.bhist.map(x=>`<span class="num" style="background:${x==='P'?'#2f7fd8':x==='B'?'var(--red)':'var(--zero)'}">${x}</span>`).join('')}</div>`;
+`;
     }else{
       if(G.phase==='play')head=`<div class="phase fun">Rolling…</div><div class="sub">Calls are locked in</div>`;
       const[a,b]=G.dice;
@@ -995,7 +1008,7 @@ function host(){
       mine:G.phase==='play'&&cur===p&&!p.done,turnName:G.phase==='play'&&cur?cur.name:'',canDouble:!!(ch&&ch.c.length===2&&p.chips>=ch.stake)})}
     if(G.game==='roul')Object.assign(s,{n:G.phase==='result'?G.hist[0]:null,hist:G.hist.slice(0,6)});
     if(G.game==='bj')s.side=p.side||[];
-    if(G.game==='bac')Object.assign(s,{bac:G.bac,bacR:G.phase==='result'?G.bacR:null});
+    if(G.game==='bac')Object.assign(s,{bac:G.bac,bacR:G.phase==='result'?G.bacR:null,bhist:G.bhist.slice(0,36)});
     if(G.game==='dice')Object.assign(s,{dice:G.phase==='result'?G.dice:null});
     return s;
   }
@@ -1143,7 +1156,7 @@ function phone(){
         const sum=Object.values(rb).reduce((a,b)=>a+b,0);const K=v=>v>=1000?(v/1000).toFixed(1).replace('.0','')+'K':v;
         const mk=(k,sub)=>`<button class="${k}" data-rb="${k}"><b>${BACN[k]}</b><small>${sub}</small>${rb[k]?`<em>${K(rb[k])}</em>`:''}</button>`;
         body=`<div class="body"><details class="pd"><summary>What each bet pays</summary>${payHTML('bac')}</details><h2>Chip size ${hq('chip')}</h2>${tokRow(tokV,'data-tok')}
-          <div class="bpt">${mk('PP','11 to 1')}${mk('T','8 to 1')}${mk('BP','11 to 1')}${mk('P','1 to 1')}${mk('B','0.95 to 1')}</div><h2>Side bets ${hq('bacS')}</h2><div class="bpt bps">${mk('EP','5 to 1')}${mk('PF','25 to 1')}${mk('D7','40 to 1')}${mk('P8','25 to 1')}</div>
+          <div class="bpt">${mk('PP','11 to 1')}${mk('T','8 to 1')}${mk('BP','11 to 1')}${mk('P','1 to 1')}${mk('B','0.95 to 1')}</div>${roadHTML(S.bhist||[])}<h2>Side bets ${hq('bacS')}</h2><div class="bpt bps">${mk('EP','5 to 1')}${mk('PF','25 to 1')}${mk('D7','40 to 1')}${mk('P8','25 to 1')}</div>
           <p class="muted" style="margin:0;font-size:14px;text-align:center">Closest to 9 wins. Tens and faces count 0, aces count 1. If it's a tie, Player and Banker bets come back.</p></div>`;
         dock=`<div class="hint">${sum?`${fmt(sum)} on the table${sum>S.me.chips?' · more than you have':''}`:'Tap a spot to drop chips.'}</div><div class="row"><button id="undo" ${rbHist.length?'':'disabled'}>Undo ${hq('undo')}</button><button id="ers" aria-pressed="${erase}" ${sum||erase?'':'disabled'}>${erase?'Removing: tap a bet':'Remove a bet'} ${hq('ers')}</button><button id="clr" ${sum?'':'disabled'}>Clear ${hq('clr')}</button></div><div class="row"><button id="sit">Sit out ${hq('sit')}</button><button class="pri" id="place" ${sum&&sum<=S.me.chips&&!erase?'':'disabled'}>Place ${sum?fmt(sum):'bets'} ${hq('place')}</button></div>`;
       }else{
@@ -1166,7 +1179,7 @@ function phone(){
       dock=S.mine?`<div class="hint">Your turn</div><div class="row"><button class="pri" id="hit">Hit ${hq('hit')}</button><button class="pri" id="stand">Stand ${hq('stand')}</button></div>${S.canDouble||S.canSplit?`<div class="row">${S.canDouble?`<button id="double">Double down ${hq('double')}</button>`:''}${S.canSplit?`<button id="split">Split ${hq('split')}</button>`:''}</div>`:''}`:`<div class="hint">${ph==='dealer'?'Dealer is playing…':S.turnName?`Waiting for ${esc(S.turnName)}`:'Waiting…'}</div>`;
     }else if(ph==='play'){
       const desc=S.bet.b?Object.entries(S.bet.b).map(([k,v])=>`${fmt(v)} on ${BETNAME(k)}`).join('<br>'):`${fmt(S.stake)} on ${(CALLS.find(c=>c[0]===S.bet.call)||[,''])[1]}`;
-      body=`<div class="center"><h1 class="fun">${g==='roul'?'Spinning…':g==='bac'?'Dealing…':'Rolling…'}</h1>${g==='bac'&&S.bac?bacMini(S.bac):''}<p style="font-size:19px">${desc}</p><p class="muted">Eyes on the TV!</p></div>`;
+      body=`<div class="center"><h1 class="fun">${g==='roul'?'Spinning…':g==='bac'?'Dealing…':'Rolling…'}</h1>${g==='bac'&&S.bac?bacMini(S.bac):''}${g==='bac'?roadHTML(S.bhist||[]):''}<p style="font-size:19px">${desc}</p><p class="muted">Eyes on the TV!</p></div>`;
     }else{
       const extra=g==='roul'&&S.n!=null?`<div class="bignum" style="background:${ncol(S.n)};font-size:56px">${S.n}</div>`:g==='dice'&&S.dice?`<div class="dice" style="gap:16px"><div class="die" style="width:90px">${dieSVG(S.dice[0])}</div><div class="die" style="width:90px">${dieSVG(S.dice[1])}</div></div>`:g==='bac'&&S.bac?bacMini(S.bac):g==='bj'?`<div class="row" style="justify-content:center;gap:14px">${(S.hands||[]).map(h=>`<div class="hand" style="font-size:12px">${h.c.map(c=>cardHTML(c)).join('')}</div>`).join('')}</div>`:'';
       body=`<div class="center">${extra}<h1 class="fun ${S.net>0?'pos':S.net<0?'neg':''}" style="font-size:52px">${sgn(S.net)}</h1><p style="font-size:19px">${esc(S.res)}</p>

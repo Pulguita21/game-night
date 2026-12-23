@@ -334,3 +334,4 @@ Object.assign(I18N,{'One player answers a question about themselves. Everyone el
 '{p} is guessing. Give clues!':'{p} está adivinando. ¡Den pistas!','They got it!':'¡Lo tiene!','Got {n} so far':'Lleva {n}','Welcome back!':'¡Bienvenido de vuelta!',
 "{p}'s phone dropped out":'El teléfono de {p} se desconectó','The clock is paused until they open the game again.':'El reloj está en pausa hasta que vuelva a abrir el juego.',
 'You got {n}!':'¡Sacaste {n}!','{n} words':'{n} palabras','Words':'Palabras','Mix of all':'De todo','Animals':'Animales','Food':'Comida','Actions':'Acciones','Things':'Cosas','Places':'Lugares','Time per turn':'Tiempo por turno'});
+Object.assign(I18N,{'All games':'Todos los juegos'});

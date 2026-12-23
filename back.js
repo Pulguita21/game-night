@@ -7,12 +7,18 @@
   const here=location.pathname.replace(/\/[^/]*$/,'').split('/').pop();
   const loc=q.get('local')==='1'?'&local=1'+(q.get('pid')?`&pid=${encodeURIComponent(q.get('pid'))}&name=${encodeURIComponent(q.get('name')||'')}`:''):'';
   const clean=s=>(s||'').toUpperCase().replace(/[^A-Z]/g,'');
-  const ROOM=clean(q.get('room')),HUBJ=q.has('hub')?clean(q.get('join')):'';
+  const TV=!q.has('join')&&!q.has('play');
+  // a TV game opened on its own (old link or bookmark) gets a room code too, so phones can follow it back to the menu
+  if(TV&&clean(q.get('room')).length!==4){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';q.set('room',Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join(''));location.replace(location.pathname+'?'+q.toString()+location.hash);return}
+  // every phone listens for the TV, including phones that scanned the QR inside a game (no &hub)
+  const ROOM=clean(q.get('room')),HUBJ=clean(q.get('join'));
+  const KEY={'couch-crew':'cc-name','doodle-relay':'dr-name','paint-pile':'pp-name','poker-night':'pn-name','casino-night':'cn-name','sofa-speedway':'ss-name','pots-panic':'pp-name','putter-patter':'pt-name'}[here];
+  const keepName=()=>{try{if(q.has('hub')||!KEY)return;const n=localStorage.getItem(KEY);if(n)localStorage.setItem('gn-name',n)}catch(e){}};
   const withHub=f=>{const sc=document.createElement('script');sc.src='../hub.js';sc.onload=f;document.head.appendChild(sc)};
   if(ROOM.length===4)withHub(()=>{const h=GNHub.open(ROOM,()=>{});const say=()=>h.send({t:'at',g:here});setTimeout(say,1500);setInterval(say,2000)});
   if(HUBJ.length===4)withHub(()=>{GNHub.open(HUBJ,m=>{if(!m||m.t!=='at'||!m.g||m.g===here)return;
-    location.href=m.g==='menu'?`../?hub=${HUBJ}${loc}`:`../${encodeURIComponent(m.g)}/?join=${HUBJ}&hub=1${loc}`})});
-  if(q.has('join')||q.has('play'))return;
+    keepName();location.href=m.g==='menu'?`../?hub=${HUBJ}${loc}`:`../${encodeURIComponent(m.g)}/?join=${HUBJ}&hub=1${loc}`})});
+  if(!TV)return;
   const nj=document.createElement('script');nj.src='../night.js';document.head.appendChild(nj); // tournament + scoreboard, TV only
   const a=document.createElement('a');
   a.href=ROOM.length===4?`../?room=${ROOM}${loc}`:'../';a.id='gn-back';a.setAttribute('aria-label','Back to the Game Night menu');

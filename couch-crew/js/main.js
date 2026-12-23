@@ -20,6 +20,9 @@ function howModal(gid){const g=GAMES[gid];if(!g)return;const d=document.createEl
    HOST (TV)
    ====================================================== */
 function host(){
+  // opened from the Game Night menu for one game (?game=id): show just that game, no picker
+  const FOCUS=!!GAMES[Q.get('game')];
+  const toMenu=()=>{location.href='../?room='+H.code+(LOCAL?'&local=1':'')};
   const H={code:'',phase:'lobby',players:[],gid:GAMES[Q.get('game')]?Q.get('game'):GAMES[store.get('cc-game')]?store.get('cc-game'):GAME_ORDER[0],
     theme:store.get('cc-theme')||'',es:store.get('cc-es-tv')==='1',deadline:0,total:0,over:null};
   let inst=null,timeFired=false;
@@ -58,9 +61,9 @@ function host(){
     const tooFew=n<g.players[0],tooMany=n>g.players[1];
     shell(`<div class="lobby">
       <section>
-        <h1 class="fun">${t('Pick a game')}</h1>
+        ${FOCUS?`<div class="focushead g-${g.id}"><div class="art">${g.art}</div><div><h1 class="fun">${esc(g.name)}</h1><p class="lead">${esc(t(g.tag))}</p><span class="pill">${t('{a}–{b} players',{a:g.players[0],b:g.players[1]})}</span></div></div>`:`<h1 class="fun">${t('Pick a game')}</h1>
         <p class="lead">${t('Everyone joins once on their phone, then you can play any of these. Phones hold the secrets, the TV holds the fun.')}</p>
-        <div class="picker">${GAME_ORDER.map(id=>{const x=GAMES[id];return`<button class="gcard g-${id}" data-g="${id}" aria-pressed="${id===H.gid}"><div class="art">${x.art}</div><b>${esc(x.name)}</b><span>${esc(t(x.tag))}</span><small>${t('{a}–{b} players',{a:x.players[0],b:x.players[1]})}</small></button>`}).join('')}</div>
+        <div class="picker">${GAME_ORDER.map(id=>{const x=GAMES[id];return`<button class="gcard g-${id}" data-g="${id}" aria-pressed="${id===H.gid}"><div class="art">${x.art}</div><b>${esc(x.name)}</b><span>${esc(t(x.tag))}</span><small>${t('{a}–{b} players',{a:x.players[0],b:x.players[1]})}</small></button>`}).join('')}</div>`}
         <div class="howto g-${g.id}"><h3>${t('How {g} works',{g:esc(g.name)})}</h3><ol>${HOWOF(g).map(s=>`<li>${s}</li>`).join('')}</ol></div>
         <div class="settings g-${g.id}">${(g.settings||[]).map(s=>`<label><span>${esc(t(s.label))}${s.help?QM(s.help):''}</span><select data-set="${s.k}">${s.opts.map(([v,l])=>`<option value="${v}"${String(v)===String(setting(g.id,s.k))?' selected':''}>${esc(t(l))}</option>`).join('')}</select></label>`).join('')}</div>
       </section>
@@ -83,7 +86,7 @@ function host(){
     $('#start').onclick=()=>startGame();
     $('#addbot').onclick=()=>addBot();const rb=$('#rmbot');if(rb)rb.onclick=()=>{H.players=H.players.filter(p=>!p.bot);fixVip();viewLobby();pushAll()};
   }
-  function pickGame(id){if(!GAMES[id]||H.phase!=='lobby')return;H.gid=id;store.set('cc-game',id);SND.pop();viewLobby();pushAll()}
+  function pickGame(id){if(FOCUS||!GAMES[id]||H.phase!=='lobby')return;H.gid=id;store.set('cc-game',id);SND.pop();viewLobby();pushAll()}
 
   /* ----- running a game ----- */
   const ctx={
@@ -137,9 +140,9 @@ function host(){
       <span class="pill" style="font-size:18px">${esc(g.name)}</span>
       <h1 class="pop">${esc(t(o.title||'Game over!',o.v))}</h1>${o.sub?`<h2>${esc(t(o.sub,o.v))}</h2>`:''}
       <div class="board">${rows.map((r,i)=>`<div class="row ${r.win?'win':''} pop" style="animation-delay:${i*.08}s"><i style="background:${r.p.color}"></i>${esc(r.p.name)}${r.win?` <small>${t('WINNER')}</small>`:''}<span class="sp"></span>${esc(t(String(r.score??''),r.sv))}</div>`).join('')}</div>
-      <div class="navrow"><button class="pri bigbtn" id="again">${t('Play again')}</button><button class="bigbtn" id="lobby">${t('Choose another game')}</button></div>
+      <div class="navrow"><button class="pri bigbtn" id="again">${t('Play again')}</button><button class="bigbtn" id="lobby">${t(FOCUS?'All games':'Choose another game')}</button></div>
     </div>${side?`<aside class="side">${side}</aside></div>`:''}`);
-    $('#again').onclick=startGame;$('#lobby').onclick=toLobby;
+    $('#again').onclick=startGame;$('#lobby').onclick=FOCUS?toMenu:toLobby;
   }
   function tickClock(){
     if(!H.deadline)return;
@@ -153,7 +156,7 @@ function host(){
   /* ----- per-player state ----- */
   function stateFor(p){
     const g=GAMES[H.gid];
-    const base={t:'state',lang:LANG,theme:H.theme,me:{id:p.id,name:p.name,color:p.color,vip:!!p.vip},players:live().length,code:H.code,game:H.gid};
+    const base={t:'state',lang:LANG,theme:H.theme,me:{id:p.id,name:p.name,color:p.color,vip:!!p.vip},players:live().length,code:H.code,game:H.gid,focus:FOCUS};
     if(H.phase==='lobby')return{...base,v:'lobby',k:H.gid,games:GAME_ORDER.map(id=>({id,name:GAMES[id].name,tag:GAMES[id].tag,min:GAMES[id].players[0],max:GAMES[id].players[1]}))};
     if(H.phase==='over'){const r=(H.over.rows||[]).find(x=>x.id===p.id);return{...base,v:'over',k:'',title:H.over.title,tv:H.over.v||null,mine:r?{score:r.score,sv:r.sv||null,win:!!r.win}:null}}
     if(!H.roster.includes(p.id))return{...base,v:'late',k:''};
@@ -198,7 +201,7 @@ function host(){
         p.name=n;redraw();pushAll();return}
       if(d.t==='pick'&&p.vip)return pickGame(d.g);
       if(d.t==='start'&&p.vip&&(H.phase==='lobby'||H.phase==='over'))return startGame();
-      if(d.t==='lobby'&&p.vip&&H.phase==='over')return toLobby();
+      if(d.t==='lobby'&&p.vip&&H.phase==='over')return FOCUS?toMenu():toLobby();
       if(d.t==='react'){const now=Date.now();if(now-(p.lastR||0)<700)return;p.lastR=now;SND.pop();
         const f=document.createElement('div');f.className='float';f.textContent=`${REACT(Math.max(0,Math.min(REACTS.length-1,d.i|0)))} · ${p.name}`;f.style.left=(5+Math.random()*80)+'vw';document.body.appendChild(f);setTimeout(()=>f.remove(),3100);return}
       if(d.t==='g'&&H.phase==='game'&&inst&&H.roster.includes(p.id))inst.msg(p,d);
@@ -296,7 +299,9 @@ function phone(){
       const g=S.games.find(x=>x.id===S.game)||S.games[0];
       app.innerHTML=`<div class="ph">${bar()}<div class="center" style="justify-content:flex-start"><h1>${t("You're in!")}</h1>
         <div class="pill" id="cnt"></div>
-        ${S.me.vip?`<p class="muted" style="margin:0">${t("You're the host's helper. Pick a game:")}</p>
+        ${S.me.vip&&S.focus?`${GAMES[g.id].art.replace('<svg','<svg style="width:180px;height:auto"')}<p class="muted" style="font-size:18px;margin:0">${t('Next up:')} <b style="color:var(--ink)">${esc(g.name)}</b></p>
+          <button class="pri wide" id="go" style="background:var(--accent);border-color:var(--accent)">${t('Start {g}',{g:esc(g.name)})}</button>`
+        :S.me.vip?`<p class="muted" style="margin:0">${t("You're the host's helper. Pick a game:")}</p>
           <div class="pickgame">${S.games.map(x=>`<button data-pick="${x.id}" class="g-${x.id}" aria-pressed="${x.id===S.game}">${GAMES[x.id].art}<div><b>${esc(x.name)}</b><span>${t('{a}–{b} players',{a:x.min,b:x.max})} · ${esc(t(x.tag))}</span></div></button>`).join('')}</div>
           <button class="pri wide" id="go" style="background:var(--accent);border-color:var(--accent)">${t('Start {g}',{g:esc(g.name)})}</button>`
         :`<p class="muted" style="font-size:18px;margin:0">${t('Next up:')} <b style="color:var(--ink)">${esc(g.name)}</b></p><p class="muted" style="margin:0">${t('Waiting for the first player to start.')}<br>${t('Tap your name at the top to change it.')}</p>${GAMES[g.id].art.replace('<svg','<svg style="width:180px;height:auto"')}`}
@@ -310,7 +315,7 @@ function phone(){
         ${S.mine&&S.mine.score!=null&&S.mine.score!==''?`<div class="pill" style="font-size:20px">${esc(t(String(S.mine.score),S.mine.sv))}</div>`:''}
         <p class="muted">${t('Results are on the TV.')}</p>
         <div class="reacts">${REACTS.map((x,i)=>`<button data-r="${i}">${REACT(i)}</button>`).join('')}</div>
-        ${S.me.vip?`<button class="pri wide" id="again">${t('Play again')}</button><button class="wide" id="lob">${t('Choose another game')}</button>`:`<p class="muted">${t('The first player can start the next game.')}</p>`}</div></div>`;
+        ${S.me.vip?`<button class="pri wide" id="again">${t('Play again')}</button><button class="wide" id="lob">${t(S.focus?'All games':'Choose another game')}</button>`:`<p class="muted">${t('The first player can start the next game.')}</p>`}</div></div>`;
       $$('[data-r]').forEach(b=>b.onclick=()=>link.send({t:'react',i:+b.dataset.r}));
       const a=$('#again');if(a)a.onclick=()=>link.send({t:'start'});
       const l=$('#lob');if(l)l.onclick=()=>link.send({t:'lobby'});
