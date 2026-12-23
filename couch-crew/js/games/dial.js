@@ -29,107 +29,128 @@ function dialSVG(o){
   const wedge=(a,b,c)=>{a=Math.max(0,a);b=Math.min(100,b);if(b<=a)return'';const[x1,y1]=pt(a,R),[x2,y2]=pt(b,R);return`<path d="M${cx} ${cy}L${x1.toFixed(1)} ${y1.toFixed(1)}A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}z" fill="${c}"/>`};
   let z='';if(o.target!=null){const T=o.target;z=wedge(T-12,T+12,'#f4c542')+wedge(T-7.5,T+7.5,'#f08c00')+wedge(T-3,T+3,'#e8735a')}
   const needle=v=>{const[x,y]=pt(v,R-8);return`<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${o.nc||'#1d2b3a'}" stroke-width="6" stroke-linecap="round"/>`};
-  return`<svg class="dsvg" viewBox="0 0 240 128"><path d="M${cx-R} ${cy}A${R} ${R} 0 0 1 ${cx+R} ${cy}z" fill="${o.cover?'#2b3a4a':'#eef6f6'}" stroke="#14a3a3" stroke-width="3"/>${z}${o.cover?'':''}${o.needle!=null?needle(o.needle):''}<circle cx="${cx}" cy="${cy}" r="8" fill="#1d2b3a"/></svg>`;
+  return`<svg class="dsvg" viewBox="0 0 240 128"><path d="M${cx-R} ${cy}A${R} ${R} 0 0 1 ${cx+R} ${cy}z" fill="${o.cover?'#2b3a4a':'#eef6f6'}" stroke="#14a3a3" stroke-width="3"/>${z}${o.cover?'':''}${o.needle!=null?needle(o.needle):''}${(o.needles||[]).map(n=>{const[x,y]=pt(n.v,R-8);return`<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${n.c}" stroke-width="6" stroke-linecap="round"/>`}).join('')}<circle cx="${cx}" cy="${cy}" r="8" fill="#1d2b3a"/></svg>`;
 }
 
 function create(ctx,roster,set){
   const P=ctx.P,name=id=>P(id)?P(id).name:'?';
-  const goal=+set.goal||10;
-  const other=x=>x==='a'?'b':'a';
+  const goal=+set.goal||15;
+  // 2 or 3 players: everyone is one team playing for a shared best score. 4+: two teams, and BOTH play every round.
+  const COOP=roster.length<=3,ROUNDS=8,BK='cc-dial-best-'+roster.length;
   const deck=shuffle(CARDS);let di=0;
-  const G={team:{a:[],b:[]},score:{a:0,b:0},turn:Math.random()<.5?'a':'b',idx:{a:0,b:0},phase:'clue',card:null,target:50,clue:'',psy:null,pos:{},lock:null,side:null,sideBy:null,res:null,seq:0,hold:0,after:null};
-  shuffle(roster).forEach((id,i)=>G.team[i%2?'b':'a'].push(id));
+  const TM=COOP?['a']:['a','b'];
+  const G={team:{a:[],b:[]},score:{a:0,b:0},idx:{a:0,b:0},T:{},phase:'clue',card:null,target:50,round:0,show:0,seq:0,hold:0,after:null};
+  shuffle(roster).forEach((id,i)=>G.team[COOP||i%2===0?'a':'b'].push(id));
   const teamOf=id=>G.team.a.includes(id)?'a':'b';
   const isBot=id=>P(id)&&P(id).bot;
+  const ptsFor=d=>d<=3?4:d<=7.5?3:d<=12?2:d<=18?1:0;
   function later(ms,fn){G.hold=Date.now()+ms;G.after=fn}
-  function startTurn(depth=0){
-    const tm=G.team[G.turn];let tries=0;
-    // bots can't give clues, so a human on the team is the psychic
-    do{G.psy=tm[G.idx[G.turn]%tm.length];G.idx[G.turn]++;tries++}while(isBot(G.psy)&&tries<=tm.length);
-    if(isBot(G.psy)&&depth<2){G.turn=other(G.turn);return startTurn(depth+1)}
-    G.card=deck[(di++)%deck.length];G.target=6+Math.floor(Math.random()*89);G.clue='';G.pos={};G.lock=null;G.side=null;G.res=null;G.phase='clue';G.seq++;ctx.stop();SND.whoosh();
+  function pickPsy(x){const tm=G.team[x];let id,tries=0;do{id=tm[G.idx[x]%tm.length];G.idx[x]++;tries++}while(isBot(id)&&tries<=tm.length);return id}
+  function startRound(){
+    G.round++;G.card=deck[(di++)%deck.length];G.target=6+Math.floor(Math.random()*89);G.show=0;
+    TM.forEach(x=>G.T[x]={psy:pickPsy(x),clue:'',pos:{},lock:null,pts:null});
+    G.phase='clue';G.seq++;ctx.timer(+set.ctime||75);SND.whoosh();
   }
-  const guessers=()=>G.team[G.turn].filter(id=>id!==G.psy);
-  const avg=()=>{const v=Object.entries(G.pos).filter(([id])=>guessers().includes(id)).map(([,v])=>v);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):50};
-  function lockIn(){if(G.phase!=='guess')return;G.lock=avg();G.phase='side';G.seq++;ctx.timer(25);SND.pop()}
+  const guessers=x=>G.team[x].filter(id=>id!==G.T[x].psy);
+  const avg=x=>{const g=guessers(x),v=Object.entries(G.T[x].pos).filter(([id])=>g.includes(id)).map(([,v])=>v);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):50};
+  function maybeGuess(){if(G.phase==='clue'&&TM.every(x=>G.T[x].clue)){G.phase='guess';G.seq++;ctx.timer(+set.gtime||60);SND.pop()}}
+  function lockIn(x){const T=G.T[x];if(G.phase!=='guess'||T.lock!=null)return;T.lock=avg(x);SND.pop();
+    // a team with only bots guessing locks when its bots are done; reveal once every team has locked
+    if(TM.every(y=>G.T[y].lock!=null))reveal()}
   function reveal(){
-    G.phase='reveal';ctx.stop();const d=Math.abs(G.lock-G.target);const pts=d<=3?4:d<=7.5?3:d<=12?2:0;
-    const truth=G.target<G.lock?'left':'right';const sidePt=pts<4&&G.side&&G.side===truth?1:0;
-    G.score[G.turn]+=pts;G.score[other(G.turn)]+=sidePt;G.res={pts,sidePt,truth};G.seq++;SND[pts>=3?'fanfare':pts?'ding':'buzz']();
-    const win=['a','b'].find(x=>G.score[x]>=goal);
-    later(7000,()=>{if(win||G.score.a>=goal||G.score.b>=goal)return finish();G.turn=other(G.turn);startTurn()});
+    G.phase='reveal';ctx.stop();G.seq++;
+    TM.forEach(x=>{const T=G.T[x];if(T.lock==null)T.lock=avg(x);T.pts=ptsFor(Math.abs(T.lock-G.target))});
+    const step=()=>{G.show++;const x=TM[G.show-1];if(x){G.score[x]+=G.T[x].pts;SND[G.T[x].pts>=3?'fanfare':G.T[x].pts?'ding':'buzz']()}G.seq++;
+      if(G.show<TM.length)later(4500,step);else later(6000,afterRound)};
+    later(1800,step);
+  }
+  function afterRound(){
+    if(COOP){if(G.round>=ROUNDS)return finish();return startRound()}
+    if(TM.some(x=>G.score[x]>=goal)&&G.score.a!==G.score.b)return finish();
+    startRound();
   }
   function finish(){
     G.phase='end';ctx.stop();ctx.draw();ctx.push();
-    const w=G.score.a===G.score.b?null:G.score.a>G.score.b?'a':'b';
-    const rows=[...G.team.a,...G.team.b].map(id=>({id,score:t('Team {t}',{t:t(TEAMS[teamOf(id)].n)}),win:w?teamOf(id)===w:true})).sort((x,y)=>y.win-x.win);
-    setTimeout(()=>ctx.over(w?{title:'Team {t} wins!',v:{t:t(TEAMS[w].n)},sub:t('{a} to {b}',{a:Math.max(G.score.a,G.score.b),b:Math.min(G.score.a,G.score.b)}),rows}:{title:"It's a tie!",rows}),1500);
+    if(COOP){const sc=G.score.a,best=+(store.get(BK)||0),nb=sc>best;if(nb)store.set(BK,sc);
+      const rate=sc>=24?'Mind readers!':sc>=16?'Totally on the same page!':sc>=8?'Getting there!':'Keep practicing!';
+      setTimeout(()=>ctx.over({title:'{n} points together!',v:{n:sc},sub:t(rate)+' '+(nb?t('New best score!'):t('Best so far: {n}',{n:best})),rows:G.team.a.map(id=>({id,score:sc+' / '+ROUNDS*4,win:true}))}),1500);return}
+    const w=G.score.a>G.score.b?'a':'b';
+    const rows=[...G.team.a,...G.team.b].map(id=>({id,score:t('Team {t}',{t:t(TEAMS[teamOf(id)].n)}),win:teamOf(id)===w})).sort((x,y)=>y.win-x.win);
+    setTimeout(()=>ctx.over({title:'Team {t} wins!',v:{t:t(TEAMS[w].n)},sub:t('{a} to {b}',{a:Math.max(G.score.a,G.score.b),b:Math.min(G.score.a,G.score.b)}),rows}),1500);
   }
   const ends=c=>`<div class="dends"><span>◀ ${esc(c[0][0])}<small>${esc(c[0][1])}</small></span><span>${esc(c[1][0])} ▶<small>${esc(c[1][1])}</small></span></div>`;
   return{
-    start(){startTurn()},
+    start(){startRound()},
     tick(){if(G.hold&&Date.now()>=G.hold){G.hold=0;const f=G.after;G.after=null;f&&f();ctx.draw();ctx.push()}},
     render(){
-      const team=x=>`<div class="hteam ${G.turn===x?'on':''}" style="--tc:${TEAMS[x].c}"><div class="hthead">${TEAMS[x].e} ${t('Team {t}',{t:t(TEAMS[x].n)})}<b>${G.score[x]}</b></div>
-        <div class="chips" style="justify-content:center">${G.team[x].map(id=>ctx.chip(P(id),id===G.psy?'turn':'',id===G.psy?' 🔮':'')).join('')}</div></div>`;
-      const tc=TEAMS[G.turn].c,ot=TEAMS[other(G.turn)];
-      let msg='',needle=null,target=null;
-      if(G.phase==='clue')msg=t('{p} sees the target and is thinking of a clue…',{p:esc(name(G.psy))});
-      else if(G.phase==='guess'){needle=avg();msg=t('Team {t}: move the dial on your phones, then lock it in!',{t:t(TEAMS[G.turn].n)})}
-      else if(G.phase==='side'){needle=G.lock;msg=t('Team {t}: is the target LEFT or RIGHT of the dial? (+1 point)',{t:t(ot.n)})}
-      else if(G.phase==='reveal'){needle=G.lock;target=G.target;const r=G.res;
-        msg=(r.pts?t('Team {t} scores {n}!',{t:t(TEAMS[G.turn].n),n:r.pts}):t('Missed!'))+(r.sidePt?' '+t('Team {t} guessed the side: +1',{t:t(ot.n)}):'')}
-      return`<div class="topline"><span class="pill">${t('First to {n} points',{n:goal})}</span><span class="sp"></span>${G.phase==='side'?ctx.clock():''}</div>
-        <div class="hlay">${team('a')}<div class="hcenter">
-          <div class="dwrap">${dialSVG({needle,target,nc:tc})}${ends(G.card)}</div>
-          ${G.clue?`<div class="dclue pop"><small>${t('Clue from {p}',{p:esc(name(G.psy))})}</small><b>“${esc(G.clue)}”</b></div>`:''}
-          ${G.side?`<div class="pill">${t('Team {t} says: {s}',{t:t(ot.n),s:t(G.side==='left'?'LEFT':'RIGHT')})}</div>`:''}
-          <div class="banner" style="background:${G.phase==='side'?ot.c:tc};border-color:transparent;color:#fff">${msg}</div>
-        </div>${team('b')}</div>`;
+      const status=x=>{const T=G.T[x];if(G.phase==='clue')return T.clue?t('Clue ready ✓'):t('{p} is writing a clue…',{p:esc(name(T.psy))});
+        if(G.phase==='guess')return T.lock!=null?t('Locked in ✓'):t('Turning the dial…');return''};
+      const team=x=>`<div class="hteam on" style="--tc:${TEAMS[x].c}"><div class="hthead">${COOP?'🤝 '+t('Playing together'):TEAMS[x].e+' '+t('Team {t}',{t:t(TEAMS[x].n)})}<b>${G.score[x]}</b></div>
+        <div class="chips" style="justify-content:center">${G.team[x].map(id=>ctx.chip(P(id),G.T[x]&&id===G.T[x].psy?'turn':'',G.T[x]&&id===G.T[x].psy?' 🔮':'')).join('')}</div>
+        ${G.phase==='clue'||G.phase==='guess'?`<div class="dstat">${status(x)}</div>`:''}
+        ${COOP?`<small style="display:block;text-align:center;margin-top:8px;opacity:.75">${t('Best so far: {n}',{n:+(store.get(BK)||0)})}</small>`:''}</div>`;
+      let center='';
+      if(G.phase==='clue'||G.phase==='guess'){
+        center=`<div class="dwrap">${dialSVG({cover:true})}${ends(G.card)}</div><div class="banner" style="background:#1d2b3a;border-color:transparent;color:#fff">${G.phase==='clue'?
+          t(COOP?'The 🔮 player sees the secret spot and writes a word or phrase…':'Each team\'s 🔮 player sees the same secret spot and writes a word or phrase…'):
+          t(COOP?'Move the dial on your phones, then lock it in!':'Teams: move the dial on your phones and lock it in. Answers are hidden until everyone locks.')}</div>`;
+      }else if(G.phase==='reveal'||G.phase==='end'){
+        const shown=TM.slice(0,G.show);const cur=TM[G.show-1];
+        const needles=shown.map(x=>({v:G.T[x].lock,c:TEAMS[x].c}));
+        center=`<div class="dwrap">${dialSVG({target:G.show?G.target:null,needles})}${ends(G.card)}</div>
+          <div class="drev">${TM.map((x,i)=>{const T=G.T[x];const on=i<G.show;return`<div class="drow ${on?'pop':''}" style="--tc:${TEAMS[x].c};opacity:${on?1:.35}">
+            <b>${COOP?'🤝':TEAMS[x].e} “${esc(T.clue||'…')}”</b><small>${t('Clue from {p}',{p:esc(name(T.psy))})}</small>
+            <span class="dpts">${on?(T.pts?'+'+T.pts:t('Missed!')):'?'}</span></div>`}).join('')}</div>
+          ${!G.show?`<div class="banner">${t('Everyone locked in! Revealing…')}</div>`:''}`;
+      }
+      return`<div class="topline"><span class="pill">${COOP?t('Turn {n} of {m}',{n:G.round,m:ROUNDS}):t('Round {n}',{n:G.round})+' · '+t('First to {n} points',{n:goal})}</span><span class="sp"></span>${G.phase==='clue'||G.phase==='guess'?ctx.clock():''}</div>
+        <div class="hlay ${COOP?'coop':''}">${team('a')}<div class="hcenter">${center}</div>${COOP?'':team('b')}</div>`;
     },
-    timeout(){if(G.phase==='side'){reveal();ctx.draw();ctx.push()}},
+    timeout(){
+      if(G.phase==='clue'){TM.forEach(x=>{if(!G.T[x].clue)G.T[x].clue='…'});maybeGuess()}
+      else if(G.phase==='guess')reveal();
+      ctx.draw();ctx.push()},
     msg(p,d){
-      const id=p.id,tm=teamOf(id);
-      if(d.a==='clue'&&G.phase==='clue'&&id===G.psy){const c=String(d.txt||'').trim().slice(0,40);if(!c)return;G.clue=c;G.phase='guess';G.seq++;SND.pop()}
-      else if(d.a==='pos'&&G.phase==='guess'&&tm===G.turn&&id!==G.psy){G.pos[id]=Math.max(0,Math.min(100,+d.v||0));ctx.draw();return}
-      else if(d.a==='lock'&&G.phase==='guess'&&tm===G.turn&&id!==G.psy){if(d.v!=null)G.pos[id]=Math.max(0,Math.min(100,+d.v));lockIn()}
-      else if(d.a==='side'&&G.phase==='side'&&tm!==G.turn&&['left','right'].includes(d.s)){G.side=d.s;G.sideBy=id;reveal()}
+      const id=p.id,x=teamOf(id),T=G.T[x];if(!T)return;
+      if(d.a==='clue'&&G.phase==='clue'&&id===T.psy&&!T.clue){const c=String(d.txt||'').trim().slice(0,40);if(!c)return;T.clue=c;SND.pop();G.seq++;maybeGuess()}
+      else if(d.a==='pos'&&G.phase==='guess'&&id!==T.psy&&T.lock==null){T.pos[id]=Math.max(0,Math.min(100,+d.v||0));return}
+      else if(d.a==='lock'&&G.phase==='guess'&&id!==T.psy&&T.lock==null){if(d.v!=null)T.pos[id]=Math.max(0,Math.min(100,+d.v));lockIn(x)}
       else return;
       ctx.draw();ctx.push();
     },
     state(p){
-      const me=p.id,tm=teamOf(me);
-      const base={team:tm,turn:G.turn,sa:G.score.a,sb:G.score.b,card:G.card,clue:G.clue,psy:G.psy===me,pname:name(G.psy),bk:G.seq,
-        target:G.psy===me||G.phase==='reveal'?G.target:null,lock:G.lock,res:G.res};
+      const me=p.id,x=teamOf(me),T=G.T[x]||{};const i=TM.indexOf(x);
+      const base={coop:COOP,round:G.round,rounds:ROUNDS,team:x,sa:G.score.a,sb:G.score.b,card:G.card,clue:T.clue,psy:T.psy===me,pname:name(T.psy),bk:G.seq,
+        target:T.psy===me||(G.phase==='reveal'&&G.show>i)?G.target:null,lock:T.lock,pts:G.phase==='reveal'&&G.show>i?T.pts:null};
       if(G.phase==='end')return{...base,v:'end',k:'end',timed:false};
-      return{...base,v:G.phase,k:G.phase+':'+G.seq,timed:G.phase==='side'};
+      return{...base,v:G.phase,k:G.phase+':'+G.round+':'+(T.clue?1:0)+(T.lock!=null?1:0)+':'+(G.phase==='reveal'&&G.show>i?1:0),timed:G.phase!=='reveal'};
     }
   };
 }
 
 const phone={render(S,api,el){draw(S,api,el)},update(){}};
 function draw(S,api,el){
-  const T=TEAMS[S.team],my=S.team===S.turn,pk=x=>L({en:x[0],es:x[1]});
-  const head=`<div class="card hphead" style="border-left:8px solid ${T.c}"><b>${T.e} ${t('Team {t}',{t:t(T.n)})}</b><span>🪸 ${S.sa} · 🌊 ${S.sb}</span></div>`;
+  const T=TEAMS[S.team],pk=x=>L({en:x[0],es:x[1]});
+  const head=S.coop?`<div class="card hphead" style="border-left:8px solid ${T.c}"><b>🤝 ${t('Turn {n} of {m}',{n:S.round,m:S.rounds})}</b><span>${t('Together: {n} points',{n:S.sa})}</span></div>`
+    :`<div class="card hphead" style="border-left:8px solid ${T.c}"><b>${T.e} ${t('Team {t}',{t:t(T.n)})}</b><span>🪸 ${S.sa} · 🌊 ${S.sb}</span></div>`;
   const ends=`<div class="dends sm"><span>◀ ${esc(pk(S.card[0]))}</span><span>${esc(pk(S.card[1]))} ▶</span></div>`;
   let body='';
   if(S.v==='clue'){
-    if(S.psy)body=`<h1 class="hmsg">${t('Only you can see the target. Give a clue!')}</h1><div class="dwrap sm">${dialSVG({target:S.target})}${ends}</div>
+    if(S.psy&&!S.clue)body=`<h1 class="hmsg">${t('Only you can see the target. Give a clue!')}</h1><div class="dwrap sm">${dialSVG({target:S.target})}${ends}</div>
       <div class="row2"><input id="dc" maxlength="40" autocomplete="off" placeholder="${t('Your clue (English or Spanish)')}" style="font-size:18px"><button class="pri" id="dsend" style="flex:0 0 90px">${t('Send')}</button></div>
       <p class="muted" style="margin:0">${t('Name something that sits at that spot between the two ends.')}</p>`;
+    else if(S.psy)body=`<h1 class="hmsg">${t('Clue sent! Waiting for the other team…')}</h1><div class="dwrap sm">${dialSVG({target:S.target})}${ends}</div>`;
     else body=`<h1 class="hmsg">${t('{p} is thinking of a clue…',{p:esc(S.pname)})}</h1><div class="dwrap sm">${dialSVG({cover:true})}${ends}</div>`;
   }else if(S.v==='guess'){
-    const clue=`<div class="dclue sm"><small>${t('Clue')}</small><b>“${esc(S.clue)}”</b></div>`;
-    if(my&&!S.psy){const v=api.mem.dv??50;
+    const clue=`<div class="dclue sm"><small>${t('Clue from {p}',{p:esc(S.pname)})}</small><b>“${esc(S.clue)}”</b></div>`;
+    if(S.psy)body=`${clue}<div class="dwrap sm">${dialSVG({target:S.target})}${ends}</div><h1 class="hmsg">${t('No hints! Watch your team guess.')}</h1>`;
+    else if(S.lock!=null)body=`${clue}<div class="dwrap sm">${dialSVG({needle:S.lock,nc:T.c})}${ends}</div><h1 class="hmsg">${t('Locked in! Waiting for everyone…')}</h1>`;
+    else{const v=api.mem.dv??50;
       body=`${clue}<div class="dwrap sm">${dialSVG({needle:v,nc:T.c})}${ends}</div><input type="range" id="dr" min="0" max="100" value="${v}" class="drange">
-        <button class="pri wide" id="dlock">${t('Lock it in')}</button><p class="muted" style="margin:0">${t('Talk it over! The TV shows your team\'s average.')}</p>`;}
-    else if(S.psy)body=`${clue}<div class="dwrap sm">${dialSVG({target:S.target})}${ends}</div><h1 class="hmsg">${t('No hints! Watch your team guess.')}</h1>`;
-    else body=`${clue}<h1 class="hmsg">${t('The other team is turning the dial. Get ready to guess LEFT or RIGHT!')}</h1>`;
-  }else if(S.v==='side'){
-    if(!my)body=`<h1 class="hmsg">${t('Is the target LEFT or RIGHT of their dial?')}</h1><div class="dwrap sm">${dialSVG({needle:S.lock})}${ends}</div>
-      <div class="row2"><button class="dside" data-s="left">◀ ${t('LEFT')}</button><button class="dside" data-s="right">${t('RIGHT')} ▶</button></div>`;
-    else body=`<h1 class="hmsg">${t('Locked! The other team guesses left or right.')}</h1>`;
-  }else if(S.v==='reveal')body=`<div class="dwrap sm">${dialSVG({needle:S.lock,target:S.target})}${ends}</div><h1 class="hmsg">${S.res.pts?t('+{n} points!',{n:S.res.pts}):t('Missed!')}</h1>`;
+        <button class="pri wide" id="dlock">${t('Lock it in')}</button><p class="muted" style="margin:0">${t('Talk it over quietly! Your team\'s average is what counts.')}</p>`}
+  }else if(S.v==='reveal'){api.mem.dv=50;
+    body=S.pts!=null?`<div class="dwrap sm">${dialSVG({needle:S.lock,target:S.target,nc:T.c})}${ends}</div><h1 class="hmsg">${S.pts?t('+{n} points!',{n:S.pts}):t('Missed!')}</h1>`
+      :`<h1 class="hmsg">${t('Look at the TV!')}</h1>`}
   else body=`<h1 class="hmsg">${t('Game over!')}</h1>`;
   el.innerHTML=head+body;
   const dc=el.querySelector('#dc');if(dc){const go=()=>{const v=dc.value.trim();if(!v)return;el.querySelector('#dsend').disabled=true;api.send({a:'clue',txt:v})};el.querySelector('#dsend').onclick=go;dc.onkeydown=e=>{if(e.key==='Enter')go()}}
@@ -138,18 +159,16 @@ function draw(S,api,el){
       const now=Date.now();if(now-last>120){last=now;api.send({a:'pos',v})}};
     dr.oninput=upd;dr.onchange=()=>api.send({a:'pos',v:+dr.value});
     el.querySelector('#dlock').onclick=()=>{el.querySelector('#dlock').disabled=true;api.send({a:'lock',v:+dr.value})}}
-  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-s]').forEach(x=>x.disabled=true);api.send({a:'side',s:b.dataset.s})});
 }
-// bots turn the dial near the right spot, and sometimes guess the side
+// bots turn the dial near the middle and lock in
 function bot(S){
-  if(S.v==='guess'&&S.team===S.turn&&!S.psy&&Math.random()<.5){return{a:Math.random()<.3?'lock':'pos',v:Math.max(0,Math.min(100,50+Math.round((Math.random()-.5)*60)))}}
-  if(S.v==='side'&&S.team!==S.turn&&Math.random()<.5)return{a:'side',s:Math.random()<.5?'left':'right'};
+  if(S.v==='guess'&&!S.psy&&S.lock==null&&Math.random()<.5)return{a:Math.random()<.35?'lock':'pos',v:Math.max(0,Math.min(100,50+Math.round((Math.random()-.5)*60)))};
   return null;
 }
 
-registerGame({id:'dial',name:'Same Page',tag:'Give a clue so your team can find a hidden spot on a scale, like Cold to Hot.',players:[4,12],art:ART,bot,
-  how:['Two teams take turns. Each turn the TV shows a scale with two ends, like <b>Cold ◀ ▶ Hot</b>, in English and Spanish.','One player on the team (🔮) secretly sees where the <b>target</b> is on their phone and gives a one-line clue, like "coffee" for somewhere near Hot. Clues can be in either language.','Teammates talk it over and move the dial on their phones. The TV shows the team\'s average. Tap <b>Lock it in</b> when ready.','Closer = more points (4, 3 or 2). Then the other team guesses if the target is <b>left or right</b> of the dial for 1 point. First team to the goal wins.'],
-  howEs:['Dos equipos se turnan. En cada turno la tele muestra una escala con dos extremos, como <b>Frío ◀ ▶ Caliente</b>, en inglés y español.','Un jugador del equipo (🔮) ve en secreto en su teléfono dónde está el <b>objetivo</b> y da una pista corta, como "café" para algo cerca de Caliente. Las pistas pueden ir en cualquier idioma.','Los compañeros lo platican y mueven el dial en sus teléfonos. La tele muestra el promedio del equipo. Toquen <b>Fijar</b> cuando estén listos.','Más cerca = más puntos (4, 3 o 2). Luego el otro equipo adivina si el objetivo está a la <b>izquierda o derecha</b> del dial por 1 punto. Gana el primer equipo en llegar a la meta.'],
-  settings:[{k:'goal',label:'Points to win',opts:[[7,'7'],[10,'10'],[15,'15']],def:10}],
+registerGame({id:'dial',name:'Same Page',tag:'Every team gives a clue for the same hidden spot on a scale. Closest dial wins.',players:[2,12],art:ART,bot,
+  how:['Every round the TV shows a scale with two ends, like <b>Cold ◀ ▶ Hot</b>, in English and Spanish.','On each team, one player (🔮) secretly sees the same hidden spot on their phone and types a word or phrase for it, like "coffee" for somewhere near Hot. Both teams write at the same time, in either language.','Teammates read their clue and move the dial on their phones, then <b>Lock it in</b>. Nothing is shown until every team has locked.','The TV reveals each team one after the other. Closer = more points: 4, 3, 2 or 1. First team to the goal wins.','With <b>2 or 3 players</b> you play together as one team: take turns giving the clue for 8 rounds and try to beat your best score.'],
+  howEs:['En cada ronda la tele muestra una escala con dos extremos, como <b>Frío ◀ ▶ Caliente</b>, en inglés y español.','En cada equipo, un jugador (🔮) ve en secreto en su teléfono el mismo punto escondido y escribe una palabra o frase, como "café" para algo cerca de Caliente. Los dos equipos escriben al mismo tiempo, en cualquier idioma.','Los compañeros leen su pista, mueven el dial en sus teléfonos y tocan <b>Fijar</b>. No se muestra nada hasta que todos los equipos fijen.','La tele revela cada equipo uno tras otro. Más cerca = más puntos: 4, 3, 2 o 1. Gana el primer equipo en llegar a la meta.','Con <b>2 o 3 jugadores</b> juegan juntos como un solo equipo: se turnan para dar la pista durante 8 rondas e intentan superar su mejor puntuación.'],
+  settings:[{k:'goal',label:'Points to win',opts:[[10,'10'],[15,'15'],[20,'20']],def:15},{k:'gtime',label:'Time to guess',opts:[[45,'45 sec'],[60,'60 sec'],[90,'90 sec']],def:60}],
   create,phone});
 })();

@@ -532,3 +532,8 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .deckrow span.on{background:#fff3bf;box-shadow:0 0 0 2px #fcc419}
 .deckrow svg{width:34px;height:24px}.deckrow small{opacity:.7}
 .todayph{width:62px;height:62px;flex:none;background:#fff;border-radius:14px;box-shadow:0 0 0 3px #fcc419;display:grid;place-items:center}.todayph svg{width:54px}
+.hlay.coop{grid-template-columns:minmax(180px,260px) 1fr}@media (max-width:900px){.hlay.coop{grid-template-columns:1fr}}
+.dstat{text-align:center;font-weight:700;margin-top:8px;font-size:17px;opacity:.85}
+.drev{display:flex;flex-direction:column;gap:10px;width:min(100%,640px)}
+.drow{display:grid;grid-template-columns:1fr auto;align-items:center;background:#fff;color:#1d2b3a;border-left:10px solid var(--tc);border-radius:16px;padding:10px 16px;box-shadow:0 4px 0 #0001}
+.drow b{font-size:26px}.drow small{grid-column:1;opacity:.7}.drow .dpts{grid-row:1/3;grid-column:2;font:800 34px var(--f-fun);color:var(--tc)}

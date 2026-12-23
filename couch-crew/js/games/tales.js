@@ -65,6 +65,8 @@ function create(ctx,roster,set){
     const o=[{id:'T',text:QL(G.q.a),truth:true}];
     for(const id in G.lies)o.push({id:'L'+id,text:G.lies[id],by:id});
     if(o.length<4)o.push({id:'H',text:QL(G.q.d),house:true});
+    // every answer looks the same (Guy): ALL CAPS, single spaces, no end punctuation, so nothing gives the real one away
+    o.forEach(x=>x.text=String(x.text||'').replace(/\s+/g,' ').trim().replace(/[.!¡¿?,;:]+$/,'').trim().toLocaleUpperCase());
     G.opts=shuffle(o);G.phase='pick';ctx.timer(set.pick);SND.pop();ctx.draw();ctx.push();
   }
   function startReveal(){
@@ -161,7 +163,7 @@ const phone={
   },
   _write(S,api,el,q){
     el.innerHTML=`${q}<h1 style="font-size:24px">${t('Write a fake answer')}</h1><p class="muted" style="margin:0">${t('Make it sound true, so others fall for it.')}</p>
-      <input id="tx" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="${t('Your fake answer')}" value="${esc(S.mine||'')}">
+      <input id="tx" maxlength="60" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase" enterkeyhint="done" placeholder="${t('Your fake answer')}" value="${esc(S.mine||'')}">
       <div class="err" id="er">${esc(t(S.err||''))}</div><button class="pri wide" id="ok">${t('Send fake answer')}</button>`;
     const send=()=>{const v=el.querySelector('#tx').value.trim();if(!v)return;api.sure({a:'lie',text:v});el.querySelector('#ok').textContent=t('Sending…')};
     el.querySelector('#ok').onclick=send;el.querySelector('#tx').onkeydown=e=>{if(e.key==='Enter')send()};
