@@ -161,7 +161,7 @@ dialog#how{max-width:min(1100px,96vw);max-height:90vh;overflow:auto}.howcols{dis
 .joyzone .lbl{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:var(--ink-3);font-weight:700;font-size:13px;pointer-events:none}
 .jbase{position:absolute;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:var(--surface-2);border:3px solid var(--line);pointer-events:none;left:50%;top:50%}
 .jknob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--accent);box-shadow:0 4px 10px rgba(0,0,0,.25)}
-.acts{display:grid;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;min-height:0}
+.acts{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.4fr) auto;gap:10px;min-height:0}
 .act{border-radius:22px;border:0;font:800 30px/1 var(--f-fun);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none;min-height:0;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15),0 2px 8px rgba(0,0,0,.1)}
 .act small{font:700 13px var(--f-ui);opacity:.85}
 .act.grab{background:var(--accent);color:var(--accent-ink)}
@@ -173,7 +173,7 @@ dialog#how{max-width:min(1100px,96vw);max-height:90vh;overflow:auto}.howcols{dis
 .flash{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;font:800 44px/1 var(--f-fun);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.3)}
 .flash.good{background:rgba(58,166,118,.35)}
 .flash.bad{background:rgba(216,71,58,.3)}
-@media (orientation:portrait){.pads{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.acts{grid-template-columns:1.3fr 1fr;grid-template-rows:minmax(0,1fr) auto}.acts .row2{grid-column:1/-1}}
+@media (orientation:portrait){.pads{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.jbase{width:120px;height:120px;margin:-60px 0 0 -60px}.act{font-size:26px}.row2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1301,8 +1301,9 @@ function host(){
       c.dashCd-=dt;
       if(c.dashGo){c.dashGo=false;if(c.dashCd<=0){c.dash=.16;c.dashCd=.8;SND.dash()}}
       const sp=SPEED*(c.dash>0?2.6:1);c.dash-=dt;
+      if(m<.15){ix=0;iy=0}// dead zone so a resting thumb doesn't creep
       let tx=ix*sp,ty=iy*sp;if(c.dash>0&&m<.2){tx=Math.cos(c.fa)*sp;ty=Math.sin(c.fa)*sp}
-      const k=ice?(m>.2?3.4:1.3):(c.dash>0?30:16);const f=Math.min(1,dt*k);
+      const k=ice?(m>.2?4.2:2.4):(c.dash>0?30:m<.15?40:24);const f=Math.min(1,dt*k);
       c.vx+=(tx-c.vx)*f;c.vy+=(ty-c.vy)*f;
       c.x+=c.vx*dt;c.y+=c.vy*dt;
       collide(c);
@@ -1601,7 +1602,7 @@ function phone(){
           <span class="num"><span id="sc"></span><small>${t('Score')}</small></span><span class="num"><span id="tm"></span><small>${t('Time')}</small></span><span class="lag" id="lag"></span></div>
         <div class="hint" id="hint"></div>
         <div class="pads"><div class="joyzone" id="jz"><div class="jbase" id="jb"><div class="jknob" id="jk"></div></div><span class="lbl">${t('Move')}</span></div>
-        <div class="acts"><button class="act grab" id="bg">${t('Grab')}<small>${t('pick up · put down')}</small></button><button class="act chop" id="bc">${t('Chop')}<small>${t('hold')}</small></button><div class="row2"><button class="act throw" id="bt">🤾 ${t('Throw')}</button><button class="act dash" id="bd">💨 ${t('Dash')}</button></div></div></div>
+        <div class="acts"><button class="act chop" id="bc">${t('Chop')}<small>${t('hold')}</small></button><button class="act grab" id="bg">${t('Grab')}<small>${t('pick up · put down')}</small></button><div class="row2"><button class="act throw" id="bt">🤾 ${t('Throw')}</button><button class="act dash" id="bd">💨 ${t('Dash')}</button></div></div></div>
         <div class="flash" id="fl"></div></div>`;
       const jz=$('#jz'),jb=$('#jb'),jk=$('#jk');let jid=null,ox=0,oy=0;const RADI=60;
       const setK=(x,y)=>{jk.style.transform=`translate(${x*RADI}px,${y*RADI}px)`};
