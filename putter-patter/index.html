@@ -735,7 +735,8 @@ function host(){
   const MAXP=8,CARD_SECS=9;
   const joinURL=()=>{const u=new URL(location.href);u.search='';u.hash='';return u.href+'?join='+G.code+(LOCAL?'&local=1':'')+(T.broker?'&b='+T.broker:'')};
   const setTheme=v=>{document.documentElement.className=v||''};
-  const vip=()=>G.players.find(p=>p.connected);
+  const vip=()=>{const d=G.players.find(p=>p.connected);return window.GNLead?GNLead(G.players,d):d}; // party leader can be changed from the site's back.js
+  window.GN_LEADS={list:()=>{const v=vip();return G.players.filter(p=>!p.bot).map(p=>({name:p.name,vip:p===v,on:!!p.connected}))},apply:()=>{try{render()}catch(e){}pushAll()}};
   const total=g=>g.scores.reduce((a,b)=>a+b,0);
   const hole=()=>G.g.holes[G.g.hi];
   const cur=()=>G.g.golfers.find(g=>g.pid===G.g.cur);

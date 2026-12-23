@@ -522,3 +522,13 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 @media (max-width:700px){.kopts{grid-template-columns:1fr}}
 .focushead{display:flex;gap:22px;align-items:center;margin-bottom:8px}.focushead .art{flex:0 0 180px;background:var(--g-soft,#eef6f6);border-radius:20px;padding:12px}.focushead .art svg{width:100%;height:auto;display:block}
 .focushead h1{margin:0}.focushead .lead{margin:4px 0 10px}
+.blights span.now{background:#fcc419;box-shadow:0 0 0 3px #fcc41966;animation:bpulse 1s infinite}.bstage{font-size:18px;color:#fff;margin-left:auto}
+.floe .handbadge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#0f5f86;color:#fff;border-radius:999px;padding:2px 10px;display:flex;align-items:baseline;gap:4px;box-shadow:0 3px 0 #0b3f5a;z-index:2;white-space:nowrap}
+.floe .handbadge b{font-size:22px;color:#fff}.floe .handbadge span{font-size:13px;font-weight:700}
+.floes{padding-top:16px}
+.todaybox{text-align:center;background:#fff8;border-radius:22px;padding:10px 18px;box-shadow:0 0 0 4px #fcc419}
+.deckrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:#fff;color:#12303f;border-radius:16px;padding:8px 14px;font-size:18px;box-shadow:0 4px 0 #b9dcef}
+.deckrow span{display:flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px}
+.deckrow span.on{background:#fff3bf;box-shadow:0 0 0 2px #fcc419}
+.deckrow svg{width:34px;height:24px}.deckrow small{opacity:.7}
+.todayph{width:62px;height:62px;flex:none;background:#fff;border-radius:14px;box-shadow:0 0 0 3px #fcc419;display:grid;place-items:center}.todayph svg{width:54px}

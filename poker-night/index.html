@@ -131,6 +131,15 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .seat{position:absolute;transform:translate(-50%,-50%);width:clamp(130px,12vw,190px);background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.12);transition:transform .2s,border-color .2s}
 .seat.now{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 10px 26px rgba(0,0,0,.2);transform:translate(-50%,-50%) scale(1.06)}
 .seat.fold{opacity:.5}
+.seat.win{box-shadow:0 0 0 4px var(--gold),0 0 28px 6px color-mix(in srgb,var(--gold) 70%,transparent);animation:wpulse 1.4s ease-in-out infinite}
+.seat.lose{opacity:.6}
+.wbadge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--gold);color:#1b1f1e;font:900 clamp(11px,.9vw,15px)/1 var(--f-fun,system-ui);letter-spacing:.08em;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap}
+@keyframes wpulse{50%{box-shadow:0 0 0 4px var(--gold),0 0 40px 12px color-mix(in srgb,var(--gold) 85%,transparent)}}
+.felth.fwin .cards{padding:.15em;border-radius:.3em;background:color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 0 0 .12em var(--gold),0 0 1em .3em color-mix(in srgb,var(--gold) 60%,transparent)}
+.felth.flose .cards{opacity:.9}
+.pc.dim{opacity:.45}
+.result.sdwin{border:3px solid var(--gold);background:rgba(0,0,0,.55);font-size:clamp(17px,1.65vw,28px);padding:6px 18px}
+.result .crown{margin-right:.3em}
 .seat.win{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,var(--surface))}
 .seat.out{opacity:.35}
 .seat .nm{font-weight:800;font-size:clamp(15px,1.2vw,20px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
@@ -231,6 +240,11 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .opp b{font-size:14px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .opp.now{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 .opp.fold{opacity:.45}
+.opp.owin{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 25%,var(--surface));box-shadow:0 0 0 2px var(--gold)}
+.opp.olose{opacity:.6}
+.statusl.iwon{color:var(--gold)}
+.winrow{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px auto 4px;padding:8px 10px;border:2px solid var(--gold);border-radius:14px;background:color-mix(in srgb,var(--gold) 14%,var(--surface))}
+.winrow{max-width:100%;box-sizing:border-box}.winrow .cards{display:flex;gap:3px;font-size:19px}.winrow .wl{font-size:13px;font-weight:700;color:var(--ink-2)}
 .opp .av{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:4px}
 .dock{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;flex-direction:column;gap:8px;z-index:10}
 .dock .row button{min-height:56px;font-size:18px;border-radius:14px}
@@ -317,6 +331,7 @@ i18nAdd({
   ["Can't find (?:room|table) ([A-Z]+)\\. Check the code on the TV and that the TV page is still open\\.",'No se encuentra la sala $1. Revisa el código en la tele y que la página de la tele siga abierta.'],
   ['(.+)\\. Check the internet connection and reload\\.','{1}. Revisa la conexión a internet y recarga.'],['Something went wrong: (.+)','Algo salió mal: $1'],['Remove (.+)','Quitar a $1']
 ]);
+i18nAdd({'Time to see cards':'Tiempo para ver las cartas','Until someone taps Deal':'Hasta que alguien toque Repartir','WINNER':'GANADOR','Winning hand':'Mano ganadora','Tap Deal next hand when ready':'Toca Repartir la siguiente mano cuando estén listos'},[['Your hand: (.+)','Tu mano: {1}'],['with (.+)','con {1}'],['🏆 (.+)','🏆 {1}']]);
 i18nAdd({'+ Add bot':'+ Añadir bot'},[['(.+) sat down and joins next hand','$1 se sentó y entra la próxima mano']]);
 i18nAdd({
   "Texas Hold'em, couch style.":"Texas Hold'em, desde el sofá.",
@@ -684,7 +699,7 @@ const BLINDS=[[5,10],[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,30
 function host(){
   const S0=k=>store.get('pn-'+k);
   const G={code:'',phase:'lobby',players:[],H:null,btn:null,handNo:0,level:0,log:[],ver:0,between:null,
-    set:{chips:+(S0('chips')||1000),blind:+(S0('blind')??1),up:/^[hm]\d+$|^0$/.test(S0('up')||'')?S0('up'):'h10',timer:+(S0('timer')||0),ante:+(S0('ante')||0),pre:S0('pre')!=='0',show:S0('show')!=='0',stats:S0('stats')!=='0',sitout:S0('sitout')!=='0'},theme:S0('theme')||'',deck:S0('deck3')||'night',showCheat:false};
+    set:{chips:+(S0('chips')||1000),blind:+(S0('blind')??1),up:/^[hm]\d+$|^0$/.test(S0('up')||'')?S0('up'):'h10',timer:+(S0('timer')||0),ante:+(S0('ante')||0),pre:S0('pre')!=='0',show:S0('show')!=='0',stats:S0('stats')!=='0',sd:+(S0('sd')??25),sitout:S0('sitout')!=='0'},theme:S0('theme')||'',deck:S0('deck3')||'night',showCheat:false};
   setDeck(G.deck);
   const links=new Map();
   const app=$('#app');
@@ -820,9 +835,9 @@ function host(){
     if(e&&(!N.best||cmpHand(e,N.best)>0))N.best={s:e.s,name:e.name,who:w.name};
   }
   function finishHand(){
-    G.phase='between';G.nextAt=Date.now()+(G.H.showdown?10000:6000);
+    G.phase='between';const sd=G.H.showdown?(G.set.sd??25):6;G.nextAt=sd?Date.now()+sd*1000:0;
     G.players.forEach(p=>{if(p.chips<=0&&G.H.ids.includes(p.id))say(`${p.name} is out of chips`)});
-    clearTimeout(G.between);G.between=setTimeout(()=>{if(G.phase==='between')startHand()},G.nextAt-Date.now());
+    clearTimeout(G.between);G.between=null;
     render();pushAll();
   }
 
@@ -872,8 +887,9 @@ function host(){
     if(!p.connected)dl=Math.min(dl,Math.max(G.H.turnStart,p.offAt||0)+15000);
     if(now>dl)autoAct(p);
     const tb=$('#tbar');if(tb&&G.set.timer)tb.style.width=Math.max(0,100-100*(now-G.H.turnStart)/(G.set.timer*1000))+'%';
-    const nb=$('#nextin');if(nb&&G.phase==='between')nb.textContent=Math.max(0,Math.ceil((G.nextAt-now)/1000));
+    const nb=$('#nextin');if(nb&&G.phase==='between'&&G.nextAt)nb.textContent=Math.max(0,Math.ceil((G.nextAt-now)/1000));
   },400);
+  setInterval(()=>{if(G.phase==='between'&&G.nextAt&&!window.GN_PAUSED&&Date.now()>=G.nextAt){G.nextAt=0;startHand()}},250);
   setInterval(()=>{const lv=$('#lvl');if(lv){const ms=Math.max(0,G.levelAt+(+G.set.up.slice(1))*60000-Date.now());lv.textContent=G.level>=BLINDS.length-1?'max':ms?`in ${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}`:'next hand'}const nb=$('#nextin');if(nb&&G.phase==='between')nb.textContent=Math.max(0,Math.ceil((G.nextAt-Date.now())/1000))},500);
   function newGame(){
     G.players.forEach(p=>{p.chips=G.set.chips;p.rebuys=0;p.away=false;p.st={won:0,big:0,best:null}});G.night={big:null,best:null};G.level=G.set.blind;G.levelAt=Date.now();G.handNo=0;G.btn=null;G.log=[];startHand();
@@ -924,6 +940,7 @@ function host(){
           <label>Pre-action buttons ${sel('pre',[[1,'On'],[0,'Off']],G.set.pre?1:0)}</label>
           <label>Show cards after a fold win ${sel('show',[[1,'Allowed'],[0,'Off']],G.set.show?1:0)}</label>
           <label>Sit out button ${sel('sitout',[[1,'On'],[0,'Off']],G.set.sitout?1:0)}</label>
+          <label>Time to see cards ${sel('sd',[[15,'15 sec'],[25,'25 sec'],[40,'40 sec'],[0,'Until someone taps Deal']],G.set.sd)}</label>
           <label>Night stats ${sel('stats',[[1,'On'],[0,'Off']],G.set.stats?1:0)}</label>
         </div>
         <div class="settings"><button class="pri bigbtn" id="start" ${on<2?'disabled':''}>Shuffle up and deal</button></div>
@@ -939,7 +956,7 @@ function host(){
     try{const q=qrcode(0,'M');q.addData(joinURL());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('#qr').textContent='QR unavailable'}
     $('#start').onclick=newGame;
     $('#addbot').onclick=addBot;
-    for(const k of ['chips','blind','up','timer','ante','pre','show','sitout','stats'])$('#'+k).onchange=e=>{const v=e.target.value;G.set[k]=k==='up'?v:['pre','show','sitout','stats'].includes(k)?v==='1':+v;store.set('pn-'+k,v)};
+    for(const k of ['chips','blind','up','timer','ante','pre','show','sitout','stats','sd'])$('#'+k).onchange=e=>{const v=e.target.value;G.set[k]=k==='up'?v:['pre','show','sitout','stats'].includes(k)?v==='1':+v;store.set('pn-'+k,v)};
     bindKick();
   }
   function bindKick(){app.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>removePlayer(b.dataset.kick))}
@@ -985,7 +1002,8 @@ function host(){
       const inH=H&&H.ids.includes(p.id);
       const cards=inH?(p.folded?'':(p.shown?p.hole.map(c=>cardHTML(c,bestSet.has(c)&&winIds.has(p.id)?'hi':'')).join(''):cardHTML('??')+cardHTML('??'))):'';
       const tag=!inH?(p.chips<=0?'Out of chips':p.away?'Sitting out':(p.connected?'Joins next hand':'Away')):p.folded?'Folded':p.allIn?'All-in':(p.handName&&H.showdown?'':/blind/.test(p.lastAct)?'':p.lastAct);
-      return `<div data-seat="${p.id}" class="seat ${H&&H.cur===p.id?'now':''} ${inH&&p.folded?'fold':''} ${winIds.has(p.id)?'win':''} ${!inH?'out':''}" style="left:${x}%;top:${y}%">
+      return `<div data-seat="${p.id}" class="seat ${H&&H.cur===p.id?'now':''} ${inH&&p.folded?'fold':''} ${winIds.has(p.id)?'win':''} ${H&&H.showdown&&H.result&&inH&&!p.folded&&!winIds.has(p.id)?'lose':''} ${!inH?'out':''}" style="left:${x}%;top:${y}%">
+        ${H&&H.showdown&&winIds.has(p.id)?'<span class="wbadge">WINNER</span>':''}
         ${inH?`<span class="pucks">${G.btn===p.id?'<span class="puck d" title="Dealer button">D</span>':''}${H.sb===p.id?'<span class="puck sb" title="Small blind">SB</span>':''}${H.bb===p.id?'<span class="puck bb" title="Big blind">BB</span>':''}</span>`:''}
         <div class="nm">${av(p)}${esc(p.name)}</div>
         <div class="ch">${fmt(p.chips)}${p.connected?'':' · asleep'}</div>
@@ -993,18 +1011,18 @@ function host(){
         ${inH&&p.bet>0?`<span class="betp">${stackHTML(p.bet,'sm')}Bet ${fmt(p.bet)}</span>`:''}
         ${winIds.has(p.id)&&p.won?`<span class="tag hand">+${fmt(p.won)}</span>`:''}
         ${!p.connected&&!inH?`<button class="xbtn" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>`:''}
-      </div>${cards||p.chips>0?`<div class="felth ${Math.abs(Math.cos(a))>.6?'vert':''} ${p.shown?'up':''} ${inH&&p.folded?'fold':''}" data-felt="${p.id}" style="left:${hx}%;top:${hy}%">${stackHTML(p.chips,'mine')}<span class="cards">${cards}</span></div>`:''}`}).join('');
+      </div>${cards||p.chips>0?`<div class="felth ${Math.abs(Math.cos(a))>.6?'vert':''} ${p.shown?'up':''} ${inH&&p.folded?'fold':''} ${H&&H.showdown&&H.result&&inH&&!p.folded?(winIds.has(p.id)?'fwin':'flose'):''}" data-felt="${p.id}" style="left:${hx}%;top:${hy}%">${stackHTML(p.chips,'mine')}<span class="cards">${cards}</span></div>`:''}`}).join('');
     const cur=H&&H.cur?P(H.cur):null;
-    const board=H?[0,1,2,3,4].map(i=>cardHTML(H.board[i],(bestSet.has(H.board[i])?'hi':'')+(i===H.board.length-1&&!H.result?' deal':''))).join(''):'';
+    const board=H?[0,1,2,3,4].map(i=>cardHTML(H.board[i],(bestSet.has(H.board[i])?'hi':(H.result&&H.showdown&&H.board[i]?'dim':''))+(i===H.board.length-1&&!H.result?' deal':''))).join(''):'';
     const res=H&&H.result?H.result.map(r=>`${r.wins.map(id=>esc(P(id).name)).join(' & ')} ${r.wins.length>1?'split':'wins'} ${fmt(r.amt)}${r.side?' (side pot)':''}${r.name?' · '+esc(r.name):''}`).join('<br>'):'';
     const [sbA,bbA]=blinds();
     shell(`<div class="tablewrap">
       <section class="ptable many ${seats.length>6?'crowd':''}">
         <div class="oval">
-          <div class="stage">${H?(H.result?'Hand over':['Pre-flop','Flop','Turn','River'][H.stage]):'Waiting for players'} · Blinds ${fmt(sbA)}/${fmt(bbA)}${anteAmt()?` · ante ${fmt(anteAmt())}`:''}${G.set.up[0]==='m'?` · next level <span id="lvl">…</span>`:''}</div>
+          <div class="stage" ${H&&H.result&&H.showdown?'style="visibility:hidden"':''}>${H?(H.result?'Hand over':['Pre-flop','Flop','Turn','River'][H.stage]):'Waiting for players'} · Blinds ${fmt(sbA)}/${fmt(bbA)}${anteAmt()?` · ante ${fmt(anteAmt())}`:''}${G.set.up[0]==='m'?` · next level <span id="lvl">…</span>`:''}</div>
           <div class="board cards">${board}</div>
           <div class="potline">${H&&!H.result?stackHTML(inHand().reduce((s,q)=>s+q.total-(q.bet||0),0),'big','potstk'):'<i class="chipi"></i>'}Pot ${fmt(pot)}</div>
-          ${res?`<div class="result">${res}<div style="font-size:.65em;opacity:.85;font-weight:600">Next hand in <span id="nextin">…</span>s</div></div>`:cur?`<div class="stage" style="font-size:clamp(16px,1.4vw,22px);text-transform:none;letter-spacing:0">${esc(cur.name)} to act${H.maxBet-cur.bet>0?` · ${fmt(H.maxBet-cur.bet)} to call`:''}</div>`:''}
+          ${res?`<div class="result ${H.showdown?'sdwin':''}">${H.showdown?'<span class="crown">🏆</span>':''}${res}<div style="font-size:.65em;opacity:.85;font-weight:600">${G.nextAt?'Next hand in <span id="nextin">…</span>s':'Tap Deal next hand when ready'}</div></div>`:cur?`<div class="stage" style="font-size:clamp(16px,1.4vw,22px);text-transform:none;letter-spacing:0">${esc(cur.name)} to act${H.maxBet-cur.bet>0?` · ${fmt(H.maxBet-cur.bet)} to call`:''}</div>`:''}
           ${G.set.timer&&cur?'<div class="tbar"><i id="tbar"></i></div>':''}
           ${G.phase==='wait'?'<div class="result">Need at least 2 players with chips. Busted players can tap Rebuy on their phone.</div>':''}
         </div>
@@ -1029,7 +1047,8 @@ function host(){
     $('#again').onclick=newGame;$('#tolob').onclick=()=>{G.players=G.players.filter(p=>!p.gone);G.phase='lobby';render();pushAll()};
   }
   function render(){if(G.phase==='lobby')viewLobby();else if(G.phase==='final')viewFinal();else viewTable()}
-  function fixVip(){let f=false;G.players.forEach(p=>{p.vip=!f&&!p.gone&&!p.bot;if(p.vip)f=true})}
+  function fixVip(){let v=G.players.find(p=>!p.gone&&!p.bot)||null;if(window.GNLead)v=GNLead(G.players,v);G.players.forEach(p=>p.vip=!!v&&p===v)}
+  window.GN_LEADS={list:()=>G.players.filter(p=>!p.bot&&!p.gone).map(p=>({name:p.name,vip:!!p.vip,on:p.connected!==false})),apply:()=>{fixVip();render();pushAll()}}; // party leader (site back.js)
 
   /* ----- per-player state ----- */
   function stateFor(p){
@@ -1039,7 +1058,7 @@ function host(){
     const H=G.H;const inH=!!(H&&H.ids.includes(p.id));
     const players=(H?H.ids.map(P):G.players).filter(Boolean).map(q=>({id:q.id,name:q.name,color:q.color,chips:q.chips,bet:q.bet||0,folded:!!q.folded,allIn:!!q.allIn,turn:!!(H&&H.cur===q.id),dealer:G.btn===q.id,sb:!!(H&&H.sb===q.id),bb:!!(H&&H.bb===q.id),act:q.lastAct||'',won:q.won||0,shown:q.shown?q.hole:null,hand:q.shown&&H&&H.showdown?q.handName:''}));
     const st={...base,view:'table',phase:G.phase,inHand:inH,hole:inH?p.hole:[],board:H?H.board:[],stage:H?H.stage:0,pot:H?inHand().reduce((s,q)=>s+q.total,0):0,players,blinds:blinds(),
-      folded:!!p.folded,allIn:!!p.allIn,myBet:p.bet||0,result:H&&H.result?H.result.map(r=>({amt:r.amt,wins:r.wins.map(id=>P(id).name),me:r.wins.includes(p.id),name:r.name,side:r.side,fold:!!r.fold})):null,
+      folded:!!p.folded,allIn:!!p.allIn,myBet:p.bet||0,result:H&&H.result?H.result.map(r=>({amt:r.amt,wins:r.wins.map(id=>P(id).name),me:r.wins.includes(p.id),name:r.name,side:r.side,fold:!!r.fold,best:r.best||null,wids:r.wins})):null,sd:!!(H&&H.showdown),
       log:G.log.slice(0,2),timer:G.set.timer,mine:!!(H&&H.cur===p.id&&G.phase==='hand'),turnName:H&&H.cur?P(H.cur).name:'',handNo:G.handNo,pre:G.set.pre,sitout:G.set.sitout,away:!!p.away,canShow:!!(G.set.show&&G.phase==='between'&&H&&H.result&&H.result[0].fold&&H.result[0].wins[0]===p.id&&!p.shown),turnKey:H?G.handNo+':'+H.stage+':'+H.cur+':'+H.turnStart:''};
     if(st.mine){const toCall=H.maxBet-p.bet;st.toCall=Math.min(toCall,p.chips);st.callAll=toCall>=p.chips;st.canCheck=toCall<=0;
       st.maxTo=p.bet+p.chips;st.minTo=Math.min(st.maxTo,H.maxBet+H.minRaise);st.canRaise=p.chips>toCall;st.left=G.set.timer?Math.max(0,H.turnStart+G.set.timer*1000-Date.now()):0;st.curBet=H.maxBet}
@@ -1079,7 +1098,7 @@ function host(){
       else if(d.t==='show'&&G.set.show&&G.phase==='between'&&G.H&&G.H.result&&G.H.result[0].fold&&G.H.result[0].wins[0]===p.id){p.shown=true;say(`${p.name} shows ${p.hole.map(c=>c[0].replace('T','10')+SUIT[c[1]]).join(' ')}`);render();pushAll()}
       else if(d.t==='away'&&G.set.sitout){p.away=!!d.on;say(p.away?`${p.name} is sitting out`:`${p.name} is back`);if(!p.away&&G.phase==='wait')startHand();else{render();pushAll()}}
       else if(d.t==='start'&&p.vip&&(G.phase==='lobby'||G.phase==='final'))newGame();
-      else if(d.t==='next'&&G.phase==='between')startHand();
+      else if(d.t==='next'&&p.vip&&G.phase==='between')startHand();
       else if(d.t==='react'){const now=Date.now();if(now-(p.lastR||0)<700)return;p.lastR=now;
         const f=document.createElement('div');f.className='float';f.textContent=`${REACTS[Math.max(0,Math.min(REACTS.length-1,d.i|0))]} · ${p.name}`;f.style.left=(5+Math.random()*80)+'vw';document.body.appendChild(f);setTimeout(()=>f.remove(),3100)}
     }
@@ -1191,9 +1210,12 @@ function phone(){
   function renderTable(){
     const me=S.players.find(p=>p.id===S.me.id);
     const best=S.inHand&&S.hole.length?evalHand([...S.hole,...S.board]):null;
-    const bestSet=new Set(best&&S.board.length?best.best:[]);
+    const wr=S.result&&S.sd&&S.result[0].best?S.result[0]:null;
+    const bestSet=new Set(wr?wr.best:best&&S.board.length?best.best:[]);
+    const winIds=new Set(S.result?S.result.flatMap(r=>r.wids||[]):[]);
     let status='',sub='';
     if(S.result){const mine=S.result.filter(r=>r.me);status=mine.length?`You win ${M(mine.reduce((s,r)=>s+Math.floor(r.amt/r.wins.length),0))}!`:`${esc(S.result[0].wins.join(' & '))} win${S.result[0].wins.length>1?'':'s'} ${M(S.result[0].amt)}`;sub=S.result[0].fold?'Everyone else folded.':esc(S.result[0].name||'')}
+    if(S.result&&S.sd)sub=`with ${esc(S.result[0].name||'')}`;
     else if(S.phase==='wait')status='Waiting for players with chips';
     else if(!S.inHand)status=S.chips<=0?'You\'re out of chips':S.away?'You\'re sitting out':'You join on the next hand';
     else if(S.folded)status='You folded';
@@ -1207,11 +1229,12 @@ function phone(){
     app.innerHTML=`<div class="ph">${bar()}
       <div class="felttop"><div class="board cards">${[0,1,2,3,4].map(i=>cardHTML(S.board[i],bestSet.has(S.board[i])?'hi':'')).join('')}</div>
         <div class="pl"><i class="chipi" style="width:14px;height:14px;border-width:2px;vertical-align:-2px"></i> Pot ${M(S.pot)} <small>· blinds ${fmt(S.blinds[0])}/${fmt(S.blinds[1])}${S.myBet?` · your bet ${M(S.myBet)}`:''}</small></div></div>
-      <div class="statusl fun ${S.mine?'mine':''}">${status}</div><div class="sub">${sub}</div>
+      <div class="statusl fun ${S.mine?'mine':''} ${S.result&&S.sd?(S.result.some(r=>r.me)?'iwon':'ilost'):''}">${S.result&&S.sd?'🏆 ':''}${status}</div><div class="sub">${sub}</div>
+      ${wr?`<div class="winrow"><div class="wl">Winning hand</div><div class="cards">${wr.best.map(c=>cardHTML(c,'hi')).join('')}</div>${S.result.some(r=>r.me)||!S.inHand||S.folded||!best?'':`<div class="wl" style="margin-top:6px">Your hand: ${esc(best.name)}</div>`}</div>`:''}
       ${showHole?`<div class="hole" id="hole" title="Tap to hide or show">${S.hole.map(c=>cardHTML(hidden?'??':c,!hidden&&bestSet.has(c)?'hi':'')+'').join('')}</div>
         <div class="besthand">${hidden?'<span style="background:var(--surface-2);color:var(--ink-2)">Cards hidden · tap to peek</span>':best?`<span>${esc(best.name)}</span>`:''}</div>`:''}
       ${!S.inHand&&S.chips<=0&&S.phase!=='hand'||(!S.inHand&&S.chips<=0)?`<div class="center" style="flex:none;padding:16px 0"><button class="pri" id="rebuy" style="min-height:56px;font-size:19px;width:100%;max-width:360px">Rebuy ${fmt(S.startChips)} play chips</button></div>`:''}
-      <div class="opps">${opps.map(p=>`<div class="opp ${p.turn?'now':''} ${p.folded?'fold':''}"><b><i class="av" style="background:${p.color}"></i>${esc(p.name)}${p.dealer?' (D)':''}${p.sb?' (SB)':''}${p.bb?' (BB)':''}</b><span>${M(p.chips)}${p.bet?` · bet ${M(p.bet)}`:''}</span><span class="muted">${p.shown&&p.shown.length?p.shown.map(c=>c[0].replace('T','10')+SUIT[c[1]]).join(' '):esc(p.folded?'Folded':p.allIn?'All-in':p.act)}</span></div>`).join('')}</div>
+      <div class="opps">${opps.map(p=>`<div class="opp ${p.turn?'now':''} ${p.folded?'fold':''} ${S.result&&S.sd&&winIds.has(p.id)?'owin':''} ${S.result&&S.sd&&!p.folded&&!winIds.has(p.id)?'olose':''}"><b>${S.result&&S.sd&&winIds.has(p.id)?'🏆 ':''}<i class="av" style="background:${p.color}"></i>${esc(p.name)}${p.dealer?' (D)':''}${p.sb?' (SB)':''}${p.bb?' (BB)':''}</b><span>${M(p.chips)}${p.bet?` · bet ${M(p.bet)}`:''}</span><span class="muted">${p.shown&&p.shown.length?p.shown.map(c=>c[0].replace('T','10')+SUIT[c[1]]).join(' '):esc(p.folded?'Folded':p.allIn?'All-in':p.act)}</span></div>`).join('')}</div>
       <div class="spacer"></div>
       <div class="dock">${dock()}</div></div>`;
     const h=$('#hole');if(h)h.onclick=()=>{hidden=!hidden;store.set('pn-hide',hidden?'1':'0');renderTable();bindCommon()};
@@ -1219,7 +1242,7 @@ function phone(){
     bindDock();
   }
   function dock(){
-    if(S.result)return `${S.canShow?'<div class="row"><button id="showc" style="min-height:48px">Show my cards</button></div>':''}<div class="row"><button class="pri" id="nexth">Deal next hand</button></div>${reacts()}${sitBtn()}`;
+    if(S.result)return `${S.canShow?'<div class="row"><button id="showc" style="min-height:48px">Show my cards</button></div>':''}${S.me&&S.me.vip?'<div class="row"><button class="pri" id="nexth">Deal next hand</button></div>':''}${reacts()}${sitBtn()}`;
     if(!S.mine){
       const canPre=S.pre&&S.phase==='hand'&&S.inHand&&!S.folded&&!S.allIn;
       const pre=canPre?`<div class="hint" style="text-align:center;font-size:13px;color:var(--ink-3)">Before your turn</div><div class="row">${[['cf','Check / Fold'],['c','Check'],['call','Call any']].map(([k,n])=>`<button data-pre="${k}" class="${preAct===k?'pri':''}" style="min-height:46px;font-size:15px">${preAct===k?'✓ ':''}${n}</button>`).join('')}</div>`:'';
@@ -1290,6 +1313,7 @@ const HELP={
  'Pre-action buttons':['Lets players pick Check / Fold, Check or Call any while waiting. Their phone plays it automatically when their turn comes, which speeds up the game.','Permite elegir Pasar / Retirarse, Pasar o Igualar todo mientras esperas. El teléfono lo juega solo cuando llega tu turno, y el juego va más rápido.'],
  'Show cards after a fold win':['When everyone else folds, the winner gets a "Show my cards" button to reveal their hand if they want to (to show a bluff or a great hand).','Cuando todos se retiran, el ganador puede tocar "Mostrar mis cartas" si quiere enseñar su mano (un farol o una gran mano).'],
  'Sit out button':['Gives each phone a "Sit out" button so a player can skip hands (bathroom, snacks) without losing their seat or chips.','Da a cada teléfono un botón para ausentarse y saltarse manos (baño, comida) sin perder su asiento ni sus fichas.'],
+ 'Time to see cards':['How long everyone\'s cards stay up after a showdown before the next hand is dealt. "Until someone taps Deal" waits for a tap on the TV or a phone.','Cuánto tiempo quedan a la vista las cartas de todos tras el showdown antes de repartir la siguiente mano. "Hasta que alguien toque Repartir" espera a que alguien lo toque en la tele o un teléfono.'],
  'Night stats':['Shows extra scores on the end screen: hands won, biggest pot and best hand for each player, plus the biggest pot and best hand of the night.','Muestra más datos en la pantalla final: manos ganadas, bote más grande y mejor mano de cada jugador, y lo mejor de la noche.']
 };
 const HELP_TEXT=[];

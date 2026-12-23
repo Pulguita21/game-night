@@ -574,7 +574,8 @@ function host(){
   }
   function bindKick(){app.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;const p=P(id);if(p&&p.link)p.link.send({t:'kicked'});G.players=G.players.filter(x=>x.id!==id);fixVip();viewLobby();pushAll()})}
   function notice(t){let n=$('#notice');if(!n){n=document.createElement('div');n.id='notice';n.className='notice toast';document.body.appendChild(n)}n.textContent=t;clearTimeout(notice.t);notice.t=setTimeout(()=>n.remove(),6000)}
-  function fixVip(){const h=G.players.find(p=>!p.bot);G.players.forEach(p=>p.vip=p===h)}
+  function fixVip(){let h=G.players.find(p=>!p.bot);if(window.GNLead)h=GNLead(G.players,h);G.players.forEach(p=>p.vip=p===h)}
+  window.GN_LEADS={list:()=>G.players.filter(p=>!p.bot).map(p=>({name:p.name,vip:!!p.vip,on:p.connected!==false})),apply:()=>{fixVip();if(G.phase==='lobby')viewLobby();pushAll()}}; // party leader (site back.js)
 
   function viewPhase(){
     const k=stepKind(G.step);
@@ -888,7 +889,7 @@ function host(){
   /* ----- network ----- */
   const handlers={
     onConnect(l){},
-    onPing(l,k){const pid=links.get(l.id);const p=pid&&P(pid);if(!p||p.link!==l)return;const st=stateFor(p);if(typeof k==='string'&&k!==st.view+':'+(st.step??'')+':'+(st.chain??''))pushOne(p)},
+    onPing(l,k){const pid=links.get(l.id);const p=pid&&P(pid);if(!p||p.link!==l)return;const st=stateFor(p);if(typeof k==='string'&&k!==st.view+':'+(st.step??'')+':'+(st.chain??'')+(st.me&&st.me.vip?':L':''))pushOne(p)},
     onClose(l){const pid=links.get(l.id);links.delete(l.id);const p=pid&&P(pid);if(p&&p.link===l){p.connected=false;p.link=null;
       if(G.phase==='lobby')viewLobby();else updatePhase();
       if(G.phase==='chain'&&G.order.every(i=>G.subs[i]||!P(i)||!P(i).connected)&&G.order.some(i=>P(i)?.connected))finishStep();}},
@@ -999,7 +1000,7 @@ function phone(){
   /* drawing pad state survives re-renders within a step */
   let pad=null;
   function render(){
-    const key=S.view+':'+(S.step??'')+':'+(S.chain??'');
+    const key=S.view+':'+(S.step??'')+':'+(S.chain??'')+(S.me&&S.me.vip?':L':'');
     if(key===viewKey){refresh();return}
     viewKey=key;submitted=false;
     const v=S.view;document.body.classList.toggle('drawing',v==='draw');

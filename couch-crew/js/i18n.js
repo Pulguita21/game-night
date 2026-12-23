@@ -15,9 +15,9 @@ Object.assign(I18N,{
 'Connection dropped, retrying…':'Se cortó la conexión, reintentando…',"The game didn't load fully. Reload this page.":'El juego no cargó del todo. Recarga esta página.','Connecting…':'Conectando…',
 'If this keeps happening, try switching between Wi-Fi and mobile data.':'Si sigue pasando, prueba a cambiar entre wifi y datos móviles.','(try {n})':'(intento {n})',
 'The host removed you from the room.':'El anfitrión te sacó de la sala.','That room is full (12 players).':'Esa sala está llena (12 jugadores).',"You're in!":'¡Ya estás dentro!',"You're the host's helper. Pick a game:":'Eres el ayudante del anfitrión. Elige un juego:',
-'Next up:':'Siguiente:','Waiting for the first player to start.':'Esperando a que el primer jugador empiece.','Tap your name at the top to change it.':'Toca tu nombre arriba para cambiarlo.','Game in progress':'Partida en curso',
+'Next up:':'Siguiente:','Waiting for the party leader (👑) to start.':'Esperando a que el líder del grupo (👑) empiece.','Tap your name at the top to change it.':'Toca tu nombre arriba para cambiarlo.','Game in progress':'Partida en curso',
 "You're in the room. You'll join in when this game ends. Watch the TV in the meantime!":'Estás en la sala. Entrarás cuando termine esta partida. ¡Mientras, mira la tele!',
-'You won!':'¡Ganaste!','Results are on the TV.':'Los resultados están en la tele.','The first player can start the next game.':'El primer jugador puede empezar el siguiente juego.','Cancel':'Cancelar','Save':'Guardar',
+'You won!':'¡Ganaste!','Results are on the TV.':'Los resultados están en la tele.','The party leader (👑) can start the next game.':'El líder del grupo (👑) puede empezar el siguiente juego.','Cancel':'Cancelar','Save':'Guardar',
 '1 player in the room':'1 jugador en la sala','{n} players in the room':'{n} jugadores en la sala','Something went wrong:':'Algo salió mal:',
 'Ha!':'¡Ja!','LOL':'JAJA','Wow':'Guau','No way!':'¡No puede ser!','Liar!':'¡Mentiroso!','GG':'¡Bien jugado!',
 // shared
@@ -334,4 +334,5 @@ Object.assign(I18N,{'One player answers a question about themselves. Everyone el
 '{p} is guessing. Give clues!':'{p} está adivinando. ¡Den pistas!','They got it!':'¡Lo tiene!','Got {n} so far':'Lleva {n}','Welcome back!':'¡Bienvenido de vuelta!',
 "{p}'s phone dropped out":'El teléfono de {p} se desconectó','The clock is paused until they open the game again.':'El reloj está en pausa hasta que vuelva a abrir el juego.',
 'You got {n}!':'¡Sacaste {n}!','{n} words':'{n} palabras','Words':'Palabras','Mix of all':'De todo','Animals':'Animales','Food':'Comida','Actions':'Acciones','Things':'Cosas','Places':'Lugares','Time per turn':'Tiempo por turno'});
-Object.assign(I18N,{'All games':'Todos los juegos'});
+Object.assign(I18N,{'card':'carta','cards':'cartas','Put down {n} this round':'Puso {n} esta ronda','In the deck':'En el mazo','{n} cards each':'{n} cartas cada uno','All games':'Todos los juegos','Party leader':'Líder del grupo','The party leader (👑) can also pick and start from their phone. Tap 👑 at the top to change who leads.':'El líder del grupo (👑) también puede elegir y empezar desde su teléfono. Toca 👑 arriba para cambiar quién manda.'});
+Object.assign(I18N,{'Stage {n} of 3':'Etapa {n} de 3'});

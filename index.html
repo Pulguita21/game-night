@@ -80,7 +80,9 @@ main#tv{max-width:1500px}
 .code{font:600 54px/1 var(--f-fun);letter-spacing:8px;color:var(--accent)}
 .muted{color:var(--ink-3)}.small{font-size:13px}#url{word-break:break-all}
 .ppl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:30px}
-.ppl span{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700}
+.ppl span,.ppl button{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+.ppl .lead{background:#fff3bf;border-color:#fcc419}
+.leadrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}.leadrow button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font:inherit;font-weight:700;color:inherit}
 .room a{color:var(--accent);margin-top:8px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .filters button{font:700 16px var(--f-ui);min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
@@ -315,14 +317,14 @@ const TX={
   play:'Play',howb:'How to play',howt:'How to play',close:'Close',players:'players',like:'similar to',
   rnd:'Pick for us',rndt:'Tonight\'s pick',rndagain:'Pick again',rndfit:'Fits the {n} people in the room.',rndnone:'No game in this list fits {n} people. Picked from all of them instead.',hrnd:'Picks a random game from the list you are looking at. If phones have joined, it only picks games that fit that many people.',all:'All',party:'Party',casino:'Casino',cards:'Cards',anytype:'Any type',nomatch:'No games match. Try another type or clear the search.',search:'Search games, like Codenames or UNO',ty_guessing:'Guessing',ty_drawing:'Drawing',ty_bluffing:'Bluffing',ty_word:'Word',ty_trivia:'Trivia',ty_team:'Team',ty_action:'Action',ty_luck:'Luck',ty_social:'Voting',scan:'Scan to join',orcode:'or open the link and enter',here:'In the room',nobody:'Nobody yet. Scan the code with a phone.',phjoin:'Joining from this device? Tap here',what:'What does this do?',hlang:'Switches the menu and every game between English and Spanish.',htheme:'Changes the colors. Auto follows your device.',hscan:'Point a phone camera at the code to join the room. Phones join once and then follow the TV into every game.',hqr:'Make the QR code smaller or bigger, or fill the screen with it so phones across the room can scan it.',hhere:'Everyone whose phone has joined the room. They will jump into whatever game you pick.',hfilter:'Show only some kinds of games. Party: talking and drawing games. Casino: play-chip table games. Cards: card games. The second row filters by type, like guessing or drawing.',hplay:'Opens the game on the TV. Phones in the room follow automatically.',hhow:'Shows the rules before you play.',hjoin:'Use this if you are joining from a phone, not the TV.',qrsize:'QR size',qrfull:'Full screen',
   join:'Join the room',code:'Room code',name:'Your name',go:'Join',needcode:'Enter the 4-letter code from the TV.',needname:'Enter your name.',
-  youin:"You're in, {n}!",wait:'Waiting for the TV to pick a game',inroom:'{n} in the room',rename:'Change name or code',watch:'Keep this page open. Your phone will jump into each game the TV picks.',going:'Heading to the game…'},
+  youin:"You're in, {n}!",wait:'Waiting for the TV to pick a game',inroom:'{n} in the room',rename:'Change name or code',watch:'Keep this page open. Your phone will jump into each game the TV picks.',going:'Heading to the game…',leadtip:'Tap a name to make them the party leader (👑). The leader starts games and changes settings from their phone.',youlead:"You're the party leader 👑",leadis:'Party leader: {n} 👑',handoff:'Hand it to:'},
  es:{lang:'Idioma',theme:'Tema',auto:'Automático',light:'Claro',dark:'Oscuro',pick:'Elige un juego',lead:'Juegos de fiesta para la tele y los teléfonos. Abre esta página en la computadora conectada a la tele. Todos se unen a la sala una vez desde su teléfono y juegan a todo desde ahí. Sin apps ni cuentas.',
   s1:'1. Ábrelo en la tele',s1d:'Esta página abre una sala para esta noche.',s2:'2. Escanea una vez',s2d:'Tus amigos escanean el código QR y escriben su nombre.',s3:'3. Elige cualquier juego',s3d:'Los teléfonos siguen a la tele a cada juego y de vuelta. Sin códigos nuevos.',
   foot:'Los teléfonos y la tele se comunican por un servicio público y gratuito. Los mensajes van cifrados con una clave creada a partir del código de la sala y no se guarda nada. Solo fichas de juego, nunca dinero real.',
   play:'Jugar',howb:'Cómo se juega',howt:'Cómo se juega',close:'Cerrar',players:'jugadores',like:'parecido a',
   rnd:'Elige por nosotros',rndt:'El juego de esta noche',rndagain:'Elegir otro',rndfit:'Sirve para las {n} personas de la sala.',rndnone:'Ningún juego de esta lista sirve para {n} personas. Se eligió entre todos.',hrnd:'Elige un juego al azar de la lista que estás viendo. Si ya se unieron teléfonos, solo elige juegos para esa cantidad de personas.',all:'Todos',party:'Fiesta',casino:'Casino',cards:'Cartas',anytype:'Cualquier tipo',nomatch:'Ningún juego coincide. Prueba otro tipo o borra la búsqueda.',search:'Busca juegos, como Codenames o UNO',ty_guessing:'Adivinar',ty_drawing:'Dibujar',ty_bluffing:'Engañar',ty_word:'Palabras',ty_trivia:'Trivia',ty_team:'En equipo',ty_action:'Acción',ty_luck:'Suerte',ty_social:'Votar',scan:'Escanea para unirte',orcode:'o abre el enlace y escribe',here:'En la sala',nobody:'Nadie todavía. Escanea el código con un teléfono.',phjoin:'¿Te unes desde este dispositivo? Toca aquí',what:'¿Qué hace esto?',hlang:'Cambia el menú y todos los juegos entre inglés y español.',htheme:'Cambia los colores. Automático sigue a tu dispositivo.',hscan:'Apunta la cámara de un teléfono al código para unirte a la sala. Los teléfonos se unen una vez y siguen a la tele a cada juego.',hqr:'Haz el código QR más pequeño o más grande, o que llene la pantalla para que lo escaneen desde lejos.',hhere:'Todos los teléfonos que se unieron a la sala. Entrarán en el juego que elijas.',hfilter:'Muestra solo algunos tipos de juego. Fiesta: juegos de hablar y dibujar. Casino: juegos de mesa con fichas. Cartas: juegos de cartas. La segunda fila filtra por tipo, como adivinar o dibujar.',hplay:'Abre el juego en la tele. Los teléfonos de la sala lo siguen solos.',hhow:'Muestra las reglas antes de jugar.',hjoin:'Úsalo si te unes desde un teléfono, no desde la tele.',qrsize:'Tamaño QR',qrfull:'Pantalla completa',
   join:'Únete a la sala',code:'Código de sala',name:'Tu nombre',go:'Unirme',needcode:'Escribe el código de 4 letras de la tele.',needname:'Escribe tu nombre.',
-  youin:'¡Ya estás dentro, {n}!',wait:'Esperando a que la tele elija un juego',inroom:'{n} en la sala',rename:'Cambiar nombre o código',watch:'Deja esta página abierta. Tu teléfono entrará solo en cada juego que elija la tele.',going:'Entrando al juego…'}};
+  youin:'¡Ya estás dentro, {n}!',wait:'Esperando a que la tele elija un juego',inroom:'{n} en la sala',rename:'Cambiar nombre o código',watch:'Deja esta página abierta. Tu teléfono entrará solo en cada juego que elija la tele.',going:'Entrando al juego…',leadtip:'Toca un nombre para hacerlo líder del grupo (👑). El líder empieza los juegos y cambia los ajustes desde su teléfono.',youlead:'Eres el líder del grupo 👑',leadis:'Líder del grupo: {n} 👑',handoff:'Pásalo a:'}};
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let LANG=get('gn-lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en');if(LANG!=='es')LANG='en';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -349,13 +351,20 @@ const QM=k=>`<button type="button" class="qm" data-help="${esc(tx(k))}" aria-lab
   addEventListener('scroll',()=>{if(pop&&Date.now()-pop._t>400)close()},true);addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();
 
 /* ---------- TV: one room for the whole night ---------- */
-let CODE='',hub=null;const people={};
+let CODE='',hub=null,say=null;const people={};
+// party leader, kept by name for this room so every game gives the same phone the start button (games read gn-lead via back.js)
+const lk=x=>String(x||'').trim().toLowerCase();
+const names=()=>Object.values(people).map(p=>p.name);
+const storedLead=()=>{try{const o=JSON.parse(get('gn-lead')||'null');return o&&o.room===CODE?o.name:''}catch(e){return''}};
+const leadName=()=>{const s=storedLead(),n=names();return n.find(x=>lk(x)===lk(s))||''};
+function setLead(n){put('gn-lead',JSON.stringify({room:CODE,name:n}));drawPeople();say&&say()}
 function tvRoom(){
   CODE=clean(Q.get('room'));
   if(CODE.length!==4){const A='BCDFGHJKLMNPQRSTVWXZ';CODE=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
     const u=new URL(location.href);u.searchParams.set('room',CODE);history.replaceState(null,'',u)}
-  hub=GNHub.open(CODE,m=>{if(m&&m.t==='hi'&&m.pid){people[String(m.pid).slice(0,40)]={name:String(m.name||'?').slice(0,16),seen:Date.now()};drawPeople()}});
-  const say=()=>hub.send({t:'at',g:'menu',n:Object.keys(people).length,tn:window.GNNight&&GNNight.brief&&GNNight.brief()});say();setInterval(say,2000);
+  hub=GNHub.open(CODE,m=>{if(m&&m.t==='hi'&&m.pid){people[String(m.pid).slice(0,40)]={name:String(m.name||'?').slice(0,16),seen:Date.now()};if(!storedLead())setLead(people[String(m.pid).slice(0,40)].name);else drawPeople()}
+    else if(m&&m.t==='lead'&&m.name&&lk(m.by)===lk(leadName())){const n=names().find(x=>lk(x)===lk(m.name));if(n)setLead(n)}});
+  say=()=>hub.send({t:'at',g:'menu',n:Object.keys(people).length,tn:window.GNNight&&GNNight.brief&&GNNight.brief(),ld:leadName(),nm:names()});say();setInterval(say,2000);
   setInterval(()=>{const now=Date.now();let ch=false;for(const k in people)if(now-people[k].seen>9000){delete people[k];ch=true}if(ch)drawPeople()},3000);
   const url=joinURL();
   try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('qr').textContent='QR'}
@@ -366,7 +375,9 @@ function tvRoom(){
   $('phjoin').href='?hub='+LOC;
 }
 function joinURL(){return location.origin+location.pathname+'?hub='+CODE+LOC}
-function drawPeople(){const k=Object.keys(people);$('ppl').innerHTML=k.length?k.map(id=>`<span>${esc(people[id].name)}</span>`).join(''):`<em class="muted small">${tx('nobody')}</em>`}
+function drawPeople(){const k=Object.keys(people),ld=lk(leadName());
+  $('ppl').innerHTML=k.length?k.map(id=>`<button type="button" data-lead="${esc(people[id].name)}" class="${lk(people[id].name)===ld?'lead':''}">${lk(people[id].name)===ld?'👑 ':''}${esc(people[id].name)}</button>`).join('')+`<p class="small muted" style="width:100%;margin:4px 0 0">${tx('leadtip')}</p>`:`<em class="muted small">${tx('nobody')}</em>`;
+  document.querySelectorAll('[data-lead]').forEach(b=>b.onclick=()=>setLead(b.dataset.lead))}
 function gameHref(g){return g.href+(g.href.includes('?')?'&':'?')+'room='+CODE+LOC}
 function wireSearch(){const gq=$('gq');gq.oninput=()=>{QUERY=gq.value;render()};$('gqx').onclick=()=>{QUERY='';gq.value='';render();gq.focus()};gq.onkeydown=e=>{if(e.key==='Escape'){QUERY='';gq.value='';render()}}}
 function render(){
@@ -405,14 +416,21 @@ function phone(){
     return}
   el.innerHTML=`<div class="card" style="text-align:center"><h1>${esc(tx('youin',{n:name}))}</h1>
     <div class="code" style="font-size:40px">${PCODE}</div><p style="font-size:19px;margin:0" class="${leaving?'':'dots'}">${leaving?tx('going'):tx('wait')}</p>
-    <p class="muted" id="cnt">${count?tx('inroom',{n:count}):''}</p><p class="muted small">${tx('watch')}</p>
+    <p class="muted" id="cnt">${count?tx('inroom',{n:count}):''}</p><div id="ldbox"></div><p class="muted small">${tx('watch')}</p>
     <button class="ghost" id="ren">${tx('rename')}</button></div>`;
   $('ren').onclick=()=>{err=' ';phone();err=''};
 }
+let ldKey='';
+function drawLead(ld,nm){const box=$('ldbox');if(!box)return;const me=lk(ld)===lk(myName());const key=ld+'|'+nm.join(',')+'|'+LANG;if(key===ldKey&&box.innerHTML)return;ldKey=key;
+  if(!ld){box.innerHTML='';return}
+  const others=nm.filter(n=>lk(n)!==lk(myName()));
+  box.innerHTML=me?`<p style="font-size:19px;margin:6px 0 0"><b>${esc(tx('youlead'))}</b></p>${others.length?`<p class="muted small" style="margin:6px 0 0">${esc(tx('handoff'))}</p><div class="leadrow">${others.map(n=>`<button type="button" data-hand="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}`
+    :`<p class="muted" style="margin:6px 0 0">${esc(tx('leadis',{n:ld}))}</p>`;
+  box.querySelectorAll('[data-hand]').forEach(b=>b.onclick=()=>{phub&&phub.send({t:'lead',name:b.dataset.hand,by:myName()});box.querySelectorAll('button').forEach(x=>x.disabled=true)})}
 function startPhone(){
   phone();if(phub||PCODE.length!==4||!myName())return;
   phub=GNHub.open(PCODE,m=>{if(!m||m.t!=='at')return;
-    if(m.g==='menu'){window.GNNight&&GNNight.phone&&GNNight.phone(m.tn);if(m.n!==count){count=m.n;const c=$('cnt');if(c)c.textContent=count?tx('inroom',{n:count}):''}return}
+    if(m.g==='menu'){window.GNNight&&GNNight.phone&&GNNight.phone(m.tn);if(m.n!==count){count=m.n;const c=$('cnt');if(c)c.textContent=count?tx('inroom',{n:count}):''}drawLead(m.ld||'',m.nm||[]);return}
     if(leaving)return;leaving=true;phone();location.href=`${encodeURIComponent(m.g)}/?join=${PCODE}&hub=1${LOC}${LOC?`&pid=${encodeURIComponent(pid)}&name=${encodeURIComponent(myName())}`:''}`});
   const hi=()=>phub&&phub.send({t:'hi',pid,name:myName()});hi();setInterval(hi,2500);
 }

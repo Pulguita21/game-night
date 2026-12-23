@@ -53,7 +53,9 @@ function host(){
   }
   function redraw(){if(H.phase==='lobby')viewLobby();else if(H.phase==='over')viewOver();else drawGame()}
   function notice(t){let n=$('#notice');if(!n){n=document.createElement('div');n.id='notice';n.className='toast';document.body.appendChild(n)}n.textContent=t;clearTimeout(notice.t);notice.t=setTimeout(()=>n.remove(),5000)}
-  function fixVip(){const first=H.players.find(p=>p.connected&&!p.bot)||H.players.find(p=>!p.bot);H.players.forEach(p=>p.vip=p===first)}
+  function fixVip(){let first=H.players.find(p=>p.connected&&!p.bot)||H.players.find(p=>!p.bot);if(window.GNLead)first=GNLead(H.players,first);H.players.forEach(p=>p.vip=p===first)}
+  // party leader hand-off from the site's back.js (TV crown button or the leader's phone)
+  window.GN_LEADS={list:()=>H.players.filter(p=>!p.bot).map(p=>({name:p.name,vip:!!p.vip,on:!!p.connected})),apply:()=>{fixVip();redraw();pushAll()}};
 
   /* ----- lobby with game picker ----- */
   function viewLobby(){
@@ -73,11 +75,11 @@ function host(){
         <div class="muted">${t('or open the link and enter code')}</div>
         <div class="code">${H.code}</div>
         <div class="url">${esc(joinURL())}</div>
-        <div class="chips" style="justify-content:center;margin-top:6px">${H.players.length?H.players.map(p=>chipHTML(p,'',`<button data-kick="${p.id}" aria-label="${t('Remove')} ${esc(p.name)}">✕</button>`)).join(''):`<span class="muted" style="font-size:18px">${t('Waiting for phones to join…')}</span>`}</div>
+        <div class="chips" style="justify-content:center;margin-top:6px">${H.players.length?H.players.map(p=>chipHTML(p,'',`${p.vip?`<span title="${t('Party leader')}" style="margin-left:4px">👑</span>`:''}<button data-kick="${p.id}" aria-label="${t('Remove')} ${esc(p.name)}">✕</button>`)).join(''):`<span class="muted" style="font-size:18px">${t('Waiting for phones to join…')}</span>`}</div>
         <div class="botrow"><button id="addbot" ${H.players.length>=12?'disabled':''}>${t('+ Add a bot')}</button>${bots?`<button id="rmbot">${t('Remove bots')}</button>`:''}</div>
         ${bots&&!g.bot?`<p class="muted" style="margin:0">${t("Bots sit out {g}: it's a game you play by talking.",{g:esc(g.name)})}</p>`:''}
         <div class="g-${g.id}" style="width:100%"><button class="pri bigbtn" id="start" ${tooFew||tooMany?'disabled':''} style="width:100%">${t('Start {g}',{g:esc(g.name)})}</button></div>
-        <p class="muted" style="margin:0">${tooFew?t('Needs at least {n} players.',{n:g.players[0]}):tooMany?t('{g} takes up to {n} players.',{g:g.name,n:g.players[1]}):t('The first player who joined can also pick and start from their phone.')}</p>
+        <p class="muted" style="margin:0">${tooFew?t('Needs at least {n} players.',{n:g.players[0]}):tooMany?t('{g} takes up to {n} players.',{g:g.name,n:g.players[1]}):t('The party leader (👑) can also pick and start from their phone. Tap 👑 at the top to change who leads.')}</p>
       </aside></div>`);
     try{const q=qrcode(0,'M');q.addData(joinURL());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('#qr').textContent=t('QR unavailable')}
     $$('[data-g]').forEach(b=>b.onclick=()=>pickGame(b.dataset.g));
@@ -165,7 +167,7 @@ function host(){
     if(H.deadline&&st.timed!==false)out.left=Math.max(0,H.deadline-Date.now());
     return out;
   }
-  const keyOf=st=>st.game+':'+st.v+':'+(st.k??'');
+  const keyOf=st=>st.game+':'+st.v+':'+(st.k??'')+(st.me&&st.me.vip?':L':'');
   const pushOne=p=>{if(p&&p.link&&p.connected)p.link.send(stateFor(p))};
   function pushAll(){H.players.forEach(pushOne)}
 
@@ -289,7 +291,7 @@ function phone(){
   }
 
   function render(){
-    const key=S.game+':'+S.v+':'+(S.k??'');
+    const key=S.game+':'+S.v+':'+(S.k??'')+(S.me&&S.me.vip?':L':'');
     const mod=GAMES[S.game]&&GAMES[S.game].phone;
     if(key===viewKey){refresh();if(mod&&mod.update&&!['lobby','over','late'].includes(S.v))mod.update(S,api,$('#gv'));return}
     api.mem={hid:api.mem.hid};
@@ -305,7 +307,7 @@ function phone(){
         :S.me.vip?`<p class="muted" style="margin:0">${t("You're the host's helper. Pick a game:")}</p>
           <div class="pickgame">${S.games.map(x=>`<button data-pick="${x.id}" class="g-${x.id}" aria-pressed="${x.id===S.game}">${GAMES[x.id].art}<div><b>${esc(x.name)}</b><span>${t('{a}–{b} players',{a:x.min,b:x.max})} · ${esc(t(x.tag))}</span></div></button>`).join('')}</div>
           <button class="pri wide" id="go" style="background:var(--accent);border-color:var(--accent)">${t('Start {g}',{g:esc(g.name)})}</button>`
-        :`<p class="muted" style="font-size:18px;margin:0">${t('Next up:')} <b style="color:var(--ink)">${esc(g.name)}</b></p><p class="muted" style="margin:0">${t('Waiting for the first player to start.')}<br>${t('Tap your name at the top to change it.')}</p>${GAMES[g.id].art.replace('<svg','<svg style="width:180px;height:auto"')}`}
+        :`<p class="muted" style="font-size:18px;margin:0">${t('Next up:')} <b style="color:var(--ink)">${esc(g.name)}</b></p><p class="muted" style="margin:0">${t('Waiting for the party leader (👑) to start.')}<br>${t('Tap your name at the top to change it.')}</p>${GAMES[g.id].art.replace('<svg','<svg style="width:180px;height:auto"')}`}
         </div></div>`;
       $$('[data-pick]').forEach(b=>b.onclick=()=>link.send({t:'pick',g:b.dataset.pick}));
       const go=$('#go');if(go)go.onclick=()=>link.send({t:'start'});
@@ -316,7 +318,7 @@ function phone(){
         ${S.mine&&S.mine.score!=null&&S.mine.score!==''?`<div class="pill" style="font-size:20px">${esc(t(String(S.mine.score),S.mine.sv))}</div>`:''}
         <p class="muted">${t('Results are on the TV.')}</p>
         <div class="reacts">${REACTS.map((x,i)=>`<button data-r="${i}">${REACT(i)}</button>`).join('')}</div>
-        ${S.me.vip?`<button class="pri wide" id="again">${t('Play again')}</button><button class="wide" id="lob">${t(S.focus?'All games':'Choose another game')}</button>`:`<p class="muted">${t('The first player can start the next game.')}</p>`}</div></div>`;
+        ${S.me.vip?`<button class="pri wide" id="again">${t('Play again')}</button><button class="wide" id="lob">${t(S.focus?'All games':'Choose another game')}</button>`:`<p class="muted">${t('The party leader (👑) can start the next game.')}</p>`}</div></div>`;
       $$('[data-r]').forEach(b=>b.onclick=()=>link.send({t:'react',i:+b.dataset.r}));
       const a=$('#again');if(a)a.onclick=()=>link.send({t:'start'});
       const l=$('#lob');if(l)l.onclick=()=>link.send({t:'lobby'});

@@ -109,7 +109,7 @@ function create(ctx,roster,set){
       if(G.phase==='ready')return{...base,v:'ready',k:'r'+G.n+(def?'d':'')};
       const strikes=b.strikes,rem=G.phase==='live'?ctx.left():0;
       if(G.phase==='done')return{...base,v:'done',k:'d'+G.n,timed:false,res:G.res,strikes};
-      if(!def)return{...base,v:'manual',k:'m'+G.n+':'+strikes,timed:false,strikes,rem,nmods};
+      if(!def)return{...base,v:'manual',k:'m'+G.n,timed:false,strikes,rem,nmods};
       const mods=b.mods.map(m=>{const o={type:m.type,solved:m.solved};
         if(m.type==='wires'){o.w=m.w;o.cut=m.cut}
         if(m.type==='button'){o.color=m.color;o.label=m.label;o.strip=m.strip}
@@ -127,7 +127,7 @@ function manualHTML(){
   const es=LANG==='es',o=i=>es?ORD_ES[i]:ORD[i];
   const C=c=>`<b style="color:${c==='white'?'#868e96':c==='yellow'?'#e8a200':HEX[c]}">${esc(cname(c))}</b>`;
   const lab=l=>`<b>${l}</b>`;
-  const sec=(ic,title,body)=>`<details class="bman" ${ic==='〰️'?'open':''}><summary>${ic} ${title}</summary>${body}</details>`;
+  const sec=(ic,title,body)=>`<details class="bman" open><summary>${ic} ${title}</summary>${body}</details>`;
   const wires=es?`<p>Cuenta los cables de arriba a abajo. Sigue la <b>primera</b> regla que se cumpla.</p>
    <h4>3 cables</h4><ol><li>Si el primero es ${C('yellow')}, corta el tercero.</li><li>Si no hay ${C('blue')}, corta el segundo.</li><li>Si no, corta el primero.</li></ol>
    <h4>4 cables</h4><ol><li>Si hay más de un ${C('red')} y el último dígito del número de serie es impar, corta el último ${C('red')}.</li><li>Si el cuarto es ${C('black')}, corta el primero.</li><li>Si hay exactamente un ${C('green')}, corta el segundo.</li><li>Si no, corta el cuarto.</li></ol>
@@ -150,8 +150,8 @@ function manualHTML(){
    :`<p>The keypad has 4 symbols. Find the <b>one</b> column that has all four. Press them in that column's order, top to bottom.</p>`)
    +`<div class="bcols">${COLS.map(c=>`<div>${c.map(s=>`<span>${s}</span>`).join('')}</div>`).join('')}</div>`;
   const rule=([k,v])=>k==='p'?(es?`presiona el botón en la posición <b>${v}</b> (de izquierda a derecha)`:`press the button in position <b>${v}</b> (from the left)`):(es?`presiona el botón que dice <b>${v}</b>`:`press the button labeled <b>${v}</b>`);
-  const screen=(es?`<p>La pantalla muestra un número y hay 4 botones con números. Hay 3 etapas (las luces muestran en cuál vas). Un error te regresa a la etapa 1.</p>`
-   :`<p>The screen shows a number, and there are 4 numbered buttons. There are 3 stages (the lights show which one you're on). A mistake sends you back to stage 1.</p>`)
+  const screen=(es?`<p>La pantalla muestra un número y hay 4 botones con números. Hay 3 etapas: el que tiene la caja ve <b>Etapa 1 de 3</b> y una luz amarilla en la etapa actual. ¡Pregúntale en qué etapa va! Un error te regresa a la etapa 1.</p>`
+   :`<p>The screen shows a number, and there are 4 numbered buttons. There are 3 stages: the box holder sees <b>Stage 1 of 3</b> and a yellow light for the stage they're on. Ask them which stage it is! A mistake sends you back to stage 1.</p>`)
    +SCREEN.map((st,i)=>`<h4>${es?'Etapa':'Stage'} ${i+1}</h4><ul>${[1,2,3,4].map(d=>`<li>${es?'Pantalla':'Screen'} <b>${d}</b>: ${rule(st[d])}</li>`).join('')}</ul>`).join('');
   return sec('〰️',es?'Cables':'Wires',wires)+sec('🔴',es?'El botón':'The button',button)+sec('🔣',es?'Teclado de símbolos':'Symbol keypad',keys)+sec('🔢',es?'Pantalla de números':'Number screen',screen)
    +`<p class="muted" style="margin:6px 0 0">${es?'Pregunta al que tiene la caja por el número de serie: lo necesitarás.':'Ask the box holder for the serial number: you will need it.'}</p>`;
@@ -162,7 +162,7 @@ function boxHTML(S){
     if(m.type==='wires')return mod(m,i,`<div class="bwires">${m.w.map((c,j)=>`<button class="bwire ${m.cut.includes(j)?'cut':''}" data-cut="${j}" ${m.solved||m.cut.includes(j)?'disabled':''} aria-label="${esc(cname(c))}">${j+1}<span style="background:${HEX[c]}"></span></button>`).join('')}</div>`,t('Wires'));
     if(m.type==='button')return mod(m,i,`<div class="bbtnrow"><button class="bbig" id="bb${i}" data-bm="${i}" style="background:${HEX[m.color]};color:${['white','yellow'].includes(m.color)?'#111':'#fff'}" ${m.solved?'disabled':''}>${m.label}<small>${LABEL_ES[m.label]}</small></button><div class="bstrip" id="bs${i}" data-c="${m.strip}"></div></div>`,t('Button'));
     if(m.type==='keys')return mod(m,i,`<div class="bkeys">${m.syms.map((s,j)=>`<button data-key="${j}" class="${m.pressed.includes(s)?'lit':''}" ${m.solved?'disabled':''}>${s}</button>`).join('')}</div>`,t('Keypad'));
-    return mod(m,i,`<div class="bscr"><div class="bdisp">${m.solved?'✔':m.disp}</div><div class="blights">${[0,1,2].map(k=>`<span class="${k<m.stage||m.solved?'on':''}"></span>`).join('')}</div></div><div class="bkeys">${m.labels.map((l,j)=>`<button data-scr="${j}" ${m.solved?'disabled':''}>${l}</button>`).join('')}</div>`,t('Screen'));
+    return mod(m,i,`<div class="bscr"><div class="bdisp">${m.solved?'✔':m.disp}</div><div class="blights">${[0,1,2].map(k=>`<span class="${k<m.stage||m.solved?'on':k===m.stage?'now':''}"></span>`).join('')}</div><b class="bstage">${m.solved?'✔':t('Stage {n} of 3',{n:m.stage+1})}</b></div><div class="bkeys">${m.labels.map((l,j)=>`<button data-scr="${j}" ${m.solved?'disabled':''}>${l}</button>`).join('')}</div>`,t('Screen'));
   }).join('');
 }
 const phone={
@@ -195,7 +195,7 @@ const phone={
     }
     api.mem.iv=setInterval(()=>{const c=el.querySelector('#bcl');if(!c){clearInterval(api.mem.iv);return}c.textContent=fmt(api.mem.end-performance.now())},200);
   },
-  update(S,api,el){if(S.rem!=null)api.mem.end=performance.now()+S.rem}
+  update(S,api,el){if(S.rem!=null)api.mem.end=performance.now()+S.rem;const st=el.querySelector('.bstrikes');if(st&&S.strikes!=null)st.querySelectorAll('span').forEach((x,i)=>x.classList.toggle('on',i<S.strikes))}
 };
 registerGame({id:'bomb',name:'Tick Tock Box',coop:true,tag:'One player holds a ticking box. Everyone else has the manual. Talk them through it!',players:[2,12],art:ART,
   how:['Each round one player <b>holds the box</b>: only their phone shows it (wires, a big button, a symbol keypad, a number screen). Don\'t show your screen!','Everyone else gets the <b>manual</b> on their phone, in their own language. They can\'t see the box.','The box holder describes what they see. The team finds the right rule and says what to do. Ask for the <b>serial number</b>: some rules need it.','Solve every part before the timer runs out. Three mistakes (✖✖✖) and it goes boom. Then the box passes to the next player.'],

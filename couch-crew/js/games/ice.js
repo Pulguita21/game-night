@@ -30,9 +30,11 @@ function create(ctx,roster,set){
   const alive=()=>G.order.filter(id=>!G.out[id]);
   const curId=()=>G.order[G.cur];
   function deal(starter){
-    G.round++;G.phase='play';G.last=null;G.pile=0;G.plays=0;G.res=null;G.forced=false;
-    const a=alive(),n=a.length*5,wilds=a.length<=4?2:3;
-    const deck=[];for(let i=0;i<wilds;i++)deck.push('L');const ks=['T','S','P'];for(let i=0;deck.length<n;i++)deck.push(ks[i%3]);
+    G.round++;G.phase='play';G.last=null;G.pile=0;G.plays=0;G.res=null;G.forced=false;G.played={};
+    // a fixed, known deck like the bar game: 6 of each treat + 2 Golden Snowflakes (bigger for 5-6 players)
+    const a=alive(),big=a.length>4,ks=['T','S','P'];
+    G.deckCount=big?{T:9,S:9,P:9,L:3}:{T:6,S:6,P:6,L:2};
+    const deck=[];Object.entries(G.deckCount).forEach(([k,n])=>{for(let i=0;i<n;i++)deck.push(k)});
     const d=shuffle(deck);a.forEach((id,i)=>G.hand[id]=d.slice(i*5,i*5+5).sort());
     G.table=pick(ks);
     G.cur=G.order.indexOf(starter&&!G.out[starter]?starter:a[0]);
@@ -48,7 +50,7 @@ function create(ctx,roster,set){
   }
   function play(id,idx){
     const h=G.hand[id];const cards=idx.map(i=>h[i]);G.hand[id]=h.filter((_,i)=>!idx.includes(i));
-    G.last={by:id,cards};G.pile+=cards.length;G.plays++;SND.pop();
+    G.last={by:id,cards};G.pile+=cards.length;G.plays++;G.played[id]=(G.played[id]||0)+cards.length;SND.pop();
     nextActor();timer();ctx.draw();ctx.push();
   }
   function call(id){
@@ -79,8 +81,9 @@ function create(ctx,roster,set){
   }
   const floes=()=>`<div class="floes">${G.order.map(id=>{const out=G.out[id]&&!(G.phase==='reveal'&&G.res.loser===id&&G.res.stage<2);
     const n=G.cracks[id];
-    return`<div class="floe ${G.phase==='play'&&id===curId()?'turn':''} ${out?'out':''} ${G.phase==='reveal'&&G.res.loser===id&&G.res.stage===2?'shake':''}">${crackSVG(n)}${critter(G.crit[id])}<b>${esc(name(id))}${P(id)&&!P(id).connected?` <em class="muted" style="font-size:14px">(${t('away')})</em>`:''}</b>
-      <small>${out?t('Fell through!'):`${CNAME(G.crit[id])} · ${t('{n} cards',{n:G.hand[id]?G.hand[id].length:0})}`}</small>
+    const hn=G.hand[id]?G.hand[id].length:0,pd=G.played[id]||0;
+    return`<div class="floe ${G.phase==='play'&&id===curId()?'turn':''} ${out?'out':''} ${G.phase==='reveal'&&G.res.loser===id&&G.res.stage===2?'shake':''}">${crackSVG(n)}${out?'':`<div class="handbadge" title="${t('{n} cards',{n:hn})}"><b>${hn}</b><span>${t(hn===1?'card':'cards')}</span></div>`}${critter(G.crit[id])}<b>${esc(name(id))}${P(id)&&!P(id).connected?` <em class="muted" style="font-size:14px">(${t('away')})</em>`:''}</b>
+      <small>${out?t('Fell through!'):pd?t('Put down {n} this round',{n:pd}):CNAME(G.crit[id])}</small>
       <div class="cracks" title="${t('Cracks')}">${Array.from({length:6},(_,j)=>`<span class="${j<n?'on':''}"></span>`).join('')}</div></div>`}).join('')}</div>`;
   return{
     start(){deal(pick(roster))},
@@ -89,11 +92,12 @@ function create(ctx,roster,set){
       const K=G.table;
       const head=`<div class="topline"><span class="pill" style="font-size:18px">${t('Round {n}',{n:G.round})}</span><span class="sp"></span>${G.phase==='play'?ctx.clock():''}${G.phase==='reveal'&&G.res.stage===2?`<button class="pri bigbtn" id="next">${t(alive().length<=1?'See the winner':'Next round')}</button>`:''}</div>`;
       const table=`<div class="lake" style="display:flex;align-items:center;gap:26px;justify-content:center;flex-wrap:wrap;width:min(100%,1000px)">
-        <div style="text-align:center"><div class="fun" style="font-size:20px">${t("Today's treat")}</div>${card(G.table,'',110)}<div class="fun" style="font-size:28px">${MANY(K)}</div></div>
+        <div class="todaybox"><div class="fun" style="font-size:22px">${t("Today's treat")}</div>${card(G.table,'today',170)}<div class="fun" style="font-size:34px">${MANY(K)}</div></div>
         <div style="text-align:center;min-width:260px"><div class="fun" style="font-size:20px">${t(G.pile===1?'Stash: 1 card':'Stash: {n} cards',{n:G.pile})}</div>
           ${G.phase==='reveal'?`<div class="pile">${G.res.cards.map(k=>card(k,k===G.table||k==='L'?'good':'bad',80)).join('')}</div>`:G.last?`<div class="pile">${G.last.cards.map(()=>card(null,'',70)).join('')}</div><div class="fun" style="font-size:24px">${t('{p} says: {n} {k}',{p:esc(name(G.last.by)),n:G.last.cards.length,k:NK(K,G.last.cards.length)})}</div>`:`<div class="fun" style="font-size:24px;opacity:.7">${t('Nothing played yet')}</div>`}</div></div>`;
+      const deckRow=`<div class="deckrow"><b>${t('In the deck')}:</b>${['T','S','P','L'].map(k=>`<span class="${k===K?'on':''}">${fishSVG(k)}<b>${G.deckCount[k]}</b> ${esc(NK(k,G.deckCount[k]))}</span>`).join('')}<small>${t('{n} cards each',{n:5})}</small></div>`;
       if(G.phase==='play'){const c=curId();
-        return`${head}<div class="stage" style="gap:16px">${table}
+        return`${head}<div class="stage" style="gap:16px">${table}${deckRow}
           <h1 style="font-size:clamp(28px,3vw,52px)">${t(G.forced?'{p} has no cards left to play… must call “Bluff!”':G.last?'{p}: play cards, or call “Bluff!” on {q}':'{p}: play 1 to 3 cards',{p:`<span style="color:${P(c)?.color}">${esc(name(c))}</span>`,q:G.last?esc(name(G.last.by)):''})}</h1>
           ${floes()}</div>`}
       const R=G.res;
@@ -101,7 +105,7 @@ function create(ctx,roster,set){
       const stageTxt=R.stage===0?'':R.stage===1?`<h1 class="pop" style="font-size:clamp(30px,3.4vw,56px)">${t('{p} steps further onto the ice… {o} chance it breaks',{p:esc(name(R.loser)),o:`<span style="color:var(--g)">${t('{n} in 6',{n:R.odds})}</span>`})}</h1>`
         :R.broke?`<h1 class="pop" style="color:#d8473a;font-size:clamp(30px,3.4vw,56px)">${t('CRACK! SPLASH! {p} fell through!',{p:esc(name(R.loser))})}</h1>`:`<h1 class="pop" style="color:#3aa676;font-size:clamp(30px,3.4vw,56px)">${t('Creak… the ice holds! {p} is safe.',{p:esc(name(R.loser))})}</h1>`;
       return`${head}<div class="stage" style="gap:14px">
-        <div class="banner pop">${t('{p} called “Bluff!”:',{p:esc(name(R.by))})} ${verdict}</div>${table}${stageTxt}${floes()}
+        <div class="banner pop">${t('{p} called “Bluff!”:',{p:esc(name(R.by))})} ${verdict}</div>${table}${stageTxt}${floes()}${deckRow}
 </div>`;
     },
     mounted(){const n=$('#next');if(n)n.onclick=next},
@@ -117,7 +121,7 @@ function create(ctx,roster,set){
     },
     state(p){
       const me=p.id;
-      const base={hand:G.hand[me]||[],table:G.table,cracks:G.cracks[me],crit:G.crit[me],critName:CRIT[G.crit[me]%CRIT.length].slice(0,2),round:G.round};
+      const base={hand:G.hand[me]||[],table:G.table,deck:G.deckCount,cracks:G.cracks[me],crit:G.crit[me],critName:CRIT[G.crit[me]%CRIT.length].slice(0,2),round:G.round};
       if(G.out[me]&&!(G.phase==='reveal'&&G.res.loser===me))return{...base,v:'out',k:'out',timed:false};
       if(G.phase==='play'){const my=curId()===me;
         return{...base,v:'play',k:G.round+':'+G.plays+(my?'me':''),my,r:G.plays,forced:my&&G.forced,last:G.last?{by:name(G.last.by),n:G.last.cards.length,mine:G.last.by===me}:null,who:name(curId())}}
@@ -130,8 +134,8 @@ function create(ctx,roster,set){
 const phone={
   render(S,api,el){
     const K=S.table,tk=n=>NK(K,n);
-    const top=`<div class="lake" style="display:flex;align-items:center;gap:12px;padding:12px 14px">${critter(S.crit,48)}<div style="flex:1"><div style="font-size:13px;font-weight:700;opacity:.8">${t("You're the {c}",{c:esc(CNAME(S.crit))})}</div>
-      <div class="fun" style="font-size:20px">${t("Today's treat")}: ${MANY(K)}</div>
+    const top=`<div class="lake" style="display:flex;align-items:center;gap:12px;padding:12px 14px"><div class="todayph">${fishSVG(K)}</div><div style="flex:1"><div style="font-size:13px;font-weight:700;opacity:.8">${t("You're the {c}",{c:esc(CNAME(S.crit))})}</div>
+      <div class="fun" style="font-size:20px">${t("Today's treat")}: ${MANY(K)}</div>${S.deck?`<div style="font-size:12px;font-weight:700;opacity:.85">${t('In the deck')}: ${['T','S','P','L'].map(k=>`${S.deck[k]} ${esc(NK(k,S.deck[k]))}`).join(' · ')}</div>`:''}
       <div class="cracks" style="display:flex;gap:4px;margin-top:4px">${Array.from({length:6},(_,j)=>`<span style="width:18px;height:7px;border-radius:4px;background:${j<S.cracks?'#1f86b8':'#fff'}"></span>`).join('')}<small style="margin-left:6px;font-weight:700">${t(S.cracks===1?'1 crack':'{n} cracks',{n:S.cracks})}</small></div></div></div>`;
     const handH=sel=>`<div class="secret" style="background:#0f5f86;padding:10px 10px 14px"><span class="cover">${t('Tap to peek')}</span><small>${t('Your hand ({n}) · Golden Snowflakes count as anything',{n:S.hand.length})}</small><div class="hand">${S.hand.map((k,i)=>`<button class="fcard ${sel&&sel.has(i)?'sel':''}" data-i="${i}">${fishSVG(k)}<span>${ONE(k)}</span></button>`).join('')||`<small>${t('No cards left')}</small>`}</div></div>`;
     if(S.v==='play'){

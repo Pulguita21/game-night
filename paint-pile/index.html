@@ -731,7 +731,8 @@ function host(){
     $('#again').onclick=startRound;$('#tolob').onclick=()=>{G.phase='lobby';G.matchOver=true;render();pushAll()};
   }
   function render(){if(G.phase==='lobby')viewLobby();else if(G.phase==='play')viewTable();else viewOver()}
-  function fixVip(){const h=G.players.find(p=>!p.bot);G.players.forEach(p=>p.vip=p===h)}
+  function fixVip(){let h=G.players.find(p=>!p.bot);if(window.GNLead)h=GNLead(G.players,h);G.players.forEach(p=>p.vip=p===h)}
+  window.GN_LEADS={list:()=>G.players.filter(p=>!p.bot).map(p=>({name:p.name,vip:!!p.vip,on:p.connected!==false})),apply:()=>{fixVip();render();pushAll()}}; // party leader (site back.js)
 
   /* ----- per-player state ----- */
   function stateFor(p){

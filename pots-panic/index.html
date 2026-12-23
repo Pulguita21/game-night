@@ -797,7 +797,8 @@ function host(){
   const SPEED=4.2,RAD=.32;
   const joinURL=()=>{const u=new URL(location.href);u.search='';u.hash='';return u.href+'?join='+G.code+(LOCAL?'&local=1':'')+(T.broker?'&b='+T.broker:'')};
   const setTheme=v=>{document.documentElement.className=v||''};
-  const vip=()=>G.players.find(p=>p.connected);
+  const vip=()=>{const d=G.players.find(p=>p.connected);return window.GNLead?GNLead(G.players,d):d}; // party leader can be changed from the site's back.js
+  window.GN_LEADS={list:()=>{const v=vip();return G.players.filter(p=>!p.bot).map(p=>({name:p.name,vip:p===v,on:!!p.connected}))},apply:()=>{try{render()}catch(e){}pushAll()}};
   const best=i=>+(store.get('pp-best-'+i)||0);
   G.mode=store.get('pp-mode')==='free'?'free':'story';
   const storyStars=()=>{let a=[];try{a=JSON.parse(store.get('pp-story')||'[]')}catch(e){}return KITCHENS.map((k,i)=>Math.max(0,Math.min(3,+a[i]||0)))};
