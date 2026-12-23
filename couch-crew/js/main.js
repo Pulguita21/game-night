@@ -172,7 +172,7 @@ function host(){
   /* ----- network ----- */
   const handlers={
     onConnect(l){},
-    onPing(l,k){const pid=links.get(l.id);const p=pid&&P(pid);if(!p||p.link!==l)return;if(typeof k==='string'&&k!==keyOf(stateFor(p)))pushOne(p)},
+    onPing(l,k){const pid=links.get(l.id);const p=pid&&P(pid);if(!pid){l.send({t:'who'});return}if(!p||p.link!==l)return;if(typeof k==='string'&&k!==keyOf(stateFor(p)))pushOne(p)},
     onClose(l){const pid=links.get(l.id);links.delete(l.id);const p=pid&&P(pid);if(!p||p.link!==l)return;
       p.connected=false;p.link=null;if(p.vip)fixVip();
       if(H.phase==='lobby')viewLobby();else if(H.phase==='game'&&inst){inst.left&&inst.left(p);drawGame()}
@@ -281,6 +281,7 @@ function phone(){
       },
       ping(){return viewKey},
       onData(d){if(!d||typeof d!=='object')return;
+        if(d.t==='who'){link.send({t:'hello',pid,name});return}
         if(d.t==='kicked'){joinForm(t('The host removed you from the room.'));return}
         if(d.t==='full'){joinForm(t('That room is full (12 players).'));return}
         if(d.t==='state'){S=d;setTheme(d.theme||store.get('cc-theme')||'');deadline=typeof d.left==='number'?Date.now()+d.left:0;render()}

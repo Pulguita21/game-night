@@ -17,7 +17,10 @@ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(
       on(k,f){ev[k].push(f)},
       subscribe(t){subs.add(t);sub(t)},
       publish(t,payload){const tb=str(t);const body=new Uint8Array(tb.length+payload.length);body.set(tb);body.set(payload,tb.length);tx(pkt(0x30,body))},
-      end(){closed=true;clearInterval(ping);try{ws.close()}catch(e){}}};
+      end(){closed=true;clearInterval(ping);try{ws.close()}catch(e){}},
+      // after a phone sleeps the socket can look open but be dead: drop it and dial again
+      kick(){if(closed||first)return;try{ws.close()}catch(e){}}};
+    let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>4000){hidAt=0;api.kick()}});
     const open=()=>{
       try{ws=new WebSocket(url,'mqtt')}catch(e){if(first){first=false;rej(e)}return}
       ws.binaryType='arraybuffer';buf=new Uint8Array(0);
@@ -58,8 +61,10 @@ function open(code,onMsg){
   let R=null;const conns=[],seen=new Set(),queue=[];
   const send=async o=>{if(!R){queue.push(o);return}const m={...o,_n:Math.random().toString(36).slice(2,10)};const b=await R.seal(m);conns.forEach(c=>c.publish(R.topic,b))};
   (async()=>{R=await room(code);
-    BROKERS.forEach(async u=>{try{const c=await dial(u);c.on('message',async(t,buf)=>{let m;try{m=await R.open(buf)}catch(e){return}
-      if(m._n){if(seen.has(m._n))return;seen.add(m._n);if(seen.size>300)seen.clear()}onMsg(m)});c.subscribe(R.topic);conns.push(c)}catch(e){}});
+    const join=async(u,tries)=>{try{const c=await dial(u);c.on('message',async(t,buf)=>{let m;try{m=await R.open(buf)}catch(e){return}
+      if(m._n){if(seen.has(m._n))return;seen.add(m._n);if(seen.size>300)seen.clear()}onMsg(m)});c.subscribe(R.topic);conns.push(c)}
+      catch(e){if(tries<20)setTimeout(()=>join(u,tries+1),3000)}}; // a relay that was down at first is tried again
+    BROKERS.forEach(u=>join(u,0));
     queue.splice(0).forEach(send)})();
   return{send};
 }

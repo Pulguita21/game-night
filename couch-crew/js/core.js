@@ -85,7 +85,9 @@ if(LOCAL){
       on(k,f){ev[k].push(f)},
       subscribe(t){subs.add(t);sub(t)},
       publish(t,payload){const tb=str(t);const body=new Uint8Array(tb.length+payload.length);body.set(tb);body.set(payload,tb.length);tx(pkt(0x30,body))},
-      end(){closed=true;clearInterval(ping);try{ws.close()}catch(e){}}};
+      end(){closed=true;clearInterval(ping);try{ws.close()}catch(e){}},
+      kick(){if(closed||first)return;try{ws.close()}catch(e){}}};
+    let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>4000){hidAt=0;api.kick()}});
     const open=()=>{
       try{ws=new WebSocket(url,'mqtt')}catch(e){if(first){first=false;rej(e)}return}
       ws.binaryType='arraybuffer';buf=new Uint8Array(0);

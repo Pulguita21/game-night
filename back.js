@@ -15,9 +15,19 @@
   const KEY={'couch-crew':'cc-name','doodle-relay':'dr-name','paint-pile':'pp-name','poker-night':'pn-name','casino-night':'cn-name','sofa-speedway':'ss-name','pots-panic':'pp-name','putter-patter':'pt-name'}[here];
   const keepName=()=>{try{if(q.has('hub')||!KEY)return;const n=localStorage.getItem(KEY);if(n)localStorage.setItem('gn-name',n)}catch(e){}};
   const withHub=f=>{const sc=document.createElement('script');sc.src='../hub.js';sc.onload=f;document.head.appendChild(sc)};
-  if(ROOM.length===4)withHub(()=>{const h=GNHub.open(ROOM,()=>{});const say=()=>h.send({t:'at',g:here});setTimeout(say,1500);setInterval(say,2000)});
-  if(HUBJ.length===4)withHub(()=>{GNHub.open(HUBJ,m=>{if(!m||m.t!=='at'||!m.g||m.g===here)return;
-    keepName();location.href=m.g==='menu'?`../?hub=${HUBJ}${loc}`:`../${encodeURIComponent(m.g)}/?join=${HUBJ}&hub=1${loc}`})});
+  // i = this TV page's id: when the TV reopens the same game (play it again from the menu), phones reload into the new one
+  const I=Math.random().toString(36).slice(2,8);
+  if(ROOM.length===4)withHub(()=>{const h=GNHub.open(ROOM,()=>{});const say=()=>h.send({t:'at',g:here,i:I});setTimeout(say,1500);setInterval(say,2000)});
+  if(HUBJ.length===4){
+    let tvI='',gone=false;
+    const reload=()=>{if(gone)return;gone=true;keepName();location.reload()};
+    withHub(()=>{GNHub.open(HUBJ,m=>{if(!m||m.t!=='at'||!m.g||gone)return;
+      if(m.g===here){if(m.i){if(tvI&&m.i!==tvI)reload();tvI=m.i}return}
+      gone=true;keepName();location.href=m.g==='menu'?`../?hub=${HUBJ}${loc}`:`../${encodeURIComponent(m.g)}/?join=${HUBJ}&hub=1${loc}`})});
+    // an iPhone that was locked or in another app for a while rejoins fresh when it comes back, no scanning
+    let hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hid=Date.now();else if(hid&&Date.now()-hid>25000)reload();else hid=0});
+    addEventListener('pageshow',e=>{if(e.persisted)reload()});
+  }
   if(!TV)return;
   const nj=document.createElement('script');nj.src='../night.js';document.head.appendChild(nj); // tournament + scoreboard, TV only
   const a=document.createElement('a');
