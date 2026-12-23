@@ -543,3 +543,13 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .qopts.sm .qopt.chosen{background:#5b3cc4;color:#fff}.qopts.sm .qopt.chosen b{background:#fff;color:#5b3cc4}.qopts.sm .qopt.chosen span{color:#fff}
 .bmod.ok,.kopt.right{color:#11201c}.kopt.right *{color:#11201c}
 .pbuzz.early,.pbuzz.early:disabled{background:#d8473a;border-color:#a32e24}
+/* v2 (Guy: still hard to read): dark green / dark red, white bold text, a big check or cross */
+.qopt.right,.kopt.right{background:#0f5a26;border-color:#0a3f1a;color:#fff;position:relative}
+.qopt.wrong{background:#9b1c1c;border-color:#6e1212;color:#fff;position:relative}
+.qopt.right span,.qopt.wrong span,.qopt.right span small,.qopt.wrong span small,.kopt.right,.kopt.right *{color:#fff!important}
+.qopt.right span,.qopt.wrong span{font-weight:800;text-shadow:0 1px 2px #0006}
+.qopt.right b{background:#fff;color:#0f5a26}.qopt.wrong b{background:#fff;color:#9b1c1c}
+.qopt.right::after,.qopt.wrong::after{content:"✓";margin-left:auto;font:800 40px/1 var(--f-fun);color:#fff;padding-left:10px}
+.qopt.wrong::after{content:"✕"}
+.qopts.sm .qopt.right::after,.qopts.sm .qopt.wrong::after{font-size:30px}
+.qopt.right span,.qopt.wrong span{font-size:32px}.qopts.sm .qopt.right span,.qopts.sm .qopt.wrong span{font-size:25px}
