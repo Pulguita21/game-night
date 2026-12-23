@@ -135,7 +135,8 @@ function pill(){
   const txt=g&&!counted?t('barT',{i:T.i+1,n:T.games.length})+(table.g===g.k?' · '+t('tr',{i:Math.min(table.n+1,TABLE_ROUNDS),n:TABLE_ROUNDS}):''):'';
   if(!txt||!a||!a.parentNode){if(p)p.remove();return}
   if(!p){css();p=document.createElement('span');p.id='gnpill'}
-  if(p.textContent!==txt)p.textContent=txt;if(a.nextSibling!==p)a.after(p);
+  if(p.textContent!==txt)p.textContent=txt;// back.js keeps its own buttons right after "All games", so only add the pill when it is missing and never fight over the spot
+  if(p.parentNode!==a.parentNode)(document.querySelector("header #gn-lead")||document.getElementById('gn-pz')||a).after(p);
 }
 
 /* ---------- styles ---------- */
