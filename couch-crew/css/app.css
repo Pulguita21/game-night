@@ -537,3 +537,9 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .drev{display:flex;flex-direction:column;gap:10px;width:min(100%,640px)}
 .drow{display:grid;grid-template-columns:1fr auto;align-items:center;background:#fff;color:#1d2b3a;border-left:10px solid var(--tc);border-radius:16px;padding:10px 16px;box-shadow:0 4px 0 #0001}
 .drow b{font-size:26px}.drow small{grid-column:1;opacity:.7}.drow .dpts{grid-row:1/3;grid-column:2;font:800 34px var(--f-fun);color:var(--tc)}
+/* picked / right / wrong answers stay readable in every theme (Guy: hard to read on green) */
+.qopt.right{background:#2fa84f;border-color:#1f7a37;color:#fff}.qopt.right b{background:#fff;color:#1f7a37}.qopt.right span,.qopt.right span small{color:#fff}
+.qopt.wrong{background:#d8473a;border-color:#a32e24;color:#fff}.qopt.wrong b{background:#fff;color:#a32e24}.qopt.wrong span,.qopt.wrong span small{color:#fff}
+.qopts.sm .qopt.chosen{background:#5b3cc4;color:#fff}.qopts.sm .qopt.chosen b{background:#fff;color:#5b3cc4}.qopts.sm .qopt.chosen span{color:#fff}
+.bmod.ok,.kopt.right{color:#11201c}.kopt.right *{color:#11201c}
+.pbuzz.early,.pbuzz.early:disabled{background:#d8473a;border-color:#a32e24}

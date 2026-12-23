@@ -5,47 +5,53 @@ const W=(en,es)=>[en,es];
 // each question: [question, [4 choices], index of the right one]; 5 per category, easiest first
 const CATS=[
  {n:W('Animals','Animales'),q:[
-  [W('Which animal says "moo"?','¿Qué animal dice "mu"?'),[W('Cow','Vaca'),W('Dog','Perro'),W('Duck','Pato'),W('Cat','Gato')],0],
-  [W('How many legs does a spider have?','¿Cuántas patas tiene una araña?'),[W('6','6'),W('8','8'),W('10','10'),W('4','4')],1],
-  [W('What is a baby kangaroo called?','¿Cómo se llama la cría del canguro?'),[W('Cub','Cachorro'),W('Kid','Cabrito'),W('Joey','Joey'),W('Calf','Becerro')],2],
-  [W('Which is the largest animal that has ever lived?','¿Cuál es el animal más grande que ha existido?'),[W('African elephant','Elefante africano'),W('Blue whale','Ballena azul'),W('T. rex','T. rex'),W('Giraffe','Jirafa')],1],
-  [W('How many hearts does an octopus have?','¿Cuántos corazones tiene un pulpo?'),[W('1','1'),W('2','2'),W('3','3'),W('8','8')],2]]},
+  [W('Which mammal can truly fly?','¿Qué mamífero puede volar de verdad?'),[W('Flying squirrel','Ardilla voladora'),W('Bat','Murciélago'),W('Sugar glider','Petauro del azúcar'),W('Flying lemur','Lémur volador')],1],
+  [W('What is a group of crows called?','En inglés, ¿cómo se llama un grupo de cuervos?'),[W('A murder','A murder (un asesinato)'),W('A pack','A pack (una jauría)'),W('A herd','A herd (una manada)'),W('A pod','A pod (una vaina)')],0],
+  [W('How many hearts does an octopus have?','¿Cuántos corazones tiene un pulpo?'),[W('1','1'),W('2','2'),W('3','3'),W('8','8')],2],
+  [W("What color is a polar bear's skin?",'¿De qué color es la piel del oso polar?'),[W('White','Blanca'),W('Pink','Rosa'),W('Black','Negra'),W('Gray','Gris')],2],
+  [W('Which animal has the longest pregnancy?','¿Qué animal tiene el embarazo más largo?'),[W('Blue whale','Ballena azul'),W('African elephant','Elefante africano'),W('Giraffe','Jirafa'),W('Rhinoceros','Rinoceronte')],1]]},
  {n:W('Food','Comida'),q:[
-  [W('Guacamole is made mostly from which fruit?','¿De qué fruta se hace principalmente el guacamole?'),[W('Mango','Mango'),W('Avocado','Aguacate'),W('Lime','Limón'),W('Banana','Plátano')],1],
-  [W('Which country did pizza come from?','¿De qué país es originaria la pizza?'),[W('Italy','Italia'),W('France','Francia'),W('Spain','España'),W('Greece','Grecia')],0],
-  [W('What gives chili peppers their heat?','¿Qué hace que los chiles piquen?'),[W('Sugar','Azúcar'),W('Salt','Sal'),W('Capsaicin','Capsaicina'),W('Vinegar','Vinagre')],2],
-  [W('Tortillas are traditionally made from which grain?','¿De qué grano se hacen tradicionalmente las tortillas?'),[W('Rice','Arroz'),W('Oats','Avena'),W('Barley','Cebada'),W('Corn','Maíz')],3],
-  [W('Which nut is used to make marzipan?','¿Qué fruto seco se usa para hacer mazapán tradicional?'),[W('Peanut','Cacahuate'),W('Almond','Almendra'),W('Walnut','Nuez'),W('Cashew','Nuez de la India')],1]]},
+  [W('Mole poblano traditionally includes which ingredient?','¿Qué ingrediente lleva tradicionalmente el mole poblano?'),[W('Chocolate','Chocolate'),W('Coffee','Café'),W('Coconut','Coco'),W('Honey','Miel')],0],
+  [W('What gives chili peppers their heat?','¿Qué hace que los chiles piquen?'),[W('Sugar','Azúcar'),W('Tannin','Tanino'),W('Capsaicin','Capsaicina'),W('Citric acid','Ácido cítrico')],2],
+  [W('Which spice is the most expensive by weight?','¿Qué especia es la más cara por peso?'),[W('Vanilla','Vainilla'),W('Saffron','Azafrán'),W('Cardamom','Cardamomo'),W('Cinnamon','Canela')],1],
+  [W('Which country grows the most coffee?','¿Qué país produce más café?'),[W('Colombia','Colombia'),W('Vietnam','Vietnam'),W('Brazil','Brasil'),W('Ethiopia','Etiopía')],2],
+  [W('Most "wasabi" served outside Japan is mainly made from…','La mayoría del "wasabi" que se sirve fuera de Japón está hecho principalmente de…'),[W('Horseradish','Rábano picante'),W('Ginger','Jengibre'),W('Green tea','Té verde'),W('Green chile','Chile verde')],0]]},
  {n:W('Around the World','Por el mundo'),q:[
-  [W('Which is the largest ocean?','¿Cuál es el océano más grande?'),[W('Atlantic','Atlántico'),W('Indian','Índico'),W('Pacific','Pacífico'),W('Arctic','Ártico')],2],
-  [W('What is the capital of Mexico?','¿Cuál es la capital de México?'),[W('Guadalajara','Guadalajara'),W('Mexico City','Ciudad de México'),W('Monterrey','Monterrey'),W('Cancún','Cancún')],1],
-  [W('How many continents are there?','¿Cuántos continentes hay (en el modelo de 7)?'),[W('5','5'),W('6','6'),W('7','7'),W('8','8')],2],
-  [W('The Amazon River is mostly in which country?','¿En qué país está la mayor parte del río Amazonas?'),[W('Brazil','Brasil'),W('Peru','Perú'),W('Colombia','Colombia'),W('Argentina','Argentina')],0],
-  [W('What is the capital of Australia?','¿Cuál es la capital de Australia?'),[W('Sydney','Sídney'),W('Melbourne','Melbourne'),W('Canberra','Canberra'),W('Perth','Perth')],2]]},
+  [W('What is the capital of Canada?','¿Cuál es la capital de Canadá?'),[W('Toronto','Toronto'),W('Vancouver','Vancouver'),W('Ottawa','Ottawa'),W('Montreal','Montreal')],2],
+  [W('What is the capital of Australia?','¿Cuál es la capital de Australia?'),[W('Sydney','Sídney'),W('Melbourne','Melbourne'),W('Canberra','Canberra'),W('Perth','Perth')],2],
+  [W('Which country has the most natural lakes?','¿Qué país tiene más lagos naturales?'),[W('Russia','Rusia'),W('United States','Estados Unidos'),W('Canada','Canadá'),W('Finland','Finlandia')],2],
+  [W('Which is the smallest country in the world?','¿Cuál es el país más pequeño del mundo?'),[W('Monaco','Mónaco'),W('Vatican City','Ciudad del Vaticano'),W('San Marino','San Marino'),W('Liechtenstein','Liechtenstein')],1],
+  [W('Counting its territories, which country has the most time zones?','Contando sus territorios, ¿qué país tiene más husos horarios?'),[W('Russia','Rusia'),W('United States','Estados Unidos'),W('France','Francia'),W('China','China')],2]]},
  {n:W('Science','Ciencia'),q:[
-  [W('Which planet do we live on?','¿En qué planeta vivimos?'),[W('Mars','Marte'),W('Earth','Tierra'),W('Venus','Venus'),W('Jupiter','Júpiter')],1],
-  [W('Water freezes at how many degrees Celsius?','¿A cuántos grados Celsius se congela el agua?'),[W('0','0'),W('10','10'),W('32','32'),W('100','100')],0],
-  [W('Which planet is known as the Red Planet?','¿Qué planeta es conocido como el planeta rojo?'),[W('Jupiter','Júpiter'),W('Saturn','Saturno'),W('Mars','Marte'),W('Mercury','Mercurio')],2],
-  [W('What gas do plants take in from the air?','¿Qué gas toman las plantas del aire?'),[W('Oxygen','Oxígeno'),W('Helium','Helio'),W('Nitrogen','Nitrógeno'),W('Carbon dioxide','Dióxido de carbono')],3],
-  [W('What is the chemical symbol for gold?','¿Cuál es el símbolo químico del oro?'),[W('Go','Go'),W('Gd','Gd'),W('Au','Au'),W('Ag','Ag')],2]]},
+  [W('What is the chemical symbol for gold?','¿Cuál es el símbolo químico del oro?'),[W('Go','Go'),W('Gd','Gd'),W('Au','Au'),W('Ag','Ag')],2],
+  [W('What is the hardest natural material?','¿Cuál es el material natural más duro?'),[W('Quartz','Cuarzo'),W('Diamond','Diamante'),W('Titanium','Titanio'),W('Granite','Granito')],1],
+  [W("Which gas makes up most of Earth's air?",'¿Qué gas forma la mayor parte del aire de la Tierra?'),[W('Oxygen','Oxígeno'),W('Carbon dioxide','Dióxido de carbono'),W('Nitrogen','Nitrógeno'),W('Argon','Argón')],2],
+  [W('About how fast does light travel?','¿Más o menos a qué velocidad viaja la luz?'),[W('30,000 km/s','30,000 km/s'),W('300,000 km/s','300,000 km/s'),W('3,000,000 km/s','3,000,000 km/s'),W('3,000 km/s','3,000 km/s')],1],
+  [W('How long does sunlight take to reach Earth, about?','¿Cuánto tarda la luz del Sol en llegar a la Tierra, más o menos?'),[W('8 seconds','8 segundos'),W('8 minutes','8 minutos'),W('8 hours','8 horas'),W('8 days','8 días')],1]]},
  {n:W('Sports','Deportes'),q:[
-  [W('How many players does a soccer team have on the field?','¿Cuántos jugadores tiene un equipo de fútbol en la cancha?'),[W('9','9'),W('10','10'),W('11','11'),W('12','12')],2],
-  [W('In which sport do you hit a home run?','¿En qué deporte se batea un jonrón?'),[W('Baseball','Béisbol'),W('Tennis','Tenis'),W('Golf','Golf'),W('Hockey','Hockey')],0],
-  [W('How many points is a touchdown worth?','¿Cuántos puntos vale un touchdown?'),[W('3','3'),W('6','6'),W('7','7'),W('2','2')],1],
-  [W('How often are the Summer Olympics held?','¿Cada cuánto se hacen los Juegos Olímpicos de verano?'),[W('Every 2 years','Cada 2 años'),W('Every 3 years','Cada 3 años'),W('Every 4 years','Cada 4 años'),W('Every 5 years','Cada 5 años')],2],
-  [W('How long is a marathon, about?','¿Cuánto mide un maratón, más o menos?'),[W('10 km','10 km'),W('21 km','21 km'),W('42 km','42 km'),W('50 km','50 km')],2]]},
+  [W('In tennis, what is a score of zero called?','En tenis, ¿cómo se le dice a cero puntos (en inglés)?'),[W('Nil','Nil'),W('Love','Love'),W('Zero','Zero'),W('Duck','Duck')],1],
+  [W('How long is a marathon, about?','¿Cuánto mide un maratón, más o menos?'),[W('21 km','21 km'),W('32 km','32 km'),W('42 km','42 km'),W('50 km','50 km')],2],
+  [W('How many players does a volleyball team have on the court?','¿Cuántos jugadores tiene un equipo de voleibol en la cancha?'),[W('5','5'),W('6','6'),W('7','7'),W('9','9')],1],
+  [W('Which country has won the most men\'s soccer World Cups?','¿Qué país ha ganado más Copas del Mundo de fútbol varonil?'),[W('Germany','Alemania'),W('Italy','Italia'),W('Brazil','Brasil'),W('Argentina','Argentina')],2],
+  [W('Which country won the first soccer World Cup, in 1930?','¿Qué país ganó la primera Copa del Mundo de fútbol, en 1930?'),[W('Brazil','Brasil'),W('Argentina','Argentina'),W('Uruguay','Uruguay'),W('Italy','Italia')],2]]},
  {n:W('The Human Body','El cuerpo humano'),q:[
-  [W('How many fingers are on one hand?','¿Cuántos dedos hay en una mano?'),[W('4','4'),W('5','5'),W('6','6'),W('10','10')],1],
-  [W('Which organ pumps blood?','¿Qué órgano bombea la sangre?'),[W('Lungs','Pulmones'),W('Brain','Cerebro'),W('Heart','Corazón'),W('Liver','Hígado')],2],
-  [W('What is the largest organ of the body?','¿Cuál es el órgano más grande del cuerpo?'),[W('Skin','Piel'),W('Liver','Hígado'),W('Brain','Cerebro'),W('Stomach','Estómago')],0],
-  [W('How many teeth does an adult usually have?','¿Cuántos dientes tiene normalmente un adulto?'),[W('20','20'),W('28','28'),W('32','32'),W('36','36')],2],
-  [W('Where is the smallest bone in the body?','¿Dónde está el hueso más pequeño del cuerpo?'),[W('Toe','Dedo del pie'),W('Ear','Oído'),W('Nose','Nariz'),W('Finger','Dedo de la mano')],1]]},
+  [W('Where is the smallest bone in the body?','¿Dónde está el hueso más pequeño del cuerpo?'),[W('Toe','Dedo del pie'),W('Ear','Oído'),W('Nose','Nariz'),W('Finger','Dedo de la mano')],1],
+  [W('Which organ makes insulin?','¿Qué órgano produce la insulina?'),[W('Liver','Hígado'),W('Kidney','Riñón'),W('Pancreas','Páncreas'),W('Spleen','Bazo')],2],
+  [W('What is the largest organ inside the body?','¿Cuál es el órgano interno más grande?'),[W('Lungs','Pulmones'),W('Liver','Hígado'),W('Brain','Cerebro'),W('Stomach','Estómago')],1],
+  [W('How many bones does an adult have?','¿Cuántos huesos tiene un adulto?'),[W('186','186'),W('206','206'),W('226','226'),W('256','256')],1],
+  [W('Which blood type can be given to almost anyone?','¿Qué tipo de sangre se puede donar a casi cualquiera?'),[W('AB positive','AB positivo'),W('A negative','A negativo'),W('O negative','O negativo'),W('B positive','B positivo')],2]]},
  {n:W('Numbers','Números'),q:[
-  [W('How many days are in a week?','¿Cuántos días tiene una semana?'),[W('5','5'),W('6','6'),W('7','7'),W('8','8')],2],
-  [W('How many minutes are in an hour?','¿Cuántos minutos tiene una hora?'),[W('30','30'),W('60','60'),W('90','90'),W('100','100')],1],
-  [W('What is 12 times 12?','¿Cuánto es 12 por 12?'),[W('124','124'),W('132','132'),W('144','144'),W('156','156')],2],
-  [W('How many sides does a hexagon have?','¿Cuántos lados tiene un hexágono?'),[W('5','5'),W('6','6'),W('7','7'),W('8','8')],1],
-  [W('How many days are in a leap year?','¿Cuántos días tiene un año bisiesto?'),[W('364','364'),W('365','365'),W('366','366'),W('367','367')],2]]},
+  [W('What is 15% of 200?','¿Cuánto es el 15% de 200?'),[W('20','20'),W('25','25'),W('30','30'),W('35','35')],2],
+  [W('What is the square root of 169?','¿Cuál es la raíz cuadrada de 169?'),[W('12','12'),W('13','13'),W('14','14'),W('16','16')],1],
+  [W('Which number is the Roman numeral L?','¿Qué número es el número romano L?'),[W('5','5'),W('50','50'),W('100','100'),W('500','500')],1],
+  [W('What is the smallest prime number?','¿Cuál es el número primo más pequeño?'),[W('0','0'),W('1','1'),W('2','2'),W('3','3')],2],
+  [W('How many seconds are in one day?','¿Cuántos segundos tiene un día?'),[W('36,000','36,000'),W('64,800','64,800'),W('86,400','86,400'),W('144,000','144,000')],2]]},
+ {n:W('History','Historia'),q:[
+  [W('Who painted the Mona Lisa?','¿Quién pintó la Mona Lisa?'),[W('Michelangelo','Miguel Ángel'),W('Raphael','Rafael'),W('Leonardo da Vinci','Leonardo da Vinci'),W('Donatello','Donatello')],2],
+  [W('Who was the first person to walk on the Moon?','¿Quién fue la primera persona en caminar en la Luna?'),[W('Buzz Aldrin','Buzz Aldrin'),W('Yuri Gagarin','Yuri Gagarin'),W('Neil Armstrong','Neil Armstrong'),W('John Glenn','John Glenn')],2],
+  [W('In what year did Columbus first reach the Americas?','¿En qué año llegó Colón por primera vez a América?'),[W('1492','1492'),W('1519','1519'),W('1607','1607'),W('1776','1776')],0],
+  [W('Which people built Machu Picchu?','¿Qué pueblo construyó Machu Picchu?'),[W('Aztecs','Aztecas'),W('Maya','Mayas'),W('Inca','Incas'),W('Olmecs','Olmecas')],2],
+  [W("In what year did Mexico's fight for independence begin?",'¿En qué año empezó la lucha por la independencia de México?'),[W('1776','1776'),W('1810','1810'),W('1821','1821'),W('1910','1910')],1]]},
 ];
 const ART=`<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="8" y="8" width="104" height="74" rx="8" fill="#2a1f6b"/>${[0,1,2,3].map(c=>[0,1,2].map(r=>`<rect x="${14+c*25}" y="${14+r*22}" width="22" height="18" rx="3" fill="${c===2&&r===1?'#2a1f6b':'#5b3cc4'}" stroke="#f4c542" stroke-width="1.5"/>${c===2&&r===1?'':`<text x="${25+c*25}" y="${27+r*22}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="9" font-weight="700" fill="#f4c542">${(r+1)*100}</text>`}`).join('')).join('')}<g transform="translate(94 70)"><circle r="13" fill="#e85d4a" stroke="#fff" stroke-width="3"/><text y="5" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#fff">?</text></g></svg>`;
 const both=x=>x[0]===x[1]?esc(x[0]):`${esc(x[0])}<small>${esc(x[1])}</small>`;
@@ -56,16 +62,19 @@ function create(ctx,roster,set){
   const ncat=+set.cats||4,ansSec=+set.time||12;
   const cats=shuffle(CATS).slice(0,ncat);
   const G={phase:'pick',picker:pick(roster),used:cats.map(()=>[false,false,false,false,false]),score:{},cur:null,
-    buzz:{},out:{},who:null,liveAt:0,closeAt:0,goAt:0,hold:0,after:null,last:null,seq:0};
+    buzz:{},out:{},early:{},who:null,liveAt:0,closeAt:0,goAt:0,hold:0,after:null,last:null,seq:0};
   roster.forEach(id=>G.score[id]=0);
   const left=()=>G.used.flat().filter(u=>!u).length;
   function later(ms,fn){G.hold=Date.now()+ms;G.after=fn}
-  function startPick(){G.phase='pick';G.cur=null;G.buzz={};G.out={};G.who=null;G.last=null;G.seq++;if(!left())return finish();ctx.timer(25)}
+  function startPick(){G.phase='pick';G.cur=null;G.buzz={};G.out={};G.early={};G.who=null;G.last=null;G.seq++;if(!left())return finish();ctx.timer(25)}
   function choose(c,r){
     if(G.phase!=='pick'||G.used[c][r])return;G.used[c][r]=true;const q=cats[c].q[r];
     G.cur={c,r,q:q[0],o:q[1],a:q[2],v:(r+1)*100};G.phase='read';G.goAt=Date.now()+3500;G.seq++;ctx.stop();SND.whoosh();
   }
-  function openBuzz(){G.phase='buzz';G.buzz={};G.closeAt=0;G.liveAt=Date.now();G.seq++;SND.ding()}
+  function openBuzz(){G.phase='buzz';G.buzz={};G.closeAt=0;G.liveAt=Date.now();G.seq++;SND.ding();if(!roster.some(x=>!G.out[x]))reveal()}
+  // buzzing before the buzzers open costs EARLY points and sits you out of this question (Guy's ask)
+  const EARLY=50;
+  function early(id){if(G.phase!=='read'||G.out[id])return;G.score[id]-=EARLY;G.out[id]=1;G.early[id]=1;G.seq++;SND.buzz();ctx.notice&&ctx.notice(t('{p} buzzed too early! −{n}',{p:name(id),n:EARLY}))}
   function reveal(){G.phase='show';G.seq++;ctx.stop();later(4000,startPick)}
   function answer(id,i){
     if(G.phase!=='answer'||id!==G.who||G.hold)return;ctx.stop();const ok=i===G.cur.a;
@@ -102,7 +111,7 @@ function create(ctx,roster,set){
         const opts=q.o.map((o,i)=>{const show=G.phase==='show'||(G.last&&G.last.ok);const cls=show&&i===q.a?'right':G.last&&G.last.i===i&&!G.last.ok?'wrong':'';
           return`<div class="qopt ${cls}"><b>${LET[i]}</b><span>${both(o)}</span></div>`}).join('');
         let msg='';
-        if(G.phase==='read')msg=t('Read it… the buzzers open in a moment.');
+        if(G.phase==='read')msg=t('Read it… the buzzers open in a moment. Buzz too early and lose {n}!',{n:EARLY})+(Object.keys(G.early).length?' '+Object.keys(G.early).map(id=>t('{p} buzzed too early! −{n}',{p:esc(name(id)),n:EARLY})).join(' '):'');
         else if(G.phase==='buzz')msg=Object.keys(G.out).length?t('Wrong! Anyone else? BUZZ!'):t('BUZZ NOW!');
         else if(G.phase==='answer')msg=G.last?(G.last.ok?t('{p} is right! +{v}',{p:esc(name(G.last.id)),v:q.v}):t('{p} is wrong. −{v}',{p:esc(name(G.last.id)),v:q.v})):t('{p} buzzed first ({s}s). Pick A, B, C or D on your phone.',{p:esc(name(G.who)),s:(G.buzz[G.who]/1000).toFixed(2)});
         else if(G.phase==='show')msg=G.last&&G.last.ok?t('{p} is right! +{v}',{p:esc(name(G.last.id)),v:q.v}):t('The answer was {a}.',{a:LET[q.a]});
@@ -123,6 +132,7 @@ function create(ctx,roster,set){
       else if(d.a==='buzz'){if(G.phase!=='buzz'||G.out[id]||G.buzz[id]!=null)return;
         G.buzz[id]=Math.max(80,Math.min(9000,+d.rt||9000));SND.pop();
         const can=roster.filter(x=>!G.out[x]).length;if(!G.closeAt)G.closeAt=Date.now()+1000;if(Object.keys(G.buzz).length>=can)G.closeAt=Date.now()}
+      else if(d.a==='early')early(id);
       else if(d.a==='ans')answer(id,d.i|0);
       else return;
       ctx.draw();ctx.push();
@@ -130,8 +140,8 @@ function create(ctx,roster,set){
     state(p){
       const me=p.id,q=G.cur;
       const base={sc:G.score[me],cats:cats.map(c=>c.n),used:G.used,picker:G.picker===me,pname:name(G.picker),bk:G.seq,
-        q:q?{q:q.q,o:q.o,v:q.v,cat:cats[q.c].n}:null,out:!!G.out[me],buzzed:G.buzz[me]!=null,who:name(G.who),mine:G.phase==='answer'&&G.who===me&&!G.hold,
-        last:G.last?{ok:G.last.ok,me:G.last.id===me}:null,a:G.phase==='show'||(G.last&&G.last.ok)?q.a:null};
+        q:q?{q:q.q,o:q.o,v:q.v,cat:cats[q.c].n}:null,out:!!G.out[me],early:G.early[me]?EARLY:0,buzzed:G.buzz[me]!=null,who:name(G.who),mine:G.phase==='answer'&&G.who===me&&!G.hold,
+        last:G.last?{ok:G.last.ok,me:G.last.id===me,i:G.last.i}:null,a:G.phase==='show'||(G.last&&G.last.ok)?q.a:null};
       if(G.phase==='end')return{...base,v:'end',k:'end',timed:false};
       return{...base,v:G.phase,k:G.phase+':'+G.seq,timed:(G.phase==='pick'&&base.picker)||base.mine};
     }
@@ -149,19 +159,22 @@ function draw(S,api,el){
     else body=`<h1 class="hmsg">${t('{p} is picking a question…',{p:esc(S.pname)})}</h1>`;
   }else if(S.q){
     const qc=`<div class="qcard sm"><small>${esc(pk(S.q.cat))} · ${S.q.v}</small><b>${esc(pk(S.q.q))}</b></div>`;
-    if(S.v==='read')body=`${qc}<h1 class="hmsg">${t('Get ready to buzz…')}</h1><button class="pbuzz" disabled>${t('BUZZ')}</button>`;
+    if(S.v==='read')body=S.early?`${qc}<h1 class="hmsg" style="color:#b33">${t('Too early! −{n} points. You sit out this question.',{n:S.early})}</h1><button class="pbuzz early" disabled>✕</button>`
+      :`${qc}<h1 class="hmsg">${t('Get ready to buzz… wait for green!')}</h1><button class="pbuzz" id="pearly">${t('WAIT')}</button>`;
     else if(S.v==='buzz'){
-      if(S.out)body=`${qc}<h1 class="hmsg">${t("You missed this one. Others can buzz.")}</h1>`;
+      if(S.early)body=`${qc}<h1 class="hmsg" style="color:#b33">${t('Too early! −{n} points. You sit out this question.',{n:S.early})}</h1>`;
+      else if(S.out)body=`${qc}<h1 class="hmsg">${t("You missed this one. Others can buzz.")}</h1>`;
       else body=`${qc}<button class="pbuzz ${S.buzzed?'':'live'}" id="pbuzz" ${S.buzzed?'disabled':''}>${S.buzzed?'✓':t('BUZZ')}</button>`;
     }else if(S.v==='answer'&&S.mine)body=`${qc}<h1 class="hmsg">${t('Pick your answer:')}</h1><div class="qopts sm">${S.q.o.map((o,i)=>`<button class="qopt" data-i="${i}"><b>${LET[i]}</b><span>${esc(pk(o))}</span></button>`).join('')}</div>`;
     else{
       const res=S.last&&S.last.me?(S.last.ok?`<h1 class="hmsg" style="color:#23742f">${t('Right!')}</h1>`:`<h1 class="hmsg" style="color:#b33">${t('Wrong!')}</h1>`):'';
-      body=`${qc}${res||`<h1 class="hmsg">${S.v==='answer'?t('{p} is answering…',{p:esc(S.who)}):''}</h1>`}<div class="qopts sm">${S.q.o.map((o,i)=>`<div class="qopt ${S.a===i?'right':''}"><b>${LET[i]}</b><span>${esc(pk(o))}</span></div>`).join('')}</div>`;
+      body=`${qc}${res||`<h1 class="hmsg">${S.v==='answer'?t('{p} is answering…',{p:esc(S.who)}):''}</h1>`}<div class="qopts sm">${S.q.o.map((o,i)=>`<div class="qopt ${S.a===i?'right':S.last&&S.last.me&&!S.last.ok&&S.last.i===i?'wrong':''}"><b>${LET[i]}</b><span>${esc(pk(o))}</span></div>`).join('')}</div>`;
     }
   }else if(S.v==='end')body=`<h1 class="hmsg">${t('Game over!')}</h1>`;
   el.innerHTML=head+body;
   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-c]').forEach(x=>x.disabled=true);api.send({a:'cell',c:+b.dataset.c,r:+b.dataset.r})});
   el.querySelectorAll('.qopt[data-i]').forEach(b=>b.onclick=()=>{el.querySelectorAll('.qopt[data-i]').forEach(x=>x.disabled=true);b.classList.add('chosen');api.send({a:'ans',i:+b.dataset.i})});
+  const pe=el.querySelector('#pearly');if(pe)pe.onpointerdown=e=>{e.preventDefault();if(pe.disabled)return;pe.disabled=true;pe.classList.add('early');pe.textContent='✕';api.send({a:'early'})};
   const bz=el.querySelector('#pbuzz');
   if(bz){const t0=performance.now();bz.onpointerdown=e=>{e.preventDefault();if(bz.disabled)return;bz.disabled=true;bz.textContent='✓';bz.classList.remove('live');api.send({a:'buzz',rt:Math.round(performance.now()-t0)})}}
 }
