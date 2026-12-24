@@ -27,7 +27,7 @@
   window.cancelAnimationFrame=id=>{const r=rmap.get(id);if(r!=null){rCAF(r);rmap.delete(id)}};
   let ES=false;try{ES=(localStorage.getItem('gn-lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en'))==='es'}catch(e){}
   const FONT='Calibri,Carlito,"Segoe UI",system-ui,sans-serif';
-  let send=null,veil=null,pbtn=null,cbtn=null,goBtn=null,isLead=TV;
+  let send=null,veil=null,pbtn=null,cbtn=null,hbtn=null,goBtn=null,isLead=TV;
   const setPause=on=>{on=!!on;if(on===PZ)return;
     if(on){pAt=Date.now();pAtP=performance.now();PZ=true}else{off=rDN()-pAt;offP=rPN()-pAtP;PZ=false}
     window.GN_PAUSED=PZ;
@@ -71,7 +71,8 @@
   const I=Math.random().toString(36).slice(2,8);
   if(ROOM.length===4)withHub(()=>{const h=GNHub.open(ROOM,m=>{if(!m)return;
       if(m.t==='pz'){const L=leadNow();if(L&&lk(m.by)===lk(L.ld)){setPause(m.on);send&&send()}} // only the party leader's phone can pause
-      else if(m.t==='lead'&&m.name){const L=leadNow();if(L&&lk(m.by)===lk(L.ld)&&L.nm.some(n=>lk(n)===lk(m.name)))makeLead(L.nm.find(n=>lk(n)===lk(m.name)))}});
+      else if(m.t==='lead'&&m.name){const L=leadNow();if(L&&lk(m.by)===lk(L.ld)&&L.nm.some(n=>lk(n)===lk(m.name)))makeLead(L.nm.find(n=>lk(n)===lk(m.name)))}
+      else if(m.t==='menu'){const L=leadNow();if(L&&L.ld&&lk(m.by)===lk(L.ld))location.href=`../?room=${ROOM}${loc}`}}); // leader's phone: back to the menu to pick the next game
     const say=()=>h.send({t:'at',g:here,i:I,p:PZ,...(leadNow()||{})});send=say;setTimeout(say,1500);setInterval(say,2000)});
   if(HUBJ.length===4){
     let tvI='',gone=false;
@@ -80,7 +81,7 @@
     withHub(()=>{const h=GNHub.open(HUBJ,m=>{if(!m||m.t!=='at'||!m.g||gone)return;
       if(m.g===here){if(m.i){if(tvI&&m.i!==tvI)reload();tvI=m.i}setPause(!!m.p);
         L=m.ld?{ld:m.ld,nm:m.nm||[]}:null;isLead=!!L&&lk(L.ld)===lk(myName());
-        if(cbtn)cbtn.style.display=isLead&&L.nm.length>1?'':'none';if(pbtn)pbtn.style.display=isLead?'':'none';
+        if(cbtn)cbtn.style.display=isLead&&L.nm.length>1?'':'none';if(pbtn)pbtn.style.display=isLead?'':'none';if(hbtn)hbtn.style.display=isLead?'':'none';
         if(veil&&goBtn){goBtn.style.display=isLead?'':'none';veil.lastChild.style.display=isLead?'none':''}return}
       gone=true;keepName();location.href=m.g==='menu'?`../?hub=${HUBJ}${loc}`:`../${encodeURIComponent(m.g)}/?join=${HUBJ}&hub=1${loc}`});
       send=o=>h.send(o);
@@ -90,10 +91,15 @@
         pbtn=document.createElement('button');pbtn.id='gn-pz';pbtn.textContent='⏸';pbtn.setAttribute('aria-label',ES?'Pausar el juego':'Pause the game');pbtn.style.cssText=st+';display:none';pbtn.onclick=()=>ask(!PZ);
         cbtn=document.createElement('button');cbtn.id='gn-lead';cbtn.textContent='👑';cbtn.setAttribute('aria-label',ES?'Pasar el liderazgo':'Hand off party leader');cbtn.style.cssText=st+';display:none';
         cbtn.onclick=()=>{if(pop){closePop();return}if(!L)return;const meN=myName();pickLead(L.nm.filter(n=>lk(n)!==lk(meN)),'',n=>send({t:'lead',name:n,by:meN}),cbtn)};
-        bar.append(pbtn,cbtn);document.body.appendChild(bar);
+        hbtn=document.createElement('button');hbtn.id='gn-home';hbtn.style.cssText=st+';display:none;width:auto;padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap';
+        const hIdle=ES?'← Juegos':'← Games';hbtn.textContent=hIdle;hbtn.setAttribute('aria-label',ES?'Volver al menú para elegir otro juego':'Back to the menu to pick another game');
+        let hArm=0;hbtn.onclick=()=>{if(Date.now()-hArm<3000){send&&send({t:'menu',by:myName()});hbtn.disabled=true;return}
+          hArm=Date.now();hbtn.textContent=ES?'¿Salir? Toca otra vez':'Leave? Tap again';hbtn.style.background='#d8473a';hbtn.style.color='#fff';
+          setTimeout(()=>{if(Date.now()-hArm>=3000){hbtn.textContent=hIdle;hbtn.style.background='rgba(255,255,255,.88)';hbtn.style.color=''}},3050)};
+        bar.append(hbtn,pbtn,cbtn);document.body.appendChild(bar);
         // on phones with a top bar, sit in a small row right under it so nothing is ever covered
         const FLOAT=bar.style.cssText,dock=()=>{const sp=[...document.querySelectorAll('.bar>.sp,.pbar>.sp')].find(e=>e.offsetParent);
-          if(sp){const top=sp.parentNode;if(bar.previousSibling!==top){top.after(bar);bar.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin:4px 0 8px;padding:0 4px';[pbtn,cbtn].forEach(b=>{b.style.width='44px';b.style.height='34px';b.style.fontSize='17px'})}}
+          if(sp){const top=sp.parentNode;if(bar.previousSibling!==top){top.after(bar);bar.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin:4px 0 8px;padding:0 4px';[pbtn,cbtn].forEach(b=>{b.style.width='44px';b.style.height='34px';b.style.fontSize='17px'});hbtn.style.height='34px'}}
           else{if(bar.parentNode!==document.body){document.body.appendChild(bar);bar.style.cssText=FLOAT;[pbtn,cbtn].forEach(b=>{b.style.width='44px';b.style.height='36px';b.style.fontSize='18px'})}
             bar.style.visibility=document.querySelector('dialog[open]')?'hidden':''}};
         dock();new MutationObserver(dock).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})};
@@ -123,7 +129,13 @@
   cbtn=document.createElement('button');cbtn.id='gn-lead';cbtn.textContent='👑';cbtn.title=ES?'Líder del grupo':'Party leader';cbtn.setAttribute('aria-label',cbtn.title);
   cbtn.style.cssText=calm+';margin-left:6px;cursor:pointer;font-size:18px';
   cbtn.onclick=()=>{if(pop){closePop();return}const L=leadNow();if(L)pickLead(L.nm,L.ld,makeLead,cbtn)};
-  const place=()=>{const h=document.querySelector('header');if(!h)return;if(h.firstChild!==a)h.insertBefore(a,h.firstChild);if(a.nextSibling!==pbtn)h.insertBefore(pbtn,a.nextSibling);
+  const de=document.documentElement,fsOK=!!(de.requestFullscreen||de.webkitRequestFullscreen);
+  const fbtn=document.createElement('button');fbtn.id='gn-fs';fbtn.textContent='⛶';fbtn.title=ES?'Pantalla completa':'Full screen';fbtn.setAttribute('aria-label',fbtn.title);
+  fbtn.style.cssText=calm+';margin-left:6px;cursor:pointer;font-size:18px';
+  fbtn.onclick=()=>{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(de.requestFullscreen||de.webkitRequestFullscreen).call(de)};
+  const hasOwnFS=h=>[...h.querySelectorAll('button')].some(b=>b!==fbtn&&/full ?screen|pantalla completa/i.test(b.textContent));
+  const place=()=>{const h=document.querySelector('header');if(!h)return;
+    if(fsOK&&!hasOwnFS(h)){if(fbtn.parentNode!==h)h.appendChild(fbtn)}else if(fbtn.parentNode)fbtn.remove();if(h.firstChild!==a)h.insertBefore(a,h.firstChild);if(a.nextSibling!==pbtn)h.insertBefore(pbtn,a.nextSibling);
     const want=!!window.GN_LEADS;if(want&&pbtn.nextSibling!==cbtn)h.insertBefore(cbtn,pbtn.nextSibling);else if(!want&&cbtn.parentNode)cbtn.remove()};
   const start=()=>{place();new MutationObserver(place).observe(document.body,{childList:true,subtree:true})};
   document.body?start():addEventListener('DOMContentLoaded',start);

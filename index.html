@@ -99,6 +99,17 @@ div.g.spin{transform:translateY(-3px) scale(1.03);border-color:var(--g);box-shad
 #rnd .row a,#rnd .row button{font:700 18px var(--f-ui);min-height:52px;padding:0 24px;border-radius:12px;cursor:pointer;display:inline-grid;place-items:center;text-decoration:none}
 #rnd .row a{background:var(--g);color:#fff;border:0}#rnd .row button{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 #ph{max-width:460px}
+.fsb{font:700 15px var(--f-ui);min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+#pick{display:flex;flex-direction:column;gap:10px;text-align:left}#pick:empty{display:none}
+#pick h2{margin:6px 0 0;font-size:22px}
+#pick .pkt{display:flex;gap:8px;flex-wrap:wrap}#pick .pkt button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font:700 15px var(--f-ui);color:var(--ink);cursor:pointer}
+#pick .pkt button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+#plist{display:flex;flex-direction:column;gap:8px}
+#plist button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-height:62px;padding:6px 10px;border-radius:14px;border:1px solid var(--line);border-left:6px solid var(--g);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+#plist .art{flex:none;width:58px}#plist .art svg{width:58px;height:auto;display:block}
+#plist b{display:block;font-size:18px}#plist small{display:block;color:var(--ink-3);font-size:13px}
+#psheet{display:flex;flex-direction:column;gap:10px;text-align:center}#psheet .art{display:flex;justify-content:center}#psheet .art svg{height:110px;width:auto}#psheet .ghost{text-align:center}#psheet h2{margin:0;font-size:28px}#psheet p{margin:0;color:var(--ink-2)}
+#psheet .go{font:800 20px var(--f-ui);min-height:60px;border:0;border-radius:14px;background:var(--g);color:#fff;cursor:pointer}
 #ph .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
 #ph input{font:600 20px var(--f-ui);min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:0 14px;width:100%}
 #ph button.pri{font:700 18px var(--f-ui);min-height:54px;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
@@ -109,6 +120,7 @@ div.g.spin{transform:translateY(-3px) scale(1.03);border-color:var(--g);box-shad
 </head>
 <body>
 <header><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="10" fill="var(--accent)"/><circle cx="16" cy="16" r="4" fill="#fff"/><circle cx="32" cy="32" r="4" fill="#fff"/><circle cx="32" cy="16" r="4" fill="#fff"/><circle cx="16" cy="32" r="4" fill="#fff"/><circle cx="24" cy="24" r="4" fill="#f4c542"/></svg>Game Night</div><span class="sp"></span>
+<button type="button" id="fsb" class="fsb" hidden>⛶ <span></span></button>
 <label style="font-size:14px;color:var(--ink-3)"><span data-t="lang"></span> <select id="lang"><option value="en">English</option><option value="es">Español</option></select></label>
 <label style="font-size:14px;color:var(--ink-3)"><span data-t="theme"></span> <select id="theme"><option value="" data-t="auto"></option><option value="th-light" data-t="light"></option><option value="th-dark" data-t="dark"></option></select></label></header>
 <main id="tv">
@@ -334,14 +346,14 @@ const TX={
   s1:'1. Open this on the TV',s1d:'This page opens a room for tonight.',s2:'2. Scan once',s2d:'Friends scan the QR code and type a name.',s3:'3. Pick any game',s3d:'Phones follow the TV into each game and back. No new codes.',
   foot:'Phones and the TV talk through a free public relay. Messages are encrypted with a key made from the room code, and nothing is stored. Play chips only, never real money.',
   play:'Play',howb:'How to play',howt:'How to play',close:'Close',players:'players',like:'similar to',
-  rnd:'Pick for us',rndt:'Tonight\'s pick',rndagain:'Pick again',rndfit:'Fits the {n} people in the room.',rndnone:'No game in this list fits {n} people. Picked from all of them instead.',hrnd:'Picks a random game from the list you are looking at. If phones have joined, it only picks games that fit that many people.',all:'All',party:'Party',casino:'Casino',cards:'Cards',anytype:'Any type',plabel:'How many playing?',pany:'Any number',proom:'Everyone here: {n}',nomatch:'No games match. Try another type or clear the search.',search:'Search games, like Codenames or UNO',ty_guessing:'Guessing',ty_drawing:'Drawing',ty_bluffing:'Bluffing',ty_word:'Word',ty_trivia:'Trivia',ty_team:'Team',ty_action:'Action',ty_luck:'Luck',ty_social:'Voting',scan:'Scan to join',orcode:'or open the link and enter',here:'In the room',nobody:'Nobody yet. Scan the code with a phone.',phjoin:'Joining from this device? Tap here',what:'What does this do?',hlang:'Switches the menu and every game between English and Spanish.',htheme:'Changes the colors. Auto follows your device.',hscan:'Point a phone camera at the code to join the room. Phones join once and then follow the TV into every game.',hqr:'Make the QR code smaller or bigger, or fill the screen with it so phones across the room can scan it.',hhere:'Everyone whose phone has joined the room. They will jump into whatever game you pick.',hfilter:'Show only some kinds of games. Party: talking and drawing games. Casino: play-chip table games. Cards: card games. The second row filters by type, like guessing or drawing.',hplay:'Opens the game on the TV. Phones in the room follow automatically.',hhow:'Shows the rules before you play.',hjoin:'Use this if you are joining from a phone, not the TV.',qrsize:'QR size',qrfull:'Full screen',
+  rnd:'Pick for us',rndt:'Tonight\'s pick',rndagain:'Pick again',rndfit:'Fits the {n} people in the room.',rndnone:'No game in this list fits {n} people. Picked from all of them instead.',hrnd:'Picks a random game from the list you are looking at. If phones have joined, it only picks games that fit that many people.',all:'All',party:'Party',casino:'Casino',cards:'Cards',anytype:'Any type',plabel:'How many playing?',pany:'Any number',proom:'Everyone here: {n}',nomatch:'No games match. Try another type or clear the search.',search:'Search games, like Codenames or UNO',ty_guessing:'Guessing',ty_drawing:'Drawing',ty_bluffing:'Bluffing',ty_word:'Word',ty_trivia:'Trivia',ty_team:'Team',ty_action:'Action',ty_luck:'Luck',ty_social:'Voting',scan:'Scan to join',orcode:'or open the link and enter',here:'In the room',nobody:'Nobody yet. Scan the code with a phone.',phjoin:'Joining from this device? Tap here',what:'What does this do?',hlang:'Switches the menu and every game between English and Spanish.',htheme:'Changes the colors. Auto follows your device.',hscan:'Point a phone camera at the code to join the room. Phones join once and then follow the TV into every game.',hqr:'Make the QR code smaller or bigger, or fill the screen with it so phones across the room can scan it.',hhere:'Everyone whose phone has joined the room. They will jump into whatever game you pick.',hfilter:'Show only some kinds of games. Party: talking and drawing games. Casino: play-chip table games. Cards: card games. The second row filters by type, like guessing or drawing.',hplay:'Opens the game on the TV. Phones in the room follow automatically.',hhow:'Shows the rules before you play.',hjoin:'Use this if you are joining from a phone, not the TV.',qrsize:'QR size',qrfull:'Full screen',fs:'Full screen',fsx:'Exit full screen',pk:'Pick a game for the TV',pkfit:'Only games for {n} players',pkall:'Show all games',pkplay:'▶ Play on the TV',pkhow:'How to play',pkback:'Back to the list',pkrnd:'🎲 Pick for us',pksent:'Opening on the TV…',pkfind:'Search games',pknone:'No games match.',
   join:'Join the room',code:'Room code',name:'Your name',go:'Join',needcode:'Enter the 4-letter code from the TV.',needname:'Enter your name.',
   youin:"You're in, {n}!",wait:'Waiting for the TV to pick a game',inroom:'{n} in the room',rename:'Change name or code',watch:'Keep this page open. Your phone will jump into each game the TV picks.',going:'Heading to the game…',leadtip:'Tap a name to make them the party leader (👑). The leader starts games and changes settings from their phone.',youlead:"You're the party leader 👑",leadis:'Party leader: {n} 👑',handoff:'Hand it to:'},
  es:{lang:'Idioma',theme:'Tema',auto:'Automático',light:'Claro',dark:'Oscuro',pick:'Elige un juego',lead:'Juegos de fiesta para la tele y los teléfonos. Abre esta página en la computadora conectada a la tele. Todos se unen a la sala una vez desde su teléfono y juegan a todo desde ahí. Sin apps ni cuentas.',
   s1:'1. Ábrelo en la tele',s1d:'Esta página abre una sala para esta noche.',s2:'2. Escanea una vez',s2d:'Tus amigos escanean el código QR y escriben su nombre.',s3:'3. Elige cualquier juego',s3d:'Los teléfonos siguen a la tele a cada juego y de vuelta. Sin códigos nuevos.',
   foot:'Los teléfonos y la tele se comunican por un servicio público y gratuito. Los mensajes van cifrados con una clave creada a partir del código de la sala y no se guarda nada. Solo fichas de juego, nunca dinero real.',
   play:'Jugar',howb:'Cómo se juega',howt:'Cómo se juega',close:'Cerrar',players:'jugadores',like:'parecido a',
-  rnd:'Elige por nosotros',rndt:'El juego de esta noche',rndagain:'Elegir otro',rndfit:'Sirve para las {n} personas de la sala.',rndnone:'Ningún juego de esta lista sirve para {n} personas. Se eligió entre todos.',hrnd:'Elige un juego al azar de la lista que estás viendo. Si ya se unieron teléfonos, solo elige juegos para esa cantidad de personas.',all:'Todos',party:'Fiesta',casino:'Casino',cards:'Cartas',anytype:'Cualquier tipo',plabel:'¿Cuántos juegan?',pany:'Cualquier número',proom:'Todos aquí: {n}',nomatch:'Ningún juego coincide. Prueba otro tipo o borra la búsqueda.',search:'Busca juegos, como Codenames o UNO',ty_guessing:'Adivinar',ty_drawing:'Dibujar',ty_bluffing:'Engañar',ty_word:'Palabras',ty_trivia:'Trivia',ty_team:'En equipo',ty_action:'Acción',ty_luck:'Suerte',ty_social:'Votar',scan:'Escanea para unirte',orcode:'o abre el enlace y escribe',here:'En la sala',nobody:'Nadie todavía. Escanea el código con un teléfono.',phjoin:'¿Te unes desde este dispositivo? Toca aquí',what:'¿Qué hace esto?',hlang:'Cambia el menú y todos los juegos entre inglés y español.',htheme:'Cambia los colores. Automático sigue a tu dispositivo.',hscan:'Apunta la cámara de un teléfono al código para unirte a la sala. Los teléfonos se unen una vez y siguen a la tele a cada juego.',hqr:'Haz el código QR más pequeño o más grande, o que llene la pantalla para que lo escaneen desde lejos.',hhere:'Todos los teléfonos que se unieron a la sala. Entrarán en el juego que elijas.',hfilter:'Muestra solo algunos tipos de juego. Fiesta: juegos de hablar y dibujar. Casino: juegos de mesa con fichas. Cartas: juegos de cartas. La segunda fila filtra por tipo, como adivinar o dibujar.',hplay:'Abre el juego en la tele. Los teléfonos de la sala lo siguen solos.',hhow:'Muestra las reglas antes de jugar.',hjoin:'Úsalo si te unes desde un teléfono, no desde la tele.',qrsize:'Tamaño QR',qrfull:'Pantalla completa',
+  rnd:'Elige por nosotros',rndt:'El juego de esta noche',rndagain:'Elegir otro',rndfit:'Sirve para las {n} personas de la sala.',rndnone:'Ningún juego de esta lista sirve para {n} personas. Se eligió entre todos.',hrnd:'Elige un juego al azar de la lista que estás viendo. Si ya se unieron teléfonos, solo elige juegos para esa cantidad de personas.',all:'Todos',party:'Fiesta',casino:'Casino',cards:'Cartas',anytype:'Cualquier tipo',plabel:'¿Cuántos juegan?',pany:'Cualquier número',proom:'Todos aquí: {n}',nomatch:'Ningún juego coincide. Prueba otro tipo o borra la búsqueda.',search:'Busca juegos, como Codenames o UNO',ty_guessing:'Adivinar',ty_drawing:'Dibujar',ty_bluffing:'Engañar',ty_word:'Palabras',ty_trivia:'Trivia',ty_team:'En equipo',ty_action:'Acción',ty_luck:'Suerte',ty_social:'Votar',scan:'Escanea para unirte',orcode:'o abre el enlace y escribe',here:'En la sala',nobody:'Nadie todavía. Escanea el código con un teléfono.',phjoin:'¿Te unes desde este dispositivo? Toca aquí',what:'¿Qué hace esto?',hlang:'Cambia el menú y todos los juegos entre inglés y español.',htheme:'Cambia los colores. Automático sigue a tu dispositivo.',hscan:'Apunta la cámara de un teléfono al código para unirte a la sala. Los teléfonos se unen una vez y siguen a la tele a cada juego.',hqr:'Haz el código QR más pequeño o más grande, o que llene la pantalla para que lo escaneen desde lejos.',hhere:'Todos los teléfonos que se unieron a la sala. Entrarán en el juego que elijas.',hfilter:'Muestra solo algunos tipos de juego. Fiesta: juegos de hablar y dibujar. Casino: juegos de mesa con fichas. Cartas: juegos de cartas. La segunda fila filtra por tipo, como adivinar o dibujar.',hplay:'Abre el juego en la tele. Los teléfonos de la sala lo siguen solos.',hhow:'Muestra las reglas antes de jugar.',hjoin:'Úsalo si te unes desde un teléfono, no desde la tele.',qrsize:'Tamaño QR',qrfull:'Pantalla completa',fs:'Pantalla completa',fsx:'Salir de pantalla completa',pk:'Elige un juego para la tele',pkfit:'Solo juegos para {n} jugadores',pkall:'Ver todos los juegos',pkplay:'▶ Jugar en la tele',pkhow:'Cómo se juega',pkback:'Volver a la lista',pkrnd:'🎲 Elige por nosotros',pksent:'Abriendo en la tele…',pkfind:'Buscar juegos',pknone:'Ningún juego coincide.',
   join:'Únete a la sala',code:'Código de sala',name:'Tu nombre',go:'Unirme',needcode:'Escribe el código de 4 letras de la tele.',needname:'Escribe tu nombre.',
   youin:'¡Ya estás dentro, {n}!',wait:'Esperando a que la tele elija un juego',inroom:'{n} en la sala',rename:'Cambiar nombre o código',watch:'Deja esta página abierta. Tu teléfono entrará solo en cada juego que elija la tele.',going:'Entrando al juego…',leadtip:'Toca un nombre para hacerlo líder del grupo (👑). El líder empieza los juegos y cambia los ajustes desde su teléfono.',youlead:'Eres el líder del grupo 👑',leadis:'Líder del grupo: {n} 👑',handoff:'Pásalo a:'}};
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -386,7 +398,8 @@ function tvRoom(){
   if(CODE.length!==4){const A='BCDFGHJKLMNPQRSTVWXZ';CODE=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
     const u=new URL(location.href);u.searchParams.set('room',CODE);history.replaceState(null,'',u)}
   hub=GNHub.open(CODE,m=>{if(m&&m.t==='hi'&&m.pid){people[String(m.pid).slice(0,40)]={name:String(m.name||'?').slice(0,16),seen:Date.now()};if(!storedLead())setLead(people[String(m.pid).slice(0,40)].name);else drawPeople()}
-    else if(m&&m.t==='lead'&&m.name&&lk(m.by)===lk(leadName())){const n=names().find(x=>lk(x)===lk(m.name));if(n)setLead(n)}});
+    else if(m&&m.t==='lead'&&m.name&&lk(m.by)===lk(leadName())){const n=names().find(x=>lk(x)===lk(m.name));if(n)setLead(n)}
+    else if(m&&m.t==='pick'&&leadName()&&lk(m.by)===lk(leadName())){const g=GAMES.find(x=>x.href===m.h);if(g)location.href=gameHref(g)}});
   say=()=>hub.send({t:'at',g:'menu',n:Object.keys(people).length,tn:window.GNNight&&GNNight.brief&&GNNight.brief(),ld:leadName(),nm:names()});say();setInterval(say,2000);
   setInterval(()=>{const now=Date.now();let ch=false;for(const k in people)if(now-people[k].seen>9000){delete people[k];ch=true}if(ch)drawPeople()},3000);
   const url=joinURL();
@@ -407,6 +420,7 @@ function wireSearch(){const gq=$('gq');gq.oninput=()=>{QUERY=gq.value;render()};
 function render(){
   const t=TX[LANG];document.documentElement.lang=LANG;document.title=LANG==='es'?'Game Night · Noche de juegos':'Game Night';
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
+  if($('fsb').lbl)$('fsb').lbl();
   $('lang').value=LANG;$('howx').textContent=t.close;
   if(PHONE){phone();return}
   const cats=['all','party','casino','cards'];
@@ -446,7 +460,7 @@ function phone(){
     return}
   el.innerHTML=`<div class="card" style="text-align:center"><h1>${esc(tx('youin',{n:name}))}</h1>
     <div class="code" style="font-size:40px">${PCODE}</div><p style="font-size:19px;margin:0" class="${leaving?'':'dots'}">${leaving?tx('going'):tx('wait')}</p>
-    <p class="muted" id="cnt">${count?tx('inroom',{n:count}):''}</p><div id="ldbox"></div><p class="muted small">${tx('watch')}</p>
+    <p class="muted" id="cnt">${count?tx('inroom',{n:count}):''}</p><div id="ldbox"></div><div id="pick"></div><p class="muted small">${tx('watch')}</p>
     <button class="ghost" id="ren">${tx('rename')}</button></div>`;
   $('ren').onclick=()=>{err=' ';phone();err=''};
 }
@@ -456,11 +470,32 @@ function drawLead(ld,nm){const box=$('ldbox');if(!box)return;const me=lk(ld)===l
   const others=nm.filter(n=>lk(n)!==lk(myName()));
   box.innerHTML=me?`<p style="font-size:19px;margin:6px 0 0"><b>${esc(tx('youlead'))}</b></p>${others.length?`<p class="muted small" style="margin:6px 0 0">${esc(tx('handoff'))}</p><div class="leadrow">${others.map(n=>`<button type="button" data-hand="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}`
     :`<p class="muted" style="margin:6px 0 0">${esc(tx('leadis',{n:ld}))}</p>`;
-  box.querySelectorAll('[data-hand]').forEach(b=>b.onclick=()=>{phub&&phub.send({t:'lead',name:b.dataset.hand,by:myName()});box.querySelectorAll('button').forEach(x=>x.disabled=true)})}
+  box.querySelectorAll('[data-hand]').forEach(b=>b.onclick=()=>{phub&&phub.send({t:'lead',name:b.dataset.hand,by:myName()});box.querySelectorAll('button').forEach(x=>x.disabled=true)});
+  drawPicker(me)}
+/* Party leader's phone picks the game (Guy 2026-12-24): browse the menu here, the TV opens it */
+let PK={q:'',fit:true,sel:null};
+function drawPicker(me){const el=$('pick');if(!el)return;if(!me||leaving){el.innerHTML='';return}
+  if(!el.innerHTML){el.innerHTML=`<h2>${esc(tx('pk'))}</h2><input id="pq" type="search" placeholder="${esc(tx('pkfind'))}" value="${esc(PK.q)}" autocomplete="off">
+    <div class="pkt"><button type="button" id="pfit"></button><button type="button" id="prnd">${esc(tx('pkrnd'))}</button></div><div id="plist"></div>`;
+    $('pq').oninput=e=>{PK.q=e.target.value;PK.sel=null;drawPList()};
+    $('pfit').onclick=()=>{PK.fit=!PK.fit;PK.sel=null;drawPList()};
+    $('prnd').onclick=()=>{const l=pList();if(l.length){PK.sel=l[Math.floor(Math.random()*l.length)].href;drawPList()}}}
+  drawPList()}
+function pList(){const q=fold(PK.q),n=count;return GAMES.filter(g=>(!PK.fit||fitsN(g,n))&&(!q||words(q,g.name+' '+(g.like||''))||words(q,g.tag.en+' '+g.tag.es)))}
+function drawPList(){const box=$('plist');if(!box)return;const f=$('pfit');
+  f.textContent=PK.fit&&count?tx('pkfit',{n:count}):tx('pkall');f.setAttribute('aria-pressed',PK.fit&&!!count);
+  const g=PK.sel&&GAMES.find(x=>x.href===PK.sel);
+  if(g){box.innerHTML=`<div id="psheet" style="--g:${g.c}"><div class="art">${g.art}</div><h2>${esc(g.name)}</h2>${g.like?`<p class="small">${esc(tx('like'))} ${esc(g.like)}</p>`:''}<p>${esc(g.tag[LANG])}</p><p class="small">${g.min}–${g.max} ${esc(tx('players'))}</p>
+      <button type="button" class="go" id="pgo">${esc(tx('pkplay'))}</button><button type="button" class="ghost" id="phow">${esc(tx('pkhow'))}</button><button type="button" class="ghost" id="pbk">${esc(tx('pkback'))}</button></div>`;
+    $('pgo').onclick=()=>{phub&&phub.send({t:'pick',h:g.href,by:myName()});$('pgo').disabled=true;$('pgo').textContent=tx('pksent')};
+    $('phow').onclick=()=>showHow(g.how);$('pbk').onclick=()=>{PK.sel=null;drawPList()};return}
+  const l=pList();
+  box.innerHTML=l.length?l.map(g=>`<button type="button" data-pk="${esc(g.href)}" style="--g:${g.c}"><span class="art">${g.art}</span><span><b>${esc(g.name)}</b><small>${g.like?esc(tx('like'))+' '+esc(g.like)+' · ':''}${g.min}–${g.max} ${esc(tx('players'))}</small></span></button>`).join(''):`<p class="muted">${esc(tx('pknone'))}</p>`;
+  box.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{PK.sel=b.dataset.pk;drawPList();$('pick').scrollIntoView({block:'start',behavior:'smooth'})})}
 function startPhone(){
   phone();if(phub||PCODE.length!==4||!myName())return;
   phub=GNHub.open(PCODE,m=>{if(!m||m.t!=='at')return;
-    if(m.g==='menu'){window.GNNight&&GNNight.phone&&GNNight.phone(m.tn);if(m.n!==count){count=m.n;const c=$('cnt');if(c)c.textContent=count?tx('inroom',{n:count}):''}drawLead(m.ld||'',m.nm||[]);return}
+    if(m.g==='menu'){window.GNNight&&GNNight.phone&&GNNight.phone(m.tn);if(m.n!==count){count=m.n;const c=$('cnt');if(c)c.textContent=count?tx('inroom',{n:count}):'';if(!PK.sel)drawPList()}drawLead(m.ld||'',m.nm||[]);return}
     if(leaving)return;leaving=true;phone();location.href=`${encodeURIComponent(m.g)}/?join=${PCODE}&hub=1${LOC}${LOC?`&pid=${encodeURIComponent(pid)}&name=${encodeURIComponent(myName())}`:''}`});
   const hi=()=>phub&&phub.send({t:'hi',pid,name:myName()});hi();setInterval(hi,2500);
 }
@@ -493,6 +528,10 @@ $('howx').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target==
 $('lang').onchange=e=>{LANG=e.target.value;put('gn-lang',LANG);render()};
 const th=$('theme');const t0=get('gn-theme')||'';document.documentElement.className=t0;th.value=t0;th.onchange=()=>{document.documentElement.className=th.value;put('gn-theme',th.value)};
 wireSearch();
+(()=>{const b=$('fsb'),d=document,de=d.documentElement;if(PHONE||!(de.requestFullscreen||de.webkitRequestFullscreen))return;b.hidden=false;
+  const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement);const lbl=()=>{b.querySelector('span').textContent=tx(on()?'fsx':'fs')};
+  b.onclick=()=>{if(on())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(de.requestFullscreen||de.webkitRequestFullscreen).call(de)};
+  d.addEventListener('fullscreenchange',lbl);d.addEventListener('webkitfullscreenchange',lbl);b.lbl=lbl;lbl()})();
 if(PHONE){$('tv').hidden=true;$('ph').hidden=false;render();startPhone()}else{tvRoom();render()}
 if(location.hash.startsWith('#how-'))showHow(location.hash.slice(5));
 </script>
