@@ -68,18 +68,39 @@ const PLACES=[
  PL('Taco stand','Puesto de tacos',[['Taquero','Taquero'],['Customer','Cliente'],['Salsa maker','El de las salsas'],['Cashier','Cajero'],['Hungry student','Estudiante con hambre'],['Late-night customer','Cliente de madrugada']]),
  PL('Church festival','Kermés',[['Organizer','Organizador'],['Food seller','Vendedor de comida'],['Game booth worker','Encargado de un juego'],['Kid','Niño'],['Musician','Músico'],['Grandma','Abuela']]),
 ];
+
+// Mole Hunt: Categories (Guy 2026-12-24): everyone knows a secret person or thing; the Mole only knows the category
+const I=(en,es)=>({en,es:es||en});
+const CATS=[
+ {en:'Athletes',es:'Deportistas',items:[I('Lionel Messi'),I('Cristiano Ronaldo'),I('LeBron James'),I('Michael Jordan'),I('Serena Williams'),I('Usain Bolt'),I('Tom Brady'),I('Simone Biles'),I('Tiger Woods'),I('Roger Federer'),I('Rafael Nadal'),I('Shohei Ohtani'),I('Kylian Mbappé'),I('Neymar'),I('Muhammad Ali'),I('Stephen Curry'),I('Michael Phelps'),I('Pelé'),I('Diego Maradona'),I('Canelo Álvarez'),I('Lewis Hamilton'),I('Kobe Bryant'),I('Babe Ruth'),I('Fernando Valenzuela')]},
+ {en:'Sports',es:'Deportes',items:[I('Soccer','Fútbol'),I('Basketball','Básquetbol'),I('Baseball','Béisbol'),I('American football','Fútbol americano'),I('Tennis','Tenis'),I('Golf'),I('Boxing','Box'),I('Swimming','Natación'),I('Volleyball','Voleibol'),I('Ice hockey','Hockey sobre hielo'),I('Surfing','Surf'),I('Skateboarding','Patineta'),I('Bowling','Boliche'),I('Cycling','Ciclismo'),I('Wrestling','Lucha libre'),I('Gymnastics','Gimnasia'),I('Skiing','Esquí'),I('Karate'),I('Ping-pong'),I('Rugby'),I('Archery','Tiro con arco'),I('Car racing','Carreras de autos'),I('Horse racing','Carreras de caballos'),I('Rock climbing','Escalada')]},
+ {en:'Characters',es:'Personajes',items:[I('Mickey Mouse'),I('SpongeBob','Bob Esponja'),I('Mario'),I('Pikachu'),I('Batman'),I('Spider-Man','El Hombre Araña'),I('Superman'),I('Harry Potter'),I('Shrek'),I('Homer Simpson'),I('Darth Vader'),I('Elsa'),I('Buzz Lightyear'),I('Woody'),I('Scooby-Doo'),I('Bugs Bunny'),I('Sonic'),I('Winnie the Pooh','Winnie Pooh'),I('Iron Man'),I('Wonder Woman','La Mujer Maravilla'),I('Goku'),I('Dora the Explorer','Dora la Exploradora'),I('Peppa Pig'),I('Barbie')]},
+ {en:'Singers',es:'Cantantes',items:[I('Bad Bunny'),I('Taylor Swift'),I('Shakira'),I('Michael Jackson'),I('Elvis Presley'),I('Beyoncé'),I('Selena'),I('Vicente Fernández'),I('Luis Miguel'),I('Drake'),I('Rihanna'),I('Ed Sheeran'),I('Madonna'),I('Eminem'),I('Lady Gaga'),I('Bruno Mars'),I('Juan Gabriel'),I('Karol G'),I('Peso Pluma'),I('Daddy Yankee'),I('Freddie Mercury'),I('Adele'),I('Justin Bieber'),I('Billie Eilish')]},
+ {en:'Animals',es:'Animales',items:[I('Lion','León'),I('Elephant','Elefante'),I('Giraffe','Jirafa'),I('Penguin','Pingüino'),I('Shark','Tiburón'),I('Dolphin','Delfín'),I('Monkey','Mono'),I('Snake','Serpiente'),I('Eagle','Águila'),I('Kangaroo','Canguro'),I('Panda'),I('Horse','Caballo'),I('Cow','Vaca'),I('Chicken','Gallina'),I('Owl','Búho'),I('Frog','Rana'),I('Bear','Oso'),I('Zebra','Cebra'),I('Octopus','Pulpo'),I('Turtle','Tortuga'),I('Bat','Murciélago'),I('Camel','Camello'),I('Crocodile','Cocodrilo'),I('Butterfly','Mariposa')]},
+ {en:'Foods',es:'Comidas',items:[I('Pizza'),I('Tacos'),I('Sushi'),I('Hamburger','Hamburguesa'),I('Hot dog'),I('Ice cream','Helado'),I('Pozole'),I('Tamales'),I('Spaghetti','Espagueti'),I('Pancakes','Hot cakes'),I('Burrito'),I('Fried chicken','Pollo frito'),I('Salad','Ensalada'),I('Popcorn','Palomitas'),I('Donut','Dona'),I('Enchiladas'),I('Ramen'),I('Churros'),I('Guacamole'),I('Cereal'),I('French fries','Papas fritas'),I('Quesadilla'),I('Cheesecake','Pay de queso'),I('Birthday cake','Pastel de cumpleaños')]},
+ {en:'Countries',es:'Países',items:[I('Mexico','México'),I('United States','Estados Unidos'),I('Brazil','Brasil'),I('Japan','Japón'),I('Italy','Italia'),I('France','Francia'),I('Spain','España'),I('China'),I('Canada','Canadá'),I('Argentina'),I('Egypt','Egipto'),I('India'),I('Australia'),I('Germany','Alemania'),I('England','Inglaterra'),I('Russia','Rusia'),I('Colombia'),I('Peru','Perú'),I('South Korea','Corea del Sur'),I('Cuba'),I('Greece','Grecia'),I('Kenya','Kenia'),I('Ireland','Irlanda'),I('Jamaica')]},
+ {en:'Famous places',es:'Lugares famosos',items:[I('Eiffel Tower','Torre Eiffel'),I('Statue of Liberty','Estatua de la Libertad'),I('Great Wall of China','Gran Muralla China'),I('Pyramids of Giza','Pirámides de Guiza'),I('Chichén Itzá'),I('Grand Canyon','Gran Cañón'),I('Niagara Falls','Cataratas del Niágara'),I('Mount Everest','Monte Everest'),I('Machu Picchu'),I('Colosseum','Coliseo'),I('Big Ben'),I('Golden Gate Bridge','Puente Golden Gate'),I('Disneyland'),I('Hollywood sign','Letrero de Hollywood'),I('Times Square'),I('Taj Mahal'),I('Christ the Redeemer','Cristo Redentor'),I('Leaning Tower of Pisa','Torre de Pisa'),I('Sydney Opera House','Ópera de Sídney'),I('Mount Rushmore','Monte Rushmore'),I('Las Vegas Strip','Las Vegas'),I('White House','Casa Blanca'),I('Stonehenge'),I('Angel of Independence','Ángel de la Independencia')]},
+ {en:'Jobs',es:'Oficios',items:[I('Doctor'),I('Teacher','Maestro'),I('Firefighter','Bombero'),I('Police officer','Policía'),I('Chef'),I('Pilot','Piloto'),I('Astronaut','Astronauta'),I('Farmer','Granjero'),I('Dentist','Dentista'),I('Mechanic','Mecánico'),I('Plumber','Plomero'),I('Nurse','Enfermero'),I('Lawyer','Abogado'),I('Barber','Peluquero'),I('Mail carrier','Cartero'),I('Singer','Cantante'),I('Actor'),I('Vet','Veterinario'),I('Lifeguard','Salvavidas'),I('Clown','Payaso'),I('Taxi driver','Taxista'),I('Baker','Panadero'),I('Scientist','Científico'),I('Photographer','Fotógrafo')]},
+ {en:'Things at home',es:'Cosas de la casa',items:[I('Fridge','Refrigerador'),I('Sofa','Sillón'),I('TV','Tele'),I('Bed','Cama'),I('Toilet','Escusado'),I('Microwave','Microondas'),I('Washing machine','Lavadora'),I('Lamp','Lámpara'),I('Mirror','Espejo'),I('Toothbrush','Cepillo de dientes'),I('Pillow','Almohada'),I('Broom','Escoba'),I('Oven','Horno'),I('Shower','Regadera'),I('Clock','Reloj'),I('Fan','Ventilador'),I('Remote control','Control remoto'),I('Trash can','Bote de basura'),I('Blender','Licuadora'),I('Door','Puerta'),I('Window','Ventana'),I('Stairs','Escaleras'),I('Bathtub','Tina'),I('Vacuum cleaner','Aspiradora')]},
+];
+const ART_CAT=`<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="8" y="10" width="46" height="34" rx="6" fill="#2f7d46"/><text x="31" y="33" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" font-weight="700" fill="#fff">⚽</text><rect x="62" y="10" width="46" height="34" rx="6" fill="#e8a23a"/><text x="85" y="33" text-anchor="middle" font-size="18">🍕</text><rect x="8" y="50" width="46" height="34" rx="6" fill="#2f7fd8"/><text x="31" y="73" text-anchor="middle" font-size="18">🎤</text><rect x="62" y="50" width="46" height="34" rx="6" fill="#11201c"/><text x="85" y="75" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="24" font-weight="700" fill="#f4c542">?</text></svg>`;
 const ART=`<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 78c10-26 30-34 52-34s42 8 52 34z" fill="#7a5a3a"/><ellipse cx="60" cy="46" rx="26" ry="24" fill="#5b4636"/><circle cx="50" cy="42" r="8" fill="#fff"/><circle cx="70" cy="42" r="8" fill="#fff"/><circle cx="50" cy="42" r="3" fill="#111"/><circle cx="70" cy="42" r="3" fill="#111"/><path d="M42 42h-6M84 42h-6M58 42h4" stroke="#111" stroke-width="2.5"/><ellipse cx="60" cy="54" rx="6" ry="4" fill="#e0559a"/><path d="M30 26c10-14 50-14 60 0z" fill="#2f7d46"/><rect x="26" y="24" width="68" height="6" rx="3" fill="#24603a"/></svg>`;
 
-function create(ctx,roster,set){
+function create(ctx,roster,set,CAT){
   const G={round:0,rounds:set.rounds,score:{},phase:'brief',used:new Set()};
   roster.forEach(id=>G.score[id]=0);
   const P=ctx.P,ids=()=>roster.filter(id=>P(id)),on=id=>P(id)&&P(id).connected,name=id=>P(id)?P(id).name:'?';
   function newRound(){
     G.round++;G.phase='brief';G.ready=new Set();G.called=new Set();G.acc=null;G.votes={};G.result=null;G.prev=null;G.target=null;G.answered=false;
-    let i;do{i=Math.floor(Math.random()*PLACES.length)}while(G.used.has(i)&&G.used.size<PLACES.length);G.used.add(i);G.place=PLACES[i];
+    const ps=ids();G.mole=pick(ps);G.roles={};
+    if(CAT){const pool=set.cat&&set.cat!=='any'?CATS.filter(c=>c.en===set.cat):CATS;
+      let c;do{c=pick(pool)}while(pool.length>1&&c===G.cat);G.cat=c;
+      do{G.place=pick(c.items)}while(G.used.has(G.place.en)&&c.items.some(x=>!G.used.has(x.en)));G.used.add(G.place.en);
+      G.pool=c.items.slice().sort((a,b)=>L(a).localeCompare(L(b)));ps.forEach(id=>G.roles[id]=null)}
+    else{let i;do{i=Math.floor(Math.random()*PLACES.length)}while(G.used.has(i)&&G.used.size<PLACES.length);G.used.add(i);G.place=PLACES[i];
     // each round shows 24 possible places (the real one hidden among them), so the list stays readable
     G.pool=shuffle([G.place,...shuffle(PLACES.filter(x=>x!==G.place)).slice(0,23)]).sort((a,b)=>L(a).localeCompare(L(b)));
-    const ps=ids();G.mole=pick(ps);const roles=shuffle(G.place.roles);G.roles={};ps.forEach((id,j)=>G.roles[id]=roles[j%roles.length]);
+    const roles=shuffle(G.place.roles);ps.forEach((id,j)=>G.roles[id]=roles[j%roles.length])}
     G.asker=pick(ps.filter(id=>id!==G.mole))||ps[0];
     ctx.timer(30);
   }
@@ -122,29 +143,29 @@ function create(ctx,roster,set){
   }
   const placesHTML=()=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;width:100%">${G.pool.map(p=>`<div class="card" style="padding:6px 10px;font-weight:700;font-size:15px;border-radius:10px">${esc(L(p))}</div>`).join('')}</div>`;
   const resText=()=>{const r=G.result,m=esc(name(G.mole));
-    const w=r.kind==='wrong'?esc(name(r.who)):r.kind==='guesswrong'?esc(L(PLACES.find(x=>x.en===r.who)||r.who)):'';
-    return t({caught:'Caught! {m} was the Mole.',wrong:'Wrong person! {w} was innocent. {m} was the Mole.',tie:'No agreement… {m} the Mole slips away!',guessright:'{m} the Mole worked out the place!',guesswrong:'{m} the Mole guessed “{w}”, and got it wrong!'}[r.kind],{m,w})};
+    const w=r.kind==='wrong'?esc(name(r.who)):r.kind==='guesswrong'?esc(L(G.pool.find(x=>x.en===r.who)||r.who)):'';
+    return t({caught:'Caught! {m} was the Mole.',wrong:'Wrong person! {w} was innocent. {m} was the Mole.',tie:'No agreement… {m} the Mole slips away!',guessright:CAT?'{m} the Mole worked out the secret!':'{m} the Mole worked out the place!',guesswrong:'{m} the Mole guessed “{w}”, and got it wrong!'}[r.kind],{m,w})};
   return{
     start(){newRound()},
     render(){
       const head=`<div class="topline"><span class="pill" style="font-size:18px">${t('Round {a} of {b}',{a:G.round,b:G.rounds})}</span><span class="sp"></span>${G.phase==='res'?'':ctx.clock()}</div>`;
-      if(G.phase==='brief')return`${head}<div class="stage"><h1>${t('Check your phone, secretly')}</h1><h2>${t('Everyone knows the place and their role… except the Mole.')}</h2>${ART.replace('<svg','<svg style="width:240px"')}
+      if(G.phase==='brief')return`${head}<div class="stage"><h1>${t('Check your phone, secretly')}</h1><h2>${CAT?t('Everyone knows the secret ({c})… except the Mole.',{c:L(G.cat).toLowerCase()}):t('Everyone knows the place and their role… except the Mole.')}</h2>${ART.replace('<svg','<svg style="width:240px"')}
         <div class="chips" style="justify-content:center">${ids().map(id=>ctx.chip(P(id),G.ready.has(id)?'done':'')).join('')}</div></div>`;
       if(G.phase==='play'){
         const a=G.asker,tg=G.target;
         return`${head}<div class="stage" style="gap:16px">
           <h1 style="font-size:clamp(34px,4vw,70px)">${tg?t('{a} is questioning {b}',{a:`<span style="color:${P(a)?.color}">${esc(name(a))}</span>`,b:`<span style="color:${P(tg)?.color}">${esc(name(tg))}</span>`}):t('{a}, pick someone to question',{a:`<span style="color:${P(a)?.color}">${esc(name(a))}</span>`})}</h1>
-          <h2>${t('Ask about the place without giving it away. Anyone can call a vote from their phone.')}</h2>
+          <h2>${t(CAT?'Ask about the secret without giving it away. Anyone can call a vote from their phone.':'Ask about the place without giving it away. Anyone can call a vote from their phone.')}</h2>
           <div class="chips" style="justify-content:center">${ids().map(id=>ctx.chip(P(id),id===a||id===tg?'turn':'',G.called.has(id)?` <em>${t('accused')}</em>`:'')).join('')}</div>
-          <h2 style="margin-top:8px">${t('Possible places')}</h2>${placesHTML()}</div>`}
+          <h2 style="margin-top:8px">${CAT?t('Category: {c}',{c:esc(L(G.cat))}):t('Possible places')}</h2>${placesHTML()}</div>`}
       if(G.phase==='defend')return`${head}<div class="stage"><div class="banner pop">${t('{a} accuses {b}!',{a:esc(name(G.acc.by)),b:esc(name(G.acc.sus))})}</div><h1>${t('{p}, you have 1 minute to defend yourself',{p:esc(name(G.acc.sus))})}</h1><h2>${t('Everyone listen. The vote starts when time runs out.')}</h2></div>`;
       if(G.phase==='acc')return`${head}<div class="stage"><div class="banner pop">${t('{a} accuses {b}!',{a:esc(name(G.acc.by)),b:esc(name(G.acc.sus))})}</div><h1>${t('Is {p} the Mole?',{p:esc(name(G.acc.sus))})}</h1><h2>${t('Everyone else votes on their phone. A majority yes ends the round.')}</h2>
         <div class="chips" style="justify-content:center">${voters().map(id=>ctx.chip(P(id),G.votes[id]!==undefined?'done':'')).join('')}</div></div>`;
       if(G.phase==='final')return`${head}<div class="stage"><h1>${t("Time's up! Final vote")}</h1><h2>${t('Everyone picks who they think the Mole is. Most votes decides.')}</h2>
         <div class="chips" style="justify-content:center">${ids().map(id=>ctx.chip(P(id),G.votes[id]?'done':'')).join('')}</div></div>`;
       return`${head}<div class="stage" style="gap:16px"><div class="banner pop">${resText()}</div>
-        <h1>${t('The place was: {p}',{p:esc(L(G.place))})}</h1>
-        <div class="chips" style="justify-content:center">${ids().map(id=>ctx.chip(P(id),id===G.mole?'turn':'',` <em>${id===G.mole?t('Mole'):esc(L(G.roles[id]))} · ${G.score[id]}</em>`)).join('')}</div>
+        <h1>${t(CAT?'The secret was: {p}':'The place was: {p}',{p:esc(L(G.place))})}</h1>
+        <div class="chips" style="justify-content:center">${ids().map(id=>ctx.chip(P(id),id===G.mole?'turn':'',` <em>${id===G.mole?t('Mole')+' · ':G.roles[id]?esc(L(G.roles[id]))+' · ':''}${G.score[id]}</em>`)).join('')}</div>
         <button class="pri bigbtn" id="next">${t(G.round>=G.rounds?'See final scores':'Next round')}</button></div>`;
     },
     mounted(){const n=$('#next');if(n)n.onclick=next},
@@ -168,7 +189,7 @@ function create(ctx,roster,set){
     },
     state(p){
       const me=p.id,mole=me===G.mole;
-      const base={round:G.round,rounds:G.rounds,secret:mole?{mole:true}:{place:{en:G.place.en,es:G.place.es},role:G.roles[me]},places:mole?G.pool.map(x=>({en:x.en,es:x.es})):null};
+      const base={round:G.round,rounds:G.rounds,secret:mole?{mole:true,cat:CAT?{en:G.cat.en,es:G.cat.es}:null}:{place:{en:G.place.en,es:G.place.es},role:G.roles[me],cat:CAT?{en:G.cat.en,es:G.cat.es}:null},places:mole?G.pool.map(x=>({en:x.en,es:x.es})):null};
       const others=ids().filter(id=>id!==me).map(id=>({id,name:name(id),color:P(id).color}));
       if(G.phase==='brief')return{...base,v:'brief',k:G.round+(G.ready.has(me)?'r':'')};
       if(G.phase==='play'){const role=G.asker===me?(G.target?'asking':'ask'):G.target===me?'answer':'watch';
@@ -189,10 +210,10 @@ const voteIn=()=>`<div class="center"><h1>${t('Vote in')}</h1><p class="muted">$
 const phone={
   render(S,api,el){
     const s=S.secret;
-    const sec=`<div class="secret"><span class="cover">${t('Tap to show')}</span>${s.mole?`<small>${t('Your secret')}</small><b>${t("You're the Mole!")}</b><small>${t('Nobody told you where you are. Listen closely, blend in, and guess the place before you get caught.')}</small>`:`<small>${t('The place')}</small><b>${bi(s.place)}</b><small>${t('Your role:')} ${bi(s.role)}</small>`}<small style="opacity:.7">${t('Tap to hide')}</small></div>`;
-    const guessBtn=s.mole?`<button id="mg">${t('I know the place!')}</button>`:'';
+    const sec=`<div class="secret"><span class="cover">${t('Tap to show')}</span>${s.mole?`<small>${t('Your secret')}</small><b>${t("You're the Mole!")}</b><small>${s.cat?t('Nobody told you the secret. The category is {c}. Listen closely, blend in, and guess it before you get caught.',{c:bi(s.cat)}):t('Nobody told you where you are. Listen closely, blend in, and guess the place before you get caught.')}</small>`:`<small>${s.cat?t('The secret')+' · '+bi(s.cat):t('The place')}</small><b>${bi(s.place)}</b>${s.role?`<small>${t('Your role:')} ${bi(s.role)}</small>`:''}`}<small style="opacity:.7">${t('Tap to hide')}</small></div>`;
+    const guessBtn=s.mole?`<button id="mg">${t(s.cat?'I know it!':'I know the place!')}</button>`:'';
     if(S.v==='brief'){
-      el.innerHTML=`<h2>${t('Round {a} of {b}',{a:S.round,b:S.rounds})}</h2>${sec}<p class="muted" style="margin:0">${t(s.mole?'Act natural. Your questions and answers should sound like you belong.':'Ask and answer questions that prove you know the place, without making it obvious to the Mole.')}</p><div class="grow"></div>
+      el.innerHTML=`<h2>${t('Round {a} of {b}',{a:S.round,b:S.rounds})}</h2>${sec}<p class="muted" style="margin:0">${t(s.mole?'Act natural. Your questions and answers should sound like you belong.':(s.cat?'Ask and answer questions that prove you know the secret, without making it obvious to the Mole.':'Ask and answer questions that prove you know the place, without making it obvious to the Mole.'))}</p><div class="grow"></div>
         ${S.k.endsWith('r')?`<p class="muted" style="text-align:center">${t('Waiting for everyone…')}</p>`:`<button class="pri wide" id="ok">${t('Got it')}</button>`}`;
       const b=el.querySelector('#ok');if(b)b.onclick=()=>api.sure({a:'ready'});
     }else if(S.v==='play'){
@@ -218,12 +239,12 @@ const phone={
       el.innerHTML=`${sec}${S.voted?voteIn():`<h1 style="font-size:26px">${t("Who's the Mole?")}</h1><div class="list">${S.others.map(o=>`<button data-f="${o.id}"><i style="background:${o.color}"></i>${esc(o.name)}</button>`).join('')}</div>`}<div class="grow"></div>${guessBtn}`;
       el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-f]').forEach(x=>x.disabled=true);api.sure({a:'final',id:b.dataset.f})});
     }else if(S.v==='res'){
-      el.innerHTML=`<div class="center"><h1>${t(S.win?'Your side wins!':'Your side lost this one')}</h1><p class="muted" style="font-size:18px">${t('The place was {p}. The Mole was {m}.',{p:`<b style="color:var(--ink)">${bi(S.place)}</b>`,m:esc(S.mole)})}</p><div class="pill" style="font-size:22px">${t('{n} pts',{n:S.score})}</div>
+      el.innerHTML=`<div class="center"><h1>${t(S.win?'Your side wins!':'Your side lost this one')}</h1><p class="muted" style="font-size:18px">${t(S.secret.cat?'The secret was {p}. The Mole was {m}.':'The place was {p}. The Mole was {m}.',{p:`<b style="color:var(--ink)">${bi(S.place)}</b>`,m:esc(S.mole)})}</p><div class="pill" style="font-size:22px">${t('{n} pts',{n:S.score})}</div>
         ${S.me.vip?`<button class="pri wide" id="nx">${t(S.round>=S.rounds?'See final scores':'Next round')}</button>`:''}</div>`;
       const n=el.querySelector('#nx');if(n)n.onclick=()=>{n.disabled=true;api.send({a:'next'})};
     }
     const mg=el.querySelector('#mg');
-    if(mg)mg.onclick=()=>phone._list(el,t('Where are we?'),t('Careful: one guess only. Right wins you 3 points, wrong ends the round for the others.'),S.places.map(p=>[p.en,bi(p)]),place=>api.sure({a:'guess',place}),()=>phone.render(S,api,el));
+    if(mg)mg.onclick=()=>phone._list(el,t(S.secret.cat?'What is it?':'Where are we?'),t('Careful: one guess only. Right wins you 3 points, wrong ends the round for the others.'),S.places.map(p=>[p.en,bi(p)]),place=>api.sure({a:'guess',place}),()=>phone.render(S,api,el));
   },
   _list(el,title,sub,items,go,back){
     el.innerHTML=`<h1 style="font-size:26px">${title}</h1><p class="muted" style="margin:0">${sub}</p><button id="bk">${t('Back')}</button><div class="list">${items.map(([v,h])=>`<button data-v="${esc(v)}">${h}</button>`).join('')}</div>`;
@@ -237,5 +258,10 @@ registerGame({id:'mole',name:'Mole Hunt',tag:'Find the one who doesn\'t know whe
   how:['Everyone secretly learns the <b>place</b> and a role, except the <b>Mole</b>.','Take turns questioning each other out loud. Prove you know the place without saying it.','Accuse anyone at any time (once per round). The accused gets <b>1 minute to defend themselves</b>, then everyone votes. Or when the timer ends, everyone votes. The Mole wins by escaping, or by naming the place.'],
   settings:[{k:'rounds',label:'Rounds',opts:[[3,'3 rounds'],[5,'5 rounds']],def:3},{k:'mins',label:'Round length',opts:[[5,'5 min'],[7,'7 min'],[9,'9 min']],def:7}],
   howEs:['Todos descubren en secreto el <b>lugar</b> y un papel, menos el <b>Topo</b>.','Por turnos, háganse preguntas en voz alta. Demuestra que conoces el lugar sin decirlo.','Acusa a quien quieras en cualquier momento (una vez por ronda). El acusado tiene <b>1 minuto para defenderse</b> y luego todos votan. O al acabar el tiempo, todos votan. El Topo gana si escapa o si adivina el lugar.'],
-  create,phone});
+  create:(c,r,st)=>create(c,r,st,false),phone});
+registerGame({id:'molecat',name:'Mole Hunt: Categories',tag:'Everyone knows the secret athlete, character or thing… except the Mole.',players:[3,10],art:ART_CAT,
+  how:['Everyone sees the same <b>secret</b> on their phone (like an athlete, a cartoon character or a food), except the <b>Mole</b>, who only sees the <b>category</b>.','Take turns asking each other questions out loud about it. Prove you know it without saying it.','Accuse anyone at any time (once per round). The accused gets <b>1 minute to defend themselves</b>, then everyone votes. Or when the timer ends, everyone votes.','The Mole wins by escaping, or by naming the secret from the list on the TV.'],
+  howEs:['Todos ven el mismo <b>secreto</b> en su teléfono (un deportista, un personaje, una comida…), menos el <b>Topo</b>, que solo ve la <b>categoría</b>.','Por turnos, háganse preguntas en voz alta sobre eso. Demuestra que lo conoces sin decirlo.','Acusa a quien quieras en cualquier momento (una vez por ronda). El acusado tiene <b>1 minuto para defenderse</b> y luego todos votan. O al acabar el tiempo, todos votan.','El Topo gana si escapa o si adivina el secreto de la lista en la tele.'],
+  settings:[{k:'cat',label:'Category',opts:[['any','Mix them up'],...CATS.map(c=>[c.en,c.en])],def:'any'},{k:'rounds',label:'Rounds',opts:[[3,'3 rounds'],[5,'5 rounds']],def:3},{k:'mins',label:'Round length',opts:[[5,'5 min'],[7,'7 min'],[9,'9 min']],def:5}],
+  create:(c,r,st)=>create(c,r,st,true),phone});
 })();
