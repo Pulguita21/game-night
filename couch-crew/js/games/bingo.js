@@ -113,7 +113,7 @@ function makeGame(kind){
       const v=order.shift();G.calls.push(v);G.calledSet.add(v);
       if(auto)ids().forEach(id=>G.cards[id].forEach((c,k)=>c.forEach((x,i)=>{if(x===v&&i!==FREE)G.marks[id][k].add(i)})));
       SND.pop();
-      if(LOT){const c=DECK[v];say('',[[c[1].en,'en'],[c[1].es,'es']])}else say(BL[Math.floor((v-1)/15)]+', '+v);
+      if(LOT){const c=DECK[v],vm=set.voice||'both';say('',vm==='es'?[[c[1].es,'es']]:vm==='en'?[[c[1].en,'en']]:vm==='verse'?[[c[1].es,'es'],[c[2].es||L(c[2]),'es']]:[[c[1].en,'en'],[c[1].es,'es']])}else say(BL[Math.floor((v-1)/15)]+', '+v);
       G.nextAt=Date.now()+speed;
       if(!order.length)G.nextAt=0;
       ctx.draw();ctx.push();
@@ -253,7 +253,7 @@ function makeGame(kind){
     {k:'speed',label:'Time between calls',opts:[[5,'5 sec'],[8,'8 sec'],[12,'12 sec']],def:LOT?8:8},
     {k:'cards',label:LOT?'Boards per player':'Cards per player',opts:[[1,'1'],[2,'2']],def:1},
     {k:'auto',label:'Mark for me',help:'Yes: phones mark called squares by themselves, so nobody misses one. No: players tap to mark, like the real game.',opts:[['off','No'],['on','Yes']],def:'off'},
-    {k:'voice',label:'Caller voice',opts:[['on','Yes'],['off','No']],def:'on'},
+    LOT?{k:'voice',label:'Call out the card name',help:'The TV says each card out loud when it is called. Spanish + verse reads the name and its little rhyme, like a real lotería caller.',opts:[['both','English + Spanish'],['es','Spanish'],['en','English'],['verse','Spanish + verse'],['off','No']],def:'both'}:{k:'voice',label:'Caller voice',opts:[['on','Yes'],['off','No']],def:'on'},
     {k:'rounds',label:'Rounds',opts:[[1,'1 round'],[3,'3 rounds'],[5,'5 rounds']],def:3},
   ];
   // bots: mark everything that was called, claim as soon as they have it

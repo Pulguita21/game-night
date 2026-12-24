@@ -3,6 +3,7 @@
    Same encrypted relay as the games: messages are AES-GCM sealed with a key made from
    the room code, so the public relay only ever sees noise. */
 (()=>{
+const NOW=()=>(window.GN_NOW||Date.now)(); // real time, even while a game is paused
 const LOCAL=new URLSearchParams(location.search).get('local')==='1';
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const enc=new TextEncoder(),dec=new TextDecoder();
@@ -20,7 +21,7 @@ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(
       end(){closed=true;clearInterval(ping);try{ws.close()}catch(e){}},
       // after a phone sleeps the socket can look open but be dead: drop it and dial again
       kick(){if(closed||first)return;try{ws.close()}catch(e){}}};
-    let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>4000){hidAt=0;api.kick()}});
+    let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hidAt=NOW();else if(hidAt&&NOW()-hidAt>4000){hidAt=0;api.kick()}});
     const open=()=>{
       try{ws=new WebSocket(url,'mqtt')}catch(e){if(first){first=false;rej(e)}return}
       ws.binaryType='arraybuffer';buf=new Uint8Array(0);
@@ -57,7 +58,7 @@ async function room(code){
 }
 // open(code, onMsg) -> {send(obj)}. Uses both relays at once, so phones and TV always meet.
 function open(code,onMsg){
-  if(LOCAL){const bc=new BroadcastChannel('gn-hub-'+code);bc.onmessage=e=>onMsg(e.data);return{send:o=>bc.postMessage(JSON.parse(JSON.stringify(o)))}}
+  if(LOCAL){const bc=new BroadcastChannel('gn-hub-'+code);bc.onmessage=e=>onMsg(e.data);return{send:o=>bc.postMessage(JSON.parse(JSON.stringify(o))),kick(){}}}
   let R=null;const conns=[],seen=new Set(),queue=[];
   const send=async o=>{if(!R){queue.push(o);return}const m={...o,_n:Math.random().toString(36).slice(2,10)};const b=await R.seal(m);conns.forEach(c=>c.publish(R.topic,b))};
   (async()=>{R=await room(code);
@@ -66,7 +67,7 @@ function open(code,onMsg){
       catch(e){if(tries<20)setTimeout(()=>join(u,tries+1),3000)}}; // a relay that was down at first is tried again
     BROKERS.forEach(u=>join(u,0));
     queue.splice(0).forEach(send)})();
-  return{send};
+  return{send,kick:()=>conns.forEach(c=>c.kick())};
 }
 window.GNHub={open};
 })();

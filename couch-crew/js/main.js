@@ -159,7 +159,8 @@ function host(){
   function stateFor(p){
     const g=GAMES[H.gid];
     const base={t:'state',lang:LANG,theme:H.theme,me:{id:p.id,name:p.name,color:p.color,vip:!!p.vip},players:live().length,code:H.code,game:H.gid,focus:FOCUS};
-    if(H.phase==='lobby')return{...base,v:'lobby',k:H.gid,games:GAME_ORDER.map(id=>({id,name:GAMES[id].name,tag:GAMES[id].tag,min:GAMES[id].players[0],max:GAMES[id].players[1]}))};
+    if(H.phase==='lobby'){const sets=p.vip?(g.settings||[]).map(x=>({k:x.k,label:x.label,help:x.help||'',opts:x.opts,cur:setting(H.gid,x.k)})):[];
+      return{...base,v:'lobby',k:H.gid+(sets.length?'|'+sets.map(x=>x.cur).join(','):''),sets,games:GAME_ORDER.map(id=>({id,name:GAMES[id].name,tag:GAMES[id].tag,min:GAMES[id].players[0],max:GAMES[id].players[1]}))}}
     if(H.phase==='over'){const r=(H.over.rows||[]).find(x=>x.id===p.id);return{...base,v:'over',k:'',title:H.over.title,tv:H.over.v||null,mine:r?{score:r.score,sv:r.sv||null,win:!!r.win}:null}}
     if(!H.roster.includes(p.id))return{...base,v:'late',k:''};
     const st=inst.state(p)||{v:'wait',k:''};
@@ -202,6 +203,9 @@ function host(){
       if(d.t==='rename'){let n=String(d.name||'').trim().slice(0,16);if(!n)return;let base=n,k=2;while(H.players.some(x=>x!==p&&x.name.toLowerCase()===n.toLowerCase()))n=base.slice(0,13)+' '+k++;
         p.name=n;redraw();pushAll();return}
       if(d.t==='pick'&&p.vip)return pickGame(d.g);
+      // the party leader changes the game's settings from their phone (Guy 2026-12-24)
+      if(d.t==='set'&&p.vip&&H.phase==='lobby'){const sd=(GAMES[H.gid].settings||[]).find(x=>x.k===d.k);
+        if(sd&&sd.opts.some(o=>String(o[0])===String(d.v))){store.set('cc-set-'+H.gid+'-'+sd.k,String(d.v));viewLobby();pushAll()}return}
       if(d.t==='start'&&p.vip&&(H.phase==='lobby'||H.phase==='over'))return startGame();
       if(d.t==='lobby'&&p.vip&&H.phase==='over')return FOCUS?toMenu():toLobby();
       if(d.t==='react'){const now=Date.now();if(now-(p.lastR||0)<700)return;p.lastR=now;SND.pop();
@@ -225,6 +229,7 @@ function host(){
 /* ======================================================
    PHONE
    ====================================================== */
+const psets=S=>S.sets&&S.sets.length?`<div class="psets"><h3>${t('Game settings')}</h3>${S.sets.map(x=>`<label><span>${esc(t(x.label))}</span><select data-pset="${x.k}">${x.opts.map(([v,l])=>`<option value="${v}"${String(v)===String(x.cur)?' selected':''}>${esc(t(l))}</option>`).join('')}</select></label>`).join('')}</div>`:'';
 function phone(){
   // stop pinch / double-tap zoom and text selection while playing (iOS Safari ignores user-scalable=no)
   for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
@@ -303,14 +308,15 @@ function phone(){
       app.innerHTML=`<div class="ph">${bar()}<div class="center" style="justify-content:flex-start"><h1>${t("You're in!")}</h1>
         <div class="pill" id="cnt"></div>
         ${S.me.vip&&S.focus?`${GAMES[g.id].art.replace('<svg','<svg style="width:180px;height:auto"')}<p class="muted" style="font-size:18px;margin:0">${t('Next up:')} <b style="color:var(--ink)">${esc(g.name)}</b></p>
-          <button class="pri wide" id="go" style="background:var(--accent);border-color:var(--accent)">${t('Start {g}',{g:esc(g.name)})}</button>`
+          <button class="pri wide" id="go" style="background:var(--accent);border-color:var(--accent)">${t('Start {g}',{g:esc(g.name)})}</button>${psets(S)}`
         :S.me.vip?`<p class="muted" style="margin:0">${t("You're the host's helper. Pick a game:")}</p>
           <div class="pickgame">${S.games.map(x=>`<button data-pick="${x.id}" class="g-${x.id}" aria-pressed="${x.id===S.game}">${GAMES[x.id].art}<div><b>${esc(x.name)}</b><span>${t('{a}–{b} players',{a:x.min,b:x.max})} · ${esc(t(x.tag))}</span></div></button>`).join('')}</div>
-          <button class="pri wide" id="go" style="background:var(--accent);border-color:var(--accent)">${t('Start {g}',{g:esc(g.name)})}</button>`
+          <button class="pri wide" id="go" style="background:var(--accent);border-color:var(--accent)">${t('Start {g}',{g:esc(g.name)})}</button>${psets(S)}`
         :`<p class="muted" style="font-size:18px;margin:0">${t('Next up:')} <b style="color:var(--ink)">${esc(g.name)}</b></p><p class="muted" style="margin:0">${t('Waiting for the party leader (👑) to start.')}<br>${t('Tap your name at the top to change it.')}</p>${GAMES[g.id].art.replace('<svg','<svg style="width:180px;height:auto"')}`}
         </div></div>`;
       $$('[data-pick]').forEach(b=>b.onclick=()=>link.send({t:'pick',g:b.dataset.pick}));
       const go=$('#go');if(go)go.onclick=()=>link.send({t:'start'});
+      $$('[data-pset]').forEach(x=>x.onchange=()=>link.send({t:'set',k:x.dataset.pset,v:x.value}));
     }else if(v==='late'){
       app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1>${t('Game in progress')}</h1><p class="muted" style="font-size:18px">${t("You're in the room. You'll join in when this game ends. Watch the TV in the meantime!")}</p></div></div>`;
     }else if(v==='over'){

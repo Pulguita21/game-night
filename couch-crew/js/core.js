@@ -10,6 +10,7 @@ const IS_PHONE=Q.has('join')||Q.has('play');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const COLORS=['#e85d4a','#2f7fd8','#e8a23a','#3aa676','#9b59d0','#e0559a','#14a3a3','#7a5a3a','#5865f2','#c0392b','#6b8e23','#ff7f50'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const NOW=()=>(window.GN_NOW||Date.now)(); // real time, even while the game is paused
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -87,7 +88,7 @@ if(LOCAL){
       publish(t,payload){const tb=str(t);const body=new Uint8Array(tb.length+payload.length);body.set(tb);body.set(payload,tb.length);tx(pkt(0x30,body))},
       end(){closed=true;clearInterval(ping);try{ws.close()}catch(e){}},
       kick(){if(closed||first)return;try{ws.close()}catch(e){}}};
-    let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>4000){hidAt=0;api.kick()}});
+    let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hidAt=NOW();else if(hidAt&&NOW()-hidAt>4000){hidAt=0;api.kick()}});
     const open=()=>{
       try{ws=new WebSocket(url,'mqtt')}catch(e){if(first){first=false;rej(e)}return}
       ws.binaryType='arraybuffer';buf=new Uint8Array(0);
@@ -127,25 +128,25 @@ if(LOCAL){
       let l=links[cid];
       if(m.k==='bye'){if(l){delete links[cid];h.onClose(l)}return}
       if(!l){l=links[cid]=mk(cid);h.onConnect(l)}
-      l.seen=Date.now();
+      l.seen=NOW();
       if(m.k==='ping'){pong(cid);h.onPing&&h.onPing(l,m.d)}
       else if(m.k==='msg')h.onData(l,m.d);
     });
     c.subscribe(R.base+'/h');
-    setInterval(()=>{const now=Date.now();for(const cid in links){if(now-links[cid].seen>45000){const l=links[cid];delete links[cid];h.onClose(l)}}},3000);
+    setInterval(()=>{const now=NOW();for(const cid in links){if(now-links[cid].seen>45000){const l=links[cid];delete links[cid];h.onClose(l)}}},3000);
     return code;
   };
   T.connect=(code,h)=>{
     const me=uid();const fixed=Q.get('b');let order=fixed!==null&&BROKERS[+fixed]?[+fixed]:[0,1];
-    let c=null,R=null,heard=0,open=false,tries=0,bi=0,started=Date.now();
+    let c=null,R=null,heard=0,open=false,tries=0,bi=0,started=NOW();
     const send=async(k,d)=>{if(!c||!R)return;try{c.publish(R.base+'/h',await R.seal({f:me,k,d}))}catch(e){}};
     const go=async()=>{
       tries++;h.onStatus('server',tries);
       if(!R)try{R=await room(code)}catch(e){h.onStatus('error');return}
       try{c=await dial(BROKERS[order[bi%order.length]])}catch(e){bi++;setTimeout(go,1500);return}
-      started=Date.now();
+      started=NOW();
       c.on('message',async(t,buf)=>{let m;try{m=await R.open(buf)}catch(e){return}
-        heard=Date.now();
+        heard=NOW();
         if(!open){open=true;h.onStatus('open')}
         if(m.k==='msg')h.onData(m.d)});
       c.subscribe(R.base+'/p/'+me);
@@ -153,7 +154,7 @@ if(LOCAL){
     };
     setInterval(()=>{
       if(!c)return;send('ping',h.ping?h.ping():null);
-      const now=Date.now();
+      const now=NOW();
       if(open&&now-heard>12000){open=false;h.onStatus('lost',++tries)}
       // never heard the TV on this relay: try the other one
       if(!open&&!heard&&now-started>8000&&order.length>1){h.onStatus('nohost',tries);try{c.end()}catch(e){}c=null;bi++;tries++;go()}

@@ -60,7 +60,7 @@ function create(ctx,roster,set){
     if(G.r>=G.total)return finish();
     G.star=order[G.r%order.length];G.r++;
     if(!on(G.star)&&roster.some(on)){return next()}
-    G.q=deck[(di++)%deck.length];G.pick=null;G.guess={};G.phase='pick';G.seq++;ctx.timer(time+10);SND.whoosh();
+    if(di&&di%deck.length===0){const d2=shuffle(BANK);deck.splice(0,deck.length,...d2)}G.q=deck[(di++)%deck.length];G.pick=null;G.guess={};G.phase='pick';G.seq++;ctx.timer(time+10);SND.whoosh();
   }
   function toGuess(){G.phase='guess';G.seq++;ctx.timer(time);SND.pop()}
   function reveal(){
@@ -130,6 +130,6 @@ function bot(S){if(S.v==='pick'&&S.star)return{a:'pick',i:Math.floor(Math.random
 registerGame({id:'knowme',name:'Who Knows Me?',tag:'One player answers a question about themselves. Everyone else guesses what they said.',players:[3,12],art:ART,bot,
   how:['Each round one player is the <b>star</b> ⭐. The TV shows a question about them, like "Perfect Sunday?", with 4 answers in English and Spanish.','The star secretly picks their real answer on their phone.','Everyone else guesses what the star picked. Each right guess is <b>1 point</b> for the guesser and <b>1 point</b> for the star.','Everyone gets to be the star. Most points wins.'],
   howEs:['En cada ronda un jugador es la <b>estrella</b> ⭐. La tele muestra una pregunta sobre esa persona, como "¿Domingo perfecto?", con 4 respuestas en inglés y español.','La estrella elige en secreto su respuesta real en su teléfono.','Los demás adivinan qué eligió. Cada acierto da <b>1 punto</b> a quien adivinó y <b>1 punto</b> a la estrella.','Todos son la estrella por turnos. Gana quien tenga más puntos.'],
-  settings:[{k:'turns',label:'Turns as the star',opts:[[1,'1 each'],[2,'2 each']],def:1},{k:'time',label:'Time to guess',opts:[[15,'15 sec'],[25,'25 sec'],[40,'40 sec']],def:25}],
+  settings:[{k:'turns',label:'Turns as the star',opts:[1,2,3,4,5,6,7,8,9,10].map(n=>[n,n+' each']),def:1},{k:'time',label:'Time to guess',opts:[[15,'15 sec'],[25,'25 sec'],[40,'40 sec']],def:25}],
   create,phone});
 })();

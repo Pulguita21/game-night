@@ -599,3 +599,11 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .skdraw #hint{flex:1;font-size:13px;text-align:center}
 /* long names shorten with … instead of running under the pencil */
 .ph .bar .me #myname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Lotería: bigger already-called cards on the TV (Guy 2026-12-24) */
+.g-loteria .lgrid,.lgrid{grid-template-columns:1fr minmax(340px,42%)}
+.lmini{gap:8px;max-height:70vh}
+.lmini .lcard.mini{width:clamp(92px,8vw,128px)}.lmini .lcard.mini .le{font-size:clamp(42px,3.8vw,60px)}.lmini .lcard.mini .lt{font-size:clamp(11px,1vw,15px)}.lmini .lcard.mini .ln{font-size:11px}
+/* party leader's phone: game settings (Guy 2026-12-24) */
+.psets{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.psets h3{margin:0;font-size:17px}.psets label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;color:var(--ink-2)}
+.psets select{min-height:46px;font:600 17px var(--f-ui);border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:0 10px}

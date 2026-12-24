@@ -19,7 +19,7 @@
      Date.now, performance.now and animation frames are frozen, so clocks, countdowns and moving games stop
      and pick up where they left off. Network timers keep running, so nobody gets disconnected.
      window.GN_PAUSED is true while paused, for games that use setTimeout. ---- */
-  const rDN=Date.now.bind(Date),rPN=performance.now.bind(performance),rRAF=window.requestAnimationFrame.bind(window),rCAF=window.cancelAnimationFrame.bind(window);
+  const rDN=Date.now.bind(Date);window.GN_NOW=rDN;const rPN=performance.now.bind(performance),rRAF=window.requestAnimationFrame.bind(window),rCAF=window.cancelAnimationFrame.bind(window);
   let PZ=false,pAt=0,pAtP=0,off=0,offP=0;window.GN_PAUSED=false;
   Date.now=()=>PZ?pAt:rDN()-off;performance.now=()=>PZ?pAtP:rPN()-offP;
   let rid=0;const rmap=new Map();
@@ -27,7 +27,28 @@
   window.cancelAnimationFrame=id=>{const r=rmap.get(id);if(r!=null){rCAF(r);rmap.delete(id)}};
   let ES=false;try{ES=(localStorage.getItem('gn-lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en'))==='es'}catch(e){}
   const FONT='Calibri,Carlito,"Segoe UI",system-ui,sans-serif';
-  let send=null,veil=null,pbtn=null,cbtn=null,hbtn=null,goBtn=null,isLead=TV;
+  let pzBy='',hk=null,send=null,veil=null,pbtn=null,cbtn=null,hbtn=null,rbtn=null,rpan=null,goBtn=null,isLead=TV;
+  // leader's phone: a TV remote panel. Drag on the pad to scroll the TV; "Back to my game" returns to playing
+  const remote=on=>{if(!on){if(rpan){rpan.remove();rpan=null}return}if(rpan||!send)return;
+    rpan=document.createElement('div');rpan.id='gn-rpan';
+    rpan.style.cssText=`position:fixed;inset:0;z-index:99990;background:#11201c;color:#fff;display:flex;flex-direction:column;gap:12px;padding:16px;padding-top:max(16px,env(safe-area-inset-top));font:700 18px ${FONT}`;
+    const B=(txt,css)=>{const b=document.createElement('button');b.textContent=txt;b.style.cssText=`min-height:56px;border-radius:14px;border:0;background:#2b4a42;color:#fff;font:800 19px ${FONT};cursor:pointer;${css||''}`;return b};
+    const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;gap:10px';
+    const tl=document.createElement('div');tl.style.cssText='flex:1';tl.innerHTML=`📺 ${ES?'Controlando la tele':'Controlling the TV'}<div style="font:400 14px ${FONT};opacity:.75">${ES?'Desliza el dedo en el recuadro para mover la pantalla grande.':'Slide your finger on the pad to scroll the big screen.'}</div>`;
+    const back=B(ES?'📱 Mi juego':'📱 My game','background:#2f9e44;padding:0 16px');back.onclick=()=>remote(false);
+    top.append(tl,back);
+    const pad=document.createElement('div');pad.style.cssText='flex:1;min-height:200px;border-radius:18px;border:2px dashed #ffffff55;display:grid;place-items:center;text-align:center;font:700 20px '+FONT+';opacity:.9;touch-action:none;user-select:none;-webkit-user-select:none';
+    pad.textContent=ES?'↕ Desliza aquí':'↕ Slide here';
+    let y0=null,acc=0,tm=null;const flush=()=>{tm=null;if(Math.abs(acc)>=2){send({t:'scroll',dy:Math.round(acc*3),by:myName()});acc=0}};
+    pad.addEventListener('pointerdown',e=>{y0=e.clientY;try{pad.setPointerCapture(e.pointerId)}catch(_){}});
+    pad.addEventListener('pointermove',e=>{if(y0==null)return;e.preventDefault();acc+=y0-e.clientY;y0=e.clientY;if(!tm)tm=setTimeout(flush,90)});
+    const up=()=>{y0=null;flush()};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
+    pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+    const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+    const go=o=>()=>send({...o,t:'scroll',by:myName()});
+    const bu=B(ES?'▲ Arriba':'▲ Up'),bd=B(ES?'▼ Abajo':'▼ Down'),bt=B(ES?'⤒ Al inicio':'⤒ Top'),be=B(ES?'⤓ Al final':'⤓ Bottom');
+    bu.onclick=go({page:-1});bd.onclick=go({page:1});bt.onclick=go({to:'top'});be.onclick=go({to:'end'});
+    row.append(bu,bd,bt,be);rpan.append(top,pad,row);document.body.appendChild(rpan)};
   const setPause=on=>{on=!!on;if(on===PZ)return;
     if(on){pAt=Date.now();pAtP=performance.now();PZ=true}else{off=rDN()-pAt;offP=rPN()-pAtP;PZ=false}
     window.GN_PAUSED=PZ;
@@ -38,10 +59,12 @@
       go.style.cssText=`min-height:64px;padding:0 34px;border-radius:16px;border:0;background:#2f9e44;color:#fff;font:800 24px ${FONT};cursor:pointer`;
       go.onclick=()=>ask(false);veil.appendChild(go);goBtn=go;
       const nb=document.createElement('div');nb.id='gn-pznote';nb.style.cssText='opacity:.8;font-size:18px';nb.textContent=ES?'Solo el líder del grupo (👑) puede seguir.':'Only the party leader (👑) can resume.';veil.appendChild(nb)}
-    if(veil){goBtn.style.display=isLead?'':'none';veil.lastChild.style.display=isLead?'none':''}
+    if(veil){const cr=isLead||(!TV&&pzBy&&lk(myName())===pzBy);goBtn.style.display=cr?'':'none';veil.lastChild.style.display=cr?'none':''}
     if(veil){if(on)document.body.appendChild(veil);else veil.remove()}
     if(pbtn)pbtn.textContent=on?'▶':'⏸'};
-  const ask=on=>{if(TV){setPause(on);send&&send()}else if(isLead)send&&send({t:'pz',on:!!on,by:myName()})};
+  const ask=on=>{if(TV){if(!on)pzBy='';setPause(on);send&&send()}else if(isLead||(!on&&pzBy&&lk(myName())===pzBy)){const m={t:'pz',on:!!on,by:myName()};send&&send(m);
+    // if the TV didn't answer (the connection can go stale while paused on a phone), reconnect and try again
+    setTimeout(()=>{if(PZ!==!!on){hk&&hk();setTimeout(()=>{if(PZ!==!!on)send&&send(m)},2500)}},3000)}};
 
   /* ---- Party leader: the phone that can start games and change settings. The TV (or the leader's phone)
      can hand it to someone else. The choice is kept by name for this room, so it carries over between games.
@@ -67,24 +90,31 @@
     document.body.appendChild(pop)};
   document.addEventListener('click',e=>{if(pop&&!pop.contains(e.target)&&e.target!==cbtn)closePop()},true);
 
+  // the party leader's phone can scroll the TV (Guy 2026-12-24): scroll whatever part of the page actually scrolls
+  const scroller=()=>{const se=document.scrollingElement||document.documentElement;if(se.scrollHeight>se.clientHeight+20)return se;
+    let best=null,area=0;document.querySelectorAll('body *').forEach(e=>{if(e.scrollHeight<=e.clientHeight+20||!e.offsetParent)return;const o=getComputedStyle(e).overflowY;if(o!=='auto'&&o!=='scroll')return;const a=e.clientWidth*e.clientHeight;if(a>area){area=a;best=e}});return best||se};
+  const tvScroll=m=>{const el=scroller();const h=el===document.scrollingElement?innerHeight:el.clientHeight;
+    if(m.to==='top')el.scrollTo({top:0});else if(m.to==='end')el.scrollTo({top:el.scrollHeight});
+    else if(m.page)el.scrollBy({top:m.page*h*.8});else el.scrollBy({top:Math.max(-2000,Math.min(2000,+m.dy||0)),behavior:'auto'})};
   // i = this TV page's id: when the TV reopens the same game (play it again from the menu), phones reload into the new one
   const I=Math.random().toString(36).slice(2,8);
   if(ROOM.length===4)withHub(()=>{const h=GNHub.open(ROOM,m=>{if(!m)return;
-      if(m.t==='pz'){const L=leadNow();if(L&&lk(m.by)===lk(L.ld)){setPause(m.on);send&&send()}} // only the party leader's phone can pause
+      if(m.t==='pz'){const L=leadNow();const ok=(L&&lk(m.by)===lk(L.ld))||(!m.on&&PZ&&pzBy&&lk(m.by)===pzBy);if(ok){pzBy=m.on?lk(m.by):'';setPause(m.on);send&&send()}} // the leader pauses; the leader or whoever paused can resume
       else if(m.t==='lead'&&m.name){const L=leadNow();if(L&&lk(m.by)===lk(L.ld)&&L.nm.some(n=>lk(n)===lk(m.name)))makeLead(L.nm.find(n=>lk(n)===lk(m.name)))}
+      else if(m.t==='scroll'){const L=leadNow();if(L&&L.ld&&lk(m.by)===lk(L.ld))tvScroll(m)}
       else if(m.t==='menu'){const L=leadNow();if(L&&L.ld&&lk(m.by)===lk(L.ld))location.href=`../?room=${ROOM}${loc}`}}); // leader's phone: back to the menu to pick the next game
-    const say=()=>h.send({t:'at',g:here,i:I,p:PZ,...(leadNow()||{})});send=say;setTimeout(say,1500);setInterval(say,2000)});
+    const say=()=>h.send({t:'at',g:here,i:I,p:PZ,pb:pzBy,...(leadNow()||{})});send=say;setTimeout(say,1500);setInterval(say,2000)});
   if(HUBJ.length===4){
     let tvI='',gone=false;
     const reload=()=>{if(gone)return;gone=true;keepName();location.reload()};
     let L=null;
     withHub(()=>{const h=GNHub.open(HUBJ,m=>{if(!m||m.t!=='at'||!m.g||gone)return;
-      if(m.g===here){if(m.i){if(tvI&&m.i!==tvI)reload();tvI=m.i}setPause(!!m.p);
+      if(m.g===here){if(m.i){if(tvI&&m.i!==tvI)reload();tvI=m.i}pzBy=String(m.pb||'');setPause(!!m.p);
         L=m.ld?{ld:m.ld,nm:m.nm||[]}:null;isLead=!!L&&lk(L.ld)===lk(myName());
-        if(cbtn)cbtn.style.display=isLead&&L.nm.length>1?'':'none';if(pbtn)pbtn.style.display=isLead?'':'none';if(hbtn)hbtn.style.display=isLead?'':'none';
-        if(veil&&goBtn){goBtn.style.display=isLead?'':'none';veil.lastChild.style.display=isLead?'none':''}return}
+        if(cbtn)cbtn.style.display=isLead&&L.nm.length>1?'':'none';if(pbtn)pbtn.style.display=isLead?'':'none';if(hbtn)hbtn.style.display=isLead?'':'none';if(rbtn)rbtn.style.display=isLead?'':'none';if(!isLead&&rpan)remote(false);
+        if(veil&&goBtn){const cr=isLead||(pzBy&&lk(myName())===pzBy);goBtn.style.display=cr?'':'none';veil.lastChild.style.display=cr?'none':''}return}
       gone=true;keepName();location.href=m.g==='menu'?`../?hub=${HUBJ}${loc}`:`../${encodeURIComponent(m.g)}/?join=${HUBJ}&hub=1${loc}`});
-      send=o=>h.send(o);
+      send=o=>h.send(o);hk=()=>h.kick&&h.kick();
       const addBtn=()=>{if(pbtn||!document.body)return;
         const bar=document.createElement('div');bar.id='gn-ctl';bar.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:6px';
         const st='width:44px;height:36px;border-radius:12px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.88);font-size:18px;line-height:1;cursor:pointer;padding:0';
@@ -96,7 +126,9 @@
         let hArm=0;hbtn.onclick=()=>{if(Date.now()-hArm<3000){send&&send({t:'menu',by:myName()});hbtn.disabled=true;return}
           hArm=Date.now();hbtn.textContent=ES?'¿Salir? Toca otra vez':'Leave? Tap again';hbtn.style.background='#d8473a';hbtn.style.color='#fff';
           setTimeout(()=>{if(Date.now()-hArm>=3000){hbtn.textContent=hIdle;hbtn.style.background='rgba(255,255,255,.88)';hbtn.style.color=''}},3050)};
-        bar.append(hbtn,pbtn,cbtn);document.body.appendChild(bar);
+        rbtn=document.createElement('button');rbtn.id='gn-remote';rbtn.textContent='📺';rbtn.style.cssText=st+';display:none';rbtn.setAttribute('aria-label',ES?'Controlar la tele':'Control the TV');
+        rbtn.onclick=()=>remote(true);
+        bar.append(hbtn,pbtn,cbtn,rbtn);document.body.appendChild(bar);
         // on phones with a top bar, sit in a small row right under it so nothing is ever covered
         const FLOAT=bar.style.cssText,dock=()=>{const sp=[...document.querySelectorAll('.bar>.sp,.pbar>.sp')].find(e=>e.offsetParent);
           if(sp){const top=sp.parentNode;if(bar.previousSibling!==top){top.after(bar);bar.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin:4px 0 8px;padding:0 4px';[pbtn,cbtn].forEach(b=>{b.style.width='44px';b.style.height='34px';b.style.fontSize='17px'});hbtn.style.height='34px'}}
@@ -105,10 +137,17 @@
         dock();new MutationObserver(dock).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})};
       document.body?addBtn():addEventListener('DOMContentLoaded',addBtn)});
     // an iPhone that was locked or in another app for a while rejoins fresh when it comes back, no scanning
-    let hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hid=Date.now();else if(hid&&Date.now()-hid>25000)reload();else hid=0});
+    let hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hid=rDN();else if(hid&&rDN()-hid>25000)reload();else hid=0});
     addEventListener('pageshow',e=>{if(e.persisted)reload()});
   }
   if(!TV)return;
+  // a game opened from a phone has had no click on the TV yet, and browsers keep sound (and the lotería caller) off until one
+  try{if(navigator.userActivation&&!navigator.userActivation.hasBeenActive){const sn=document.createElement('button');sn.id='gn-snd';
+    sn.textContent=ES?'🔊 Haz clic aquí para activar el sonido':'🔊 Click here to turn on sound';
+    sn.style.cssText=`position:fixed;left:50%;top:78px;transform:translateX(-50%);z-index:99980;min-height:52px;padding:0 24px;border-radius:999px;border:0;background:#f4c542;color:#11201c;font:800 20px ${FONT};box-shadow:0 8px 30px rgba(0,0,0,.25);cursor:pointer`;
+    const done=()=>{sn.remove();removeEventListener('pointerdown',done,true);removeEventListener('keydown',done,true)};
+    addEventListener('pointerdown',done,true);addEventListener('keydown',done,true);
+    const put=()=>document.body.appendChild(sn);document.body?put():addEventListener('DOMContentLoaded',put)}}catch(e){}
   const nj=document.createElement('script');nj.src='../night.js';document.head.appendChild(nj); // tournament + scoreboard, TV only
   const a=document.createElement('a');
   a.href=ROOM.length===4?`../?room=${ROOM}${loc}`:'../';a.id='gn-back';a.setAttribute('aria-label','Back to the Game Night menu');
