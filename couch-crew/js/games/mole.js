@@ -157,7 +157,7 @@ function create(ctx,roster,set){
     msg(p,d){
       const me=p.id;
       if(d.a==='ready'&&G.phase==='brief'){G.ready.add(me);if(ids().filter(on).every(id=>G.ready.has(id)))startPlay();else{ctx.draw();ctx.pushOne(p)}}
-      else if(d.a==='ask'&&G.phase==='play'&&G.asker===me&&!G.target&&roster.includes(d.id)&&d.id!==me&&d.id!==G.prev){G.target=d.id;SND.pop();ctx.draw();ctx.push()}
+      else if(d.a==='ask'&&G.phase==='play'&&G.asker===me&&!G.target&&roster.includes(d.id)&&d.id!==me){G.target=d.id;SND.pop();ctx.draw();ctx.push()}
       else if(d.a==='answered'&&G.phase==='play'&&G.target===me){G.prev=G.asker;G.asker=me;G.target=null;SND.tick();ctx.draw();ctx.push()}
       else if(d.a==='accuse'&&G.phase==='play'&&!G.called.has(me)&&roster.includes(d.id)&&d.id!==me){G.called.add(me);accuse(me,d.id)}
       else if(d.a==='vote_now'&&G.phase==='defend'&&(me===G.acc.sus||p.vip))startAccVote();
@@ -173,7 +173,7 @@ function create(ctx,roster,set){
       if(G.phase==='brief')return{...base,v:'brief',k:G.round+(G.ready.has(me)?'r':'')};
       if(G.phase==='play'){const role=G.asker===me?(G.target?'asking':'ask'):G.target===me?'answer':'watch';
         return{...base,v:'play',k:G.round+':'+role+':'+(role==='watch'?'':G.asker+G.target)+(G.called.has(me)?'c':''),role,asker:name(G.asker),target:G.target?name(G.target):'',canCall:!G.called.has(me),
-          askable:others.filter(o=>o.id!==G.prev),others}}
+          askable:others,others}}
       if(G.phase==='defend'){const sus=G.acc.sus===me;return{...base,v:'defend',k:G.round+':d:'+G.acc.sus+(p.vip?'L':''),sus:name(G.acc.sus),by:name(G.acc.by),me_sus:sus,lead:!!p.vip}}
       if(G.phase==='acc'){const sus=G.acc.sus===me;return{...base,v:'acc',k:G.round+':'+G.acc.sus+(G.votes[me]!==undefined?'v':''),sus:name(G.acc.sus),by:name(G.acc.by),me_sus:sus,voted:G.votes[me]!==undefined}}
       if(G.phase==='final')return{...base,v:'final',k:G.round+(G.votes[me]?'v':''),voted:!!G.votes[me],others};
