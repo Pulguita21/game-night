@@ -24,11 +24,49 @@ const PLACES=[
  PL('Airport','Aeropuerto',[['Pilot','Piloto'],['Flight attendant','Auxiliar de vuelo'],['Security officer','Agente de seguridad'],['Late traveler','Viajero atrasado'],['Baggage handler','Maletero'],['Duty-free seller','Vendedor de free shop']]),
  PL('Haunted house tour','Recorrido de casa embrujada',[['Tour guide','Guía'],['Ghost actor','Actor fantasma'],['Scared teen','Adolescente asustado'],['Skeptic','Escéptico'],['Ticket seller','Taquillero'],['Real ghost','Fantasma de verdad']]),
  PL('Farmers market','Mercado de agricultores',[['Farmer','Granjero'],['Beekeeper','Apicultor'],['Chef','Chef'],['Musician','Músico'],['Dog walker','Paseador de perros'],['Cheese maker','Quesero']]),
- PL('Train sleeper car','Coche cama de tren',[['Conductor','Revisor'],['Sleepy traveler','Viajero dormido'],['Snorer','Roncador'],['Detective','Detective'],['Musician','Músico'],['Snack cart driver','Vendedor del carrito']]),
  PL('Gym','Gimnasio',[['Personal trainer','Entrenador personal'],['Bodybuilder','Fisicoculturista'],['Yoga teacher','Maestro de yoga'],['Beginner','Principiante'],['Front desk','Recepcionista'],['Someone who just came for the sauna','Alguien que solo vino al sauna']]),
  PL('Camping trip','Campamento',[['Camp leader','Líder del campamento'],['Bear watcher','Vigilante de osos'],['Marshmallow roaster','Tostador de bombones'],['Lost hiker','Excursionista perdido'],['Park ranger','Guardabosques'],['Mosquito magnet','Imán de mosquitos']]),
  PL('Recording studio','Estudio de grabación',[['Singer','Cantante'],['Producer','Productor'],['Drummer','Baterista'],['Sound engineer','Ingeniero de sonido'],['Manager','Mánager'],['Pizza delivery','Repartidor de pizza']]),
  PL('Bakery','Panadería',[['Head baker','Panadero jefe'],['Cake decorator','Decorador de pasteles'],['Customer','Cliente'],['Delivery driver','Repartidor'],['Apprentice','Aprendiz'],['Food blogger','Bloguero de comida']]),
+ PL('Beach','Playa',[['Lifeguard','Salvavidas'],['Surfer','Surfista'],['Ice cream seller','Vendedor de helados'],['Sunbather','Bañista'],['Kid building a sandcastle','Niño haciendo un castillo de arena'],['Tourist','Turista']]),
+ PL('School','Escuela',[['Teacher','Maestro'],['Student','Estudiante'],['Principal','Director'],['Janitor','Conserje'],['Lunch lady','Señora de la cafetería'],['Bus driver','Chofer del autobús']]),
+ PL('Supermarket','Supermercado',[['Cashier','Cajero'],['Shopper','Cliente'],['Stock clerk','Reponedor'],['Butcher','Carnicero'],['Manager','Gerente'],['Kid in the cart','Niño en el carrito']]),
+ PL('Restaurant','Restaurante',[['Chef','Chef'],['Waiter','Mesero'],['Customer','Cliente'],['Dishwasher','Lavaplatos'],['Host','Anfitrión'],['Food critic','Crítico de comida']]),
+ PL('Movie theater','Cine',[['Ticket seller','Taquillero'],['Popcorn seller','Vendedor de palomitas'],['Moviegoer','Espectador'],['Couple on a date','Pareja en una cita'],['Usher','Acomodador'],['Projectionist','Proyeccionista']]),
+ PL('Circus','Circo',[['Clown','Payaso'],['Acrobat','Acróbata'],['Lion tamer','Domador de leones'],['Ringmaster','Maestro de ceremonias'],['Juggler','Malabarista'],['Kid in the crowd','Niño del público']]),
+ PL('Pizza place','Pizzería',[['Pizza maker','Pizzero'],['Delivery driver','Repartidor'],['Cashier','Cajero'],['Hungry customer','Cliente con hambre'],['Birthday kid','Niño del cumpleaños'],['Manager','Gerente']]),
+ PL('Bank','Banco',[['Teller','Cajero'],['Security guard','Guardia de seguridad'],['Manager','Gerente'],['Customer','Cliente'],['Robber','Ladrón'],['Loan officer','Asesor de préstamos']]),
+ PL('Police station','Estación de policía',[['Police officer','Policía'],['Detective','Detective'],['Chief','Jefe'],['Suspect','Sospechoso'],['Witness','Testigo'],['Lawyer','Abogado']]),
+ PL('Fire station','Estación de bomberos',[['Firefighter','Bombero'],['Fire chief','Jefe de bomberos'],['Truck driver','Conductor del camión'],['Cook','Cocinero'],['Dalmatian owner','Dueño del dálmata'],['Visiting kid','Niño de visita']]),
+ PL('Hotel','Hotel',[['Receptionist','Recepcionista'],['Bellhop','Botones'],['Guest','Huésped'],['Housekeeper','Camarista'],['Chef','Chef'],['Manager','Gerente']]),
+ PL('Cruise ship','Crucero',[['Captain','Capitán'],['Passenger','Pasajero'],['Entertainer','Animador'],['Cook','Cocinero'],['Lifeguard','Salvavidas'],['Waiter','Mesero']]),
+ PL('Amusement park','Parque de diversiones',[['Ride operator','Operador de juegos'],['Mascot','Mascota'],['Teenager','Adolescente'],['Parent','Papá o mamá'],['Cotton candy seller','Vendedor de algodón de azúcar'],['Kid','Niño']]),
+ PL('Museum','Museo',[['Tour guide','Guía'],['Security guard','Guardia de seguridad'],['Artist','Artista'],['Student on a field trip','Estudiante de excursión'],['Tourist','Turista'],['Gift shop clerk','Vendedor de la tienda']]),
+ PL('Hair salon','Salón de belleza',[['Hairdresser','Estilista'],['Customer','Cliente'],['Receptionist','Recepcionista'],['Nail artist','Manicurista'],['Gossiper','Chismoso'],['Trainee','Aprendiz']]),
+ PL("Dentist's office","Consultorio del dentista",[['Dentist','Dentista'],['Assistant','Asistente'],['Patient','Paciente'],['Scared kid','Niño asustado'],['Receptionist','Recepcionista'],['Parent','Papá o mamá']]),
+ PL('Soccer stadium','Estadio de fútbol',[['Player','Jugador'],['Referee','Árbitro'],['Coach','Entrenador'],['Fan','Aficionado'],['Snack seller','Vendedor de botanas'],['Announcer','Comentarista']]),
+ PL('Swimming pool','Alberca',[['Lifeguard','Salvavidas'],['Swimmer','Nadador'],['Swim teacher','Maestro de natación'],['Kid on a float','Niño en un flotador'],['Sunbather','Persona tomando el sol'],['Snack bar worker','Empleado del bar']]),
+ PL('Park','Parque',[['Dog walker','Paseador de perros'],['Jogger','Corredor'],['Kid on the swings','Niño en los columpios'],['Ice cream seller','Vendedor de helados'],['Grandparent','Abuelo'],['Gardener','Jardinero']]),
+ PL('Farm','Granja',[['Farmer','Granjero'],['Tractor driver','Conductor del tractor'],['Vet','Veterinario'],['Farmhand','Peón'],['Visiting kid','Niño de visita'],['Egg collector','Recolector de huevos']]),
+ PL('Gas station','Gasolinera',[['Cashier','Cajero'],['Driver','Conductor'],['Trucker','Trailero'],['Mechanic','Mecánico'],['Snack buyer','Comprador de botanas'],['Road tripper','Viajero de carretera']]),
+ PL('Post office','Oficina de correos',[['Mail carrier','Cartero'],['Clerk','Empleado'],['Customer','Cliente'],['Package sorter','Clasificador de paquetes'],['Manager','Gerente'],['Person in a long line','Persona en una fila larga']]),
+ PL('Shopping mall','Centro comercial',[['Security guard','Guardia de seguridad'],['Shopper','Comprador'],['Store clerk','Vendedor'],['Teenager','Adolescente'],['Food court worker','Empleado de comida rápida'],['Santa or Easter bunny','Santa o el conejo de Pascua']]),
+ PL('Coffee shop','Cafetería',[['Barista','Barista'],['Writer on a laptop','Escritor con laptop'],['Customer','Cliente'],['Manager','Gerente'],['Student','Estudiante'],['Person on a first date','Persona en una primera cita']]),
+ PL('Concert','Concierto',[['Singer','Cantante'],['Drummer','Baterista'],['Fan','Fan'],['Security guard','Guardia de seguridad'],['Sound engineer','Ingeniero de sonido'],['T-shirt seller','Vendedor de playeras']]),
+ PL('Birthday party','Fiesta de cumpleaños',[['Birthday kid','Cumpleañero'],['Parent','Papá o mamá'],['Guest','Invitado'],['Clown','Payaso'],['Cake maker','Pastelero'],['Grandma','Abuela']]),
+ PL('Pet store','Tienda de mascotas',[['Clerk','Vendedor'],['Dog groomer','Estilista de perros'],['Customer','Cliente'],['Fish expert','Experto en peces'],['Kid','Niño'],['Owner','Dueño']]),
+ PL('City bus','Autobús de la ciudad',[['Bus driver','Chofer'],['Commuter','Pasajero'],['Student','Estudiante'],['Grandparent','Abuelo'],['Tourist','Turista'],['Musician','Músico']]),
+ PL('Office','Oficina',[['Boss','Jefe'],['Intern','Practicante'],['Accountant','Contador'],['IT person','Técnico de sistemas'],['Receptionist','Recepcionista'],['Cleaner','Persona de limpieza']]),
+ PL('Playground','Parque infantil',[['Kid on the slide','Niño en la resbaladilla'],['Parent','Papá o mamá'],['Babysitter','Niñera'],['Ice cream seller','Vendedor de helados'],['Teenager','Adolescente'],['Grandparent','Abuelo']]),
+ PL('Ice rink','Pista de hielo',[['Figure skater','Patinador artístico'],['Hockey player','Jugador de hockey'],['Beginner','Principiante'],['Coach','Entrenador'],['Zamboni driver','Conductor de la pulidora'],['Hot chocolate seller','Vendedor de chocolate caliente']]),
+ PL('Aquarium','Acuario',[['Diver','Buzo'],['Tour guide','Guía'],['Dolphin trainer','Entrenador de delfines'],['Tourist','Turista'],['Kid','Niño'],['Biologist','Biólogo']]),
+ PL('Car repair shop','Taller mecánico',[['Mechanic','Mecánico'],['Customer','Cliente'],['Owner','Dueño'],['Tire changer','Llantero'],['Apprentice','Aprendiz'],['Tow truck driver','Chofer de grúa']]),
+ PL('Toy store','Juguetería',[['Clerk','Vendedor'],['Kid','Niño'],['Parent','Papá o mamá'],['Grandparent','Abuelo'],['Toy tester','Probador de juguetes'],['Manager','Gerente']]),
+ PL('Construction site','Obra en construcción',[['Builder','Albañil'],['Crane operator','Operador de grúa'],['Architect','Arquitecto'],['Electrician','Electricista'],['Foreman','Capataz'],['Inspector','Inspector']]),
+ PL('Barbershop','Peluquería',[['Barber','Peluquero'],['Customer','Cliente'],['Kid getting a first haircut','Niño en su primer corte'],['Owner','Dueño'],['Man waiting','Señor esperando'],['Trainee','Aprendiz']]),
+ PL('Wedding reception','Recepción de boda',[['DJ','DJ'],['Waiter','Mesero'],['Bride\'s cousin','Primo de la novia'],['Photographer','Fotógrafo'],['Flower girl','Niña de las flores'],['Dancing uncle','Tío que baila']]),
+ PL('Taco stand','Puesto de tacos',[['Taquero','Taquero'],['Customer','Cliente'],['Salsa maker','El de las salsas'],['Cashier','Cajero'],['Hungry student','Estudiante con hambre'],['Late-night customer','Cliente de madrugada']]),
+ PL('Church festival','Kermés',[['Organizer','Organizador'],['Food seller','Vendedor de comida'],['Game booth worker','Encargado de un juego'],['Kid','Niño'],['Musician','Músico'],['Grandma','Abuela']]),
 ];
 const ART=`<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 78c10-26 30-34 52-34s42 8 52 34z" fill="#7a5a3a"/><ellipse cx="60" cy="46" rx="26" ry="24" fill="#5b4636"/><circle cx="50" cy="42" r="8" fill="#fff"/><circle cx="70" cy="42" r="8" fill="#fff"/><circle cx="50" cy="42" r="3" fill="#111"/><circle cx="70" cy="42" r="3" fill="#111"/><path d="M42 42h-6M84 42h-6M58 42h4" stroke="#111" stroke-width="2.5"/><ellipse cx="60" cy="54" rx="6" ry="4" fill="#e0559a"/><path d="M30 26c10-14 50-14 60 0z" fill="#2f7d46"/><rect x="26" y="24" width="68" height="6" rx="3" fill="#24603a"/></svg>`;
 
@@ -39,6 +77,8 @@ function create(ctx,roster,set){
   function newRound(){
     G.round++;G.phase='brief';G.ready=new Set();G.called=new Set();G.acc=null;G.votes={};G.result=null;G.prev=null;G.target=null;G.answered=false;
     let i;do{i=Math.floor(Math.random()*PLACES.length)}while(G.used.has(i)&&G.used.size<PLACES.length);G.used.add(i);G.place=PLACES[i];
+    // each round shows 24 possible places (the real one hidden among them), so the list stays readable
+    G.pool=shuffle([G.place,...shuffle(PLACES.filter(x=>x!==G.place)).slice(0,23)]).sort((a,b)=>L(a).localeCompare(L(b)));
     const ps=ids();G.mole=pick(ps);const roles=shuffle(G.place.roles);G.roles={};ps.forEach((id,j)=>G.roles[id]=roles[j%roles.length]);
     G.asker=pick(ps.filter(id=>id!==G.mole))||ps[0];
     ctx.timer(30);
@@ -46,7 +86,9 @@ function create(ctx,roster,set){
   function startPlay(){G.phase='play';ctx.timer(set.mins*60);SND.whoosh();ctx.draw();ctx.push()}
   const voters=()=>ids().filter(id=>on(id)&&id!==(G.acc&&G.acc.sus));
   function accuse(by,sus){
-    G.saved=ctx.left();G.acc={by,sus};G.votes={[by]:true};G.phase='acc';ctx.timer(25);SND.drum();checkAcc();if(G.phase==='acc'){ctx.draw();ctx.push()}
+    G.saved=ctx.left();G.acc={by,sus};G.votes={[by]:true};G.phase='defend';ctx.timer(60);SND.drum();ctx.draw();ctx.push()  // 1 minute to defend before the vote (Guy 2026-12-24)
+  }
+  function startAccVote(){if(G.phase!=='defend')return;G.phase='acc';ctx.timer(25);SND.whoosh();checkAcc();if(G.phase==='acc'){ctx.draw();ctx.push()}
   }
   function checkAcc(force){
     const vs=voters(),yes=vs.filter(id=>G.votes[id]===true).length,no=vs.filter(id=>G.votes[id]===false).length;
@@ -78,7 +120,7 @@ function create(ctx,roster,set){
       ctx.over({title:'Final scores',rows:ids().sort((a,b)=>G.score[b]-G.score[a]).map(id=>({id,score:'{n} pts',sv:{n:G.score[id]},win:G.score[id]===best}))});return}
     newRound();ctx.draw();ctx.push();
   }
-  const placesHTML=()=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;width:100%">${PLACES.map(p=>`<div class="card" style="padding:6px 10px;font-weight:700;font-size:15px;border-radius:10px">${esc(L(p))}</div>`).join('')}</div>`;
+  const placesHTML=()=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;width:100%">${G.pool.map(p=>`<div class="card" style="padding:6px 10px;font-weight:700;font-size:15px;border-radius:10px">${esc(L(p))}</div>`).join('')}</div>`;
   const resText=()=>{const r=G.result,m=esc(name(G.mole));
     const w=r.kind==='wrong'?esc(name(r.who)):r.kind==='guesswrong'?esc(L(PLACES.find(x=>x.en===r.who)||r.who)):'';
     return t({caught:'Caught! {m} was the Mole.',wrong:'Wrong person! {w} was innocent. {m} was the Mole.',tie:'No agreement… {m} the Mole slips away!',guessright:'{m} the Mole worked out the place!',guesswrong:'{m} the Mole guessed “{w}”, and got it wrong!'}[r.kind],{m,w})};
@@ -95,6 +137,7 @@ function create(ctx,roster,set){
           <h2>${t('Ask about the place without giving it away. Anyone can call a vote from their phone.')}</h2>
           <div class="chips" style="justify-content:center">${ids().map(id=>ctx.chip(P(id),id===a||id===tg?'turn':'',G.called.has(id)?` <em>${t('accused')}</em>`:'')).join('')}</div>
           <h2 style="margin-top:8px">${t('Possible places')}</h2>${placesHTML()}</div>`}
+      if(G.phase==='defend')return`${head}<div class="stage"><div class="banner pop">${t('{a} accuses {b}!',{a:esc(name(G.acc.by)),b:esc(name(G.acc.sus))})}</div><h1>${t('{p}, you have 1 minute to defend yourself',{p:esc(name(G.acc.sus))})}</h1><h2>${t('Everyone listen. The vote starts when time runs out.')}</h2></div>`;
       if(G.phase==='acc')return`${head}<div class="stage"><div class="banner pop">${t('{a} accuses {b}!',{a:esc(name(G.acc.by)),b:esc(name(G.acc.sus))})}</div><h1>${t('Is {p} the Mole?',{p:esc(name(G.acc.sus))})}</h1><h2>${t('Everyone else votes on their phone. A majority yes ends the round.')}</h2>
         <div class="chips" style="justify-content:center">${voters().map(id=>ctx.chip(P(id),G.votes[id]!==undefined?'done':'')).join('')}</div></div>`;
       if(G.phase==='final')return`${head}<div class="stage"><h1>${t("Time's up! Final vote")}</h1><h2>${t('Everyone picks who they think the Mole is. Most votes decides.')}</h2>
@@ -106,7 +149,7 @@ function create(ctx,roster,set){
     },
     mounted(){const n=$('#next');if(n)n.onclick=next},
     key(e){if(G.phase==='res'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();next()}},
-    timeout(){if(G.phase==='brief')startPlay();else if(G.phase==='play')startFinal();else if(G.phase==='acc')checkAcc(true);else if(G.phase==='final')tallyFinal()},
+    timeout(){if(G.phase==='defend')startAccVote();else if(G.phase==='brief')startPlay();else if(G.phase==='play')startFinal();else if(G.phase==='acc')checkAcc(true);else if(G.phase==='final')tallyFinal()},
     tick(){if(G.phase==='play'){if(!on(G.asker)){G.asker=pick(ids().filter(on))||G.asker;G.target=null;ctx.draw();ctx.push()}}},
     left(p){if(G.phase==='brief'&&ids().filter(on).every(id=>G.ready.has(id)))startPlay();
       if(G.phase==='acc')checkAcc();if(G.phase==='final'&&ids().filter(on).every(id=>G.votes[id]))tallyFinal();
@@ -117,19 +160,21 @@ function create(ctx,roster,set){
       else if(d.a==='ask'&&G.phase==='play'&&G.asker===me&&!G.target&&roster.includes(d.id)&&d.id!==me&&d.id!==G.prev){G.target=d.id;SND.pop();ctx.draw();ctx.push()}
       else if(d.a==='answered'&&G.phase==='play'&&G.target===me){G.prev=G.asker;G.asker=me;G.target=null;SND.tick();ctx.draw();ctx.push()}
       else if(d.a==='accuse'&&G.phase==='play'&&!G.called.has(me)&&roster.includes(d.id)&&d.id!==me){G.called.add(me);accuse(me,d.id)}
+      else if(d.a==='vote_now'&&G.phase==='defend'&&(me===G.acc.sus||p.vip))startAccVote();
       else if(d.a==='yes'&&G.phase==='acc'&&me!==G.acc.sus&&G.votes[me]===undefined){G.votes[me]=!!d.v;checkAcc();if(G.phase==='acc'){ctx.draw();ctx.pushOne(p)}}
       else if(d.a==='final'&&G.phase==='final'&&!G.votes[me]&&roster.includes(d.id)&&d.id!==me){G.votes[me]=d.id;if(ids().filter(on).every(id=>G.votes[id]))tallyFinal();else{ctx.draw();ctx.pushOne(p)}}
-      else if(d.a==='guess'&&me===G.mole&&['play','acc','final'].includes(G.phase)){const pl=PLACES.find(x=>x.en===d.place);if(!pl)return;G.result=null;end(pl===G.place?'guessright':'guesswrong',pl.en)}
+      else if(d.a==='guess'&&me===G.mole&&['play','defend','acc','final'].includes(G.phase)){const pl=G.pool.find(x=>x.en===d.place);if(!pl)return;G.result=null;end(pl===G.place?'guessright':'guesswrong',pl.en)}
       else if(d.a==='next'&&p.vip)next();
     },
     state(p){
       const me=p.id,mole=me===G.mole;
-      const base={round:G.round,rounds:G.rounds,secret:mole?{mole:true}:{place:{en:G.place.en,es:G.place.es},role:G.roles[me]},places:mole?PLACES.map(x=>({en:x.en,es:x.es})):null};
+      const base={round:G.round,rounds:G.rounds,secret:mole?{mole:true}:{place:{en:G.place.en,es:G.place.es},role:G.roles[me]},places:mole?G.pool.map(x=>({en:x.en,es:x.es})):null};
       const others=ids().filter(id=>id!==me).map(id=>({id,name:name(id),color:P(id).color}));
       if(G.phase==='brief')return{...base,v:'brief',k:G.round+(G.ready.has(me)?'r':'')};
       if(G.phase==='play'){const role=G.asker===me?(G.target?'asking':'ask'):G.target===me?'answer':'watch';
         return{...base,v:'play',k:G.round+':'+role+':'+(role==='watch'?'':G.asker+G.target)+(G.called.has(me)?'c':''),role,asker:name(G.asker),target:G.target?name(G.target):'',canCall:!G.called.has(me),
           askable:others.filter(o=>o.id!==G.prev),others}}
+      if(G.phase==='defend'){const sus=G.acc.sus===me;return{...base,v:'defend',k:G.round+':d:'+G.acc.sus+(p.vip?'L':''),sus:name(G.acc.sus),by:name(G.acc.by),me_sus:sus,lead:!!p.vip}}
       if(G.phase==='acc'){const sus=G.acc.sus===me;return{...base,v:'acc',k:G.round+':'+G.acc.sus+(G.votes[me]!==undefined?'v':''),sus:name(G.acc.sus),by:name(G.acc.by),me_sus:sus,voted:G.votes[me]!==undefined}}
       if(G.phase==='final')return{...base,v:'final',k:G.round+(G.votes[me]?'v':''),voted:!!G.votes[me],others};
       const r=G.result.kind;
@@ -160,6 +205,11 @@ const phone={
       el.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-ask]').forEach(x=>x.disabled=true);api.sure({a:'ask',id:b.dataset.ask})});
       const ans=el.querySelector('#ans');if(ans)ans.onclick=()=>{ans.disabled=true;api.sure({a:'answered'})};
       const acc=el.querySelector('#acc');if(acc)acc.onclick=()=>phone._list(el,t('Who is the Mole?'),t('You can accuse once per round. Everyone else then votes yes or no.'),S.others.map(o=>[o.id,`<i style="background:${o.color}"></i>${esc(o.name)}`]),id=>api.sure({a:'accuse',id}),()=>phone.render(S,api,el));
+    }else if(S.v==='defend'){
+      el.innerHTML=`<div class="banner">${S.me_sus?t('{a} accuses you!',{a:esc(S.by)}):t('{a} accuses {b}!',{a:esc(S.by),b:esc(S.sus)})}</div>${sec}
+        <div class="center"><h1>${S.me_sus?t('Defend yourself!'):t('Listen to {p}',{p:esc(S.sus)})}</h1><p class="muted" style="font-size:18px">${S.me_sus?t('You have 1 minute to convince everyone. Then they vote.'):t('{p} has 1 minute to defend themselves. Then you vote.',{p:esc(S.sus)})}</p>
+        ${S.me_sus||S.lead?`<button id="vn">${t(S.me_sus?"I'm done, start the vote":'Start the vote now')}</button>`:''}</div><div class="grow"></div>${guessBtn}`;
+      const vn=el.querySelector('#vn');if(vn)vn.onclick=()=>{vn.disabled=true;api.sure({a:'vote_now'})};
     }else if(S.v==='acc'){
       el.innerHTML=`<div class="banner">${S.me_sus?t('{a} accuses you!',{a:esc(S.by)}):t('{a} accuses {b}!',{a:esc(S.by),b:esc(S.sus)})}</div>${sec}
         ${S.me_sus?`<div class="center"><h1>${t('Defend yourself!')}</h1><p class="muted">${t('Everyone else is voting.')}</p></div>`:S.voted?voteIn():`<h1 style="font-size:26px">${t('Is {p} the Mole?',{p:esc(S.sus)})}</h1><div class="row"><button class="pri wide" data-y="1">${t('Yes')}</button><button class="wide" data-y="0">${t('No')}</button></div>`}<div class="grow"></div>${guessBtn}`;
@@ -184,8 +234,8 @@ const phone={
   timeup(S,api){if(S.v==='brief'&&!S.k.endsWith('r'))api.send({a:'ready'})}
 };
 registerGame({id:'mole',name:'Mole Hunt',tag:'Find the one who doesn\'t know where you are.',players:[3,10],art:ART,
-  how:['Everyone secretly learns the <b>place</b> and a role, except the <b>Mole</b>.','Take turns questioning each other out loud. Prove you know the place without saying it.','Accuse anyone at any time (once per round). Or when the timer ends, everyone votes. The Mole wins by escaping, or by naming the place.'],
+  how:['Everyone secretly learns the <b>place</b> and a role, except the <b>Mole</b>.','Take turns questioning each other out loud. Prove you know the place without saying it.','Accuse anyone at any time (once per round). The accused gets <b>1 minute to defend themselves</b>, then everyone votes. Or when the timer ends, everyone votes. The Mole wins by escaping, or by naming the place.'],
   settings:[{k:'rounds',label:'Rounds',opts:[[3,'3 rounds'],[5,'5 rounds']],def:3},{k:'mins',label:'Round length',opts:[[5,'5 min'],[7,'7 min'],[9,'9 min']],def:7}],
-  howEs:['Todos descubren en secreto el <b>lugar</b> y un papel, menos el <b>Topo</b>.','Por turnos, háganse preguntas en voz alta. Demuestra que conoces el lugar sin decirlo.','Acusa a quien quieras en cualquier momento (una vez por ronda). O al acabar el tiempo, todos votan. El Topo gana si escapa o si adivina el lugar.'],
+  howEs:['Todos descubren en secreto el <b>lugar</b> y un papel, menos el <b>Topo</b>.','Por turnos, háganse preguntas en voz alta. Demuestra que conoces el lugar sin decirlo.','Acusa a quien quieras en cualquier momento (una vez por ronda). El acusado tiene <b>1 minuto para defenderse</b> y luego todos votan. O al acabar el tiempo, todos votan. El Topo gana si escapa o si adivina el lugar.'],
   create,phone});
 })();

@@ -63,8 +63,12 @@ function create(ctx,roster,set){
   function startPick(){
     clearTimeout(G.t);
     const o=[{id:'T',text:QL(G.q.a),truth:true}];
-    for(const id in G.lies)o.push({id:'L'+id,text:G.lies[id],by:id});
-    if(o.length<4)o.push({id:'H',text:QL(G.q.d),house:true});
+    const ta=[norm(G.q.a.en),norm(G.q.a.es||G.q.a.en)],close=n=>ta.some(tn=>n===tn||(tn.length>3&&(n.includes(tn)||tn.includes(n)&&n.length>3)));
+    G.tw=[];const byText={};
+    for(const id in G.lies){const n=norm(G.lies[id]);if(!n)continue;if(close(n)){G.tw.push(id);continue}
+      if(byText[n]){byText[n].bys.push(id);continue}
+      byText[n]={id:'L'+id,text:G.lies[id],by:id,bys:[id]};o.push(byText[n])}
+    const hn=norm(QL(G.q.d));if(o.length<4&&!byText[hn]&&!close(hn))o.push({id:'H',text:QL(G.q.d),house:true});
     // every answer looks the same (Guy): ALL CAPS, single spaces, no end punctuation, so nothing gives the real one away
     o.forEach(x=>x.text=String(x.text||'').replace(/\s+/g,' ').trim().replace(/[.!¡¿?,;:]+$/,'').trim().toLocaleUpperCase());
     G.opts=shuffle(o);G.phase='pick';ctx.timer(set.pick);SND.pop();ctx.draw();ctx.push();
@@ -76,7 +80,8 @@ function create(ctx,roster,set){
     G.seq=G.opts.filter(o=>!o.truth&&cnt(o)>0).sort((a,b)=>cnt(a)-cnt(b)).concat(G.opts.filter(o=>o.truth));
     G.gain={};ids().forEach(id=>G.gain[id]=0);
     for(const pid in G.picks){const o=G.opts.find(x=>x.id===G.picks[pid]);if(!o)continue;
-      if(o.truth)G.gain[pid]+=2;else if(o.by&&o.by!==pid)G.gain[o.by]+=1}
+      if(o.truth){if(!(G.tw||[]).includes(pid))G.gain[pid]+=2}else(o.bys||[]).forEach(b=>{if(b!==pid&&G.gain[b]!=null)G.gain[b]+=1})}
+    (G.tw||[]).forEach(id=>{if(G.gain[id]!=null)G.gain[id]+=2}); // wrote the truth by accident: same as finding it
     G.rv=0;SND.drum();stepLater();ctx.draw();ctx.push();
   }
   function stepLater(){clearTimeout(G.t);G.t=setTimeout(revealNext,G.rv<G.seq.length-1?5000:6500)}
@@ -109,7 +114,8 @@ function create(ctx,roster,set){
         return`${head}<div class="stage">${qHTML()}
           <div class="card pop" style="font:600 clamp(32px,3.4vw,60px) var(--f-fun);padding:26px 40px;border:4px solid ${o.truth?'#3aa676':'var(--g)'}">${esc(o.text)}</div>
           <h2>${who.length?t('Picked by {p}',{p:who.map(id=>`<b style="color:${P(id)?.color}">${esc(name(id))}</b>`).join(', ')}):t('Nobody picked this one')}</h2>
-          <div class="banner pop" style="animation-delay:1.2s;${o.truth?'background:#3aa676':''}">${o.truth?t('THE TRUTH!'):o.house?t('A fake from the house'):t('A fake by {p}',{p:esc(name(o.by))})+(who.length?` (+${who.filter(x=>x!==o.by).length})`:'')}</div>
+          <div class="banner pop" style="animation-delay:1.2s;${o.truth?'background:#3aa676':''}">${o.truth?t('THE TRUTH!'):o.house?t('A fake from the house'):t('A fake by {p}',{p:o.bys.map(b=>esc(name(b))).join(' & ')})+(who.length?` (+${who.length})`:'')}</div>
+          ${o.truth&&(G.tw||[]).length?`<h2 class="pop" style="animation-delay:1.8s">${t('{p} wrote the real answer! +2',{p:G.tw.map(b=>esc(name(b))).join(' & ')})}</h2>`:''}
           <button id="next">${t('Next')}</button></div>`}
       // scores
       return`${head}<div class="stage"><h1>${t('Scores after round {n}',{n:G.round})}</h1>
@@ -124,18 +130,17 @@ function create(ctx,roster,set){
       if(d.a==='lie'&&G.phase==='write'){
         const txt=String(d.text||'').trim().replace(/\s+/g,' ').slice(0,60);if(!txt)return;
         if(G.lies[p.id]===txt)return;
-        const n=norm(txt),close=tn=>n===tn||(tn.length>3&&(n.includes(tn)||tn.includes(n)&&n.length>3));
-        if(close(norm(G.q.a.en))||close(norm(G.q.a.es||G.q.a.en))){G.err[p.id]='Too close to the real answer! Write something false.';ctx.pushOne(p);return}
-        if(Object.entries(G.lies).some(([id,l])=>id!==p.id&&norm(l)===n)||norm(QL(G.q.d))===n){G.err[p.id]='Someone already wrote that. Try another.';ctx.pushOne(p);return}
+        // no hints while writing (Guy): an answer that matches the truth is accepted silently and scores like finding it;
+        // matching fakes are merged into one choice at pick time
         G.lies[p.id]=txt;delete G.err[p.id];SND.pop();if(allIn(G.lies))startPick();else{ctx.draw();ctx.pushOne(p)}}
-      else if(d.a==='pick'&&G.phase==='pick'&&!G.picks[p.id]&&G.opts.some(o=>o.id===d.id&&o.by!==p.id)){G.picks[p.id]=d.id;SND.pop();
+      else if(d.a==='pick'&&G.phase==='pick'&&!G.picks[p.id]&&G.opts.some(o=>o.id===d.id&&!(o.bys||[]).includes(p.id))){G.picks[p.id]=d.id;SND.pop();
         if(allIn(G.picks))startReveal();else{ctx.draw();ctx.pushOne(p)}}
       else if(d.a==='next'&&p.vip)next();
     },
     state(p){
       const me=p.id,base={q:QL(G.q.q),round:G.round,rounds:G.rounds};
       if(G.phase==='write')return{...base,v:'write',k:G.round+(G.lies[me]!==undefined?'d':''),mine:G.lies[me]||'',err:G.err[me]||''};
-      if(G.phase==='pick')return{...base,v:'pick',k:G.round+(G.picks[me]?'d':''),opts:G.opts.filter(o=>o.by!==me).map(o=>({id:o.id,text:o.text})),picked:G.picks[me]||null};
+      if(G.phase==='pick')return{...base,v:'pick',k:G.round+(G.picks[me]?'d':''),opts:G.opts.filter(o=>!(o.bys||[]).includes(me)).map(o=>({id:o.id,text:o.text})),picked:G.picks[me]||null};
       if(G.phase==='reveal')return{...base,v:'reveal',k:G.round+':'+G.rv,timed:false};
       return{...base,v:'scores',k:String(G.round),timed:false,gain:G.gain[me]||0,score:G.score[me]};
     }
