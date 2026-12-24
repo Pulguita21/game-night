@@ -90,7 +90,12 @@
         pbtn=document.createElement('button');pbtn.id='gn-pz';pbtn.textContent='⏸';pbtn.setAttribute('aria-label',ES?'Pausar el juego':'Pause the game');pbtn.style.cssText=st+';display:none';pbtn.onclick=()=>ask(!PZ);
         cbtn=document.createElement('button');cbtn.id='gn-lead';cbtn.textContent='👑';cbtn.setAttribute('aria-label',ES?'Pasar el liderazgo':'Hand off party leader');cbtn.style.cssText=st+';display:none';
         cbtn.onclick=()=>{if(pop){closePop();return}if(!L)return;const meN=myName();pickLead(L.nm.filter(n=>lk(n)!==lk(meN)),'',n=>send({t:'lead',name:n,by:meN}),cbtn)};
-        bar.append(pbtn,cbtn);document.body.appendChild(bar)};
+        bar.append(pbtn,cbtn);document.body.appendChild(bar);
+        // dock into the game's own phone bar when it has one (Couch Crew), so it never covers How to play
+        const FLOAT=bar.style.cssText,dock=()=>{const sp=document.querySelector('.bar>.sp');
+          if(sp){if(bar.parentNode!==sp.parentNode||bar.previousSibling!==sp){sp.after(bar);bar.style.cssText='display:flex;gap:3px;flex:none';[pbtn,cbtn].forEach(b=>{b.style.width='32px';b.style.height='32px';b.style.fontSize='15px'})}}
+          else if(bar.parentNode!==document.body){document.body.appendChild(bar);bar.style.cssText=FLOAT;[pbtn,cbtn].forEach(b=>{b.style.width='44px';b.style.height='36px';b.style.fontSize='18px'})}};
+        dock();new MutationObserver(dock).observe(document.body,{childList:true,subtree:true})};
       document.body?addBtn():addEventListener('DOMContentLoaded',addBtn)});
     // an iPhone that was locked or in another app for a while rejoins fresh when it comes back, no scanning
     let hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hid=Date.now();else if(hid&&Date.now()-hid>25000)reload();else hid=0});
