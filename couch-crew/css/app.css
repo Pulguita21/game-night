@@ -597,3 +597,5 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .skdraw .clr{color:#c0392b;font-size:14px;min-height:42px}.skdraw .clr.armed{background:#d8473a;color:#fff;border-color:#d8473a}
 .skdraw .sep{width:1px;height:30px;background:var(--line);margin:0 2px}
 .skdraw #hint{flex:1;font-size:13px;text-align:center}
+/* long names shorten with … instead of running under the pencil */
+.ph .bar .me #myname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
