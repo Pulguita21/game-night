@@ -17,7 +17,6 @@ const WORDS=[
  W('pirate','pirata'),W('king','rey'),W('witch','bruja'),W('angel','ángel'),W('alien','extraterrestre'),W('heart','corazón'),W('eye','ojo'),W('hand','mano'),W('tooth','diente'),W('nose','nariz'),
  W('piñata','piñata'),W('sombrero hat','sombrero de charro'),W('tortilla','tortilla'),W('chili pepper','chile'),W('soccer','fútbol'),W('baseball','béisbol'),W('swimming pool','alberca'),W('tent','casa de campaña'),W('ladder','escalera'),W('anchor','ancla'),
 ];
-const COLORS=['#1d2b3a','#e03131','#f08c00','#f4c542','#2f9e44','#1c7ed6','#7048e8','#d6336c','#8d5a2b','#ffffff'];
 const ART=`<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="10" width="70" height="56" rx="6" fill="#fff" stroke="#0c8599" stroke-width="4"/><path d="M22 52c6-16 12-22 18-10s10 6 16-14" stroke="#e03131" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="62" cy="24" r="6" fill="#f4c542"/><rect x="72" y="46" width="38" height="22" rx="11" fill="#0c8599"/><text x="91" y="61" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fff">?!</text><path d="M84 18l18 18-6 6-18-18z" fill="#f08c00"/><path d="M78 12l6 6-6 0z" fill="#1d2b3a"/></svg>`;
 
 // compare guesses without accents, case, articles or a plural s
@@ -52,7 +51,7 @@ function create(ctx,roster,set){
     G.ti++;if(G.ti>=order.length)return finish();
     G.drawer=order[G.ti];if(!on(G.drawer))return nextTurn();
     G.opts=[deck[di++%deck.length],deck[di++%deck.length],deck[di++%deck.length]];
-    G.phase='pick';G.word=null;G.ops=[];G.got={};G.close={};G.feed=[];G.gain={};G.rev=[[],[]];G.hints=0;G.seq++;ctx.timer(20);SND.whoosh();
+    G.phase='pick';G.word=null;G.ops=[];G.cleared=null;G.got={};G.close={};G.feed=[];G.gain={};G.rev=[[],[]];G.hints=0;G.seq++;ctx.timer(20);SND.whoosh();
   }
   function choose(i){if(G.phase!=='pick')return;G.word=G.opts[i]||G.opts[0];G.phase='draw';G.start=Date.now();G.seq++;ctx.timer(time);SND.pop()}
   function hint(){
@@ -96,9 +95,10 @@ function create(ctx,roster,set){
       if(d.a==='pick'&&id===G.drawer)choose(d.i|0);
       else if(d.a==='stroke'&&id===G.drawer&&G.phase==='draw'&&G.ops.length<400){
         const pts=(Array.isArray(d.p)?d.p:[]).slice(0,1600).map(v=>Math.max(0,Math.min(800,v|0)));if(pts.length<2)return;
-        const c=COLORS.includes(d.c)?d.c:'#1d2b3a',w=[6,14,30].includes(d.w)?d.w:6;G.ops.push(d.f?{c,f:1,p:pts.slice(0,2)}:{c,w,p:pts})}
-      else if(d.a==='undo'&&id===G.drawer&&G.phase==='draw')G.ops.pop();
-      else if(d.a==='clear'&&id===G.drawer&&G.phase==='draw')G.ops=[];
+        const c=/^#[0-9a-f]{6}$/i.test(d.c||'')?d.c.toLowerCase():'#1b1b1b',w=SIZES.includes(d.w)?d.w:10,op=d.f?{c,f:1,p:pts.slice(0,2)}:{c,w,p:pts};
+        if(!d.f&&BRUSHES.includes(d.b)&&d.b!=='pen')op.b=d.b;G.ops.push(op);G.cleared=null}
+      else if(d.a==='undo'&&id===G.drawer&&G.phase==='draw'){if(!G.ops.length&&G.cleared){G.ops=G.cleared;G.cleared=null}else G.ops.pop()}
+      else if(d.a==='clear'&&id===G.drawer&&G.phase==='draw'){if(G.ops.length)G.cleared=G.ops;G.ops=[]}
       else if(d.a==='guess'&&G.phase==='draw'&&id!==G.drawer&&!G.got[id]){
         const txt=String(d.txt||'').trim().slice(0,40);if(!txt)return;
         const r=judge(txt,G.word);
@@ -166,33 +166,54 @@ const phone={
     if(S.v==='draw'){const g=el.querySelector('#gotn');if(g)g.textContent=t('{n} guessed it so far',{n:S.got})}
   }
 };
+const INK=['#1b1b1b','#ffffff','#e53935','#fb8c00','#fdd835','#43a047','#0e9f8e','#1e88e5','#8e24aa','#ec6aa0','#8d6e63','#9e9e9e'];
+const SIZES=[4,10,22,44];
+const ICON={
+  pen:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 6l4 4" stroke="currentColor" stroke-width="2"/></svg>',
+  erase:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 20h12M5 15l9-9 6 6-7 7H9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11l6 6" stroke="currentColor" stroke-width="2"/></svg>',
+  fill:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 11l7-7 7 7-7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 11h14" stroke="currentColor" stroke-width="2"/><path d="M20 15c0 0 2 2.6 2 4a2 2 0 01-4 0c0-1.4 2-4 2-4z" fill="currentColor"/></svg>'};
+// Same drawing tools as Doodle Relay: 12 colors + any color, pen/eraser/fill, 4 sizes, 5 brushes, undo, clear all (tap twice, undo brings it back)
 function drawPad(S,api,el){
-  const st=api.mem.st=api.mem.st&&api.mem.st.ti===S.round?api.mem.st:{ti:S.round,ops:[],c:'#1d2b3a',w:6,fill:false};
+  const st=api.mem.st=api.mem.st&&api.mem.st.ti===S.round?api.mem.st:{ti:S.round,ops:[],cleared:null,c:INK[0],w:SIZES[1],tool:'pen',brush:'pen',pick:'#0e6e62'};
   el.innerHTML=`<div class="skdraw"><div class="skword sm"><small>${t('Draw this:')}</small><b>${esc(S.word[0])}</b>${S.word[1]!==S.word[0]?`<span>${esc(S.word[1])}</span>`:''}</div>
     <div class="pad"><canvas id="cv"></canvas></div>
-    <div class="sktools">${COLORS.map(c=>`<button class="skc" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
-    <div class="sktools">${[[6,'S'],[14,'M'],[30,'L']].map(([w,l])=>`<button class="skw" data-w="${w}"><i style="width:${Math.max(6,w/1.6)}px;height:${Math.max(6,w/1.6)}px"></i>${l}</button>`).join('')}<button class="skw" id="fill">🪣</button><button id="undo">↶ ${t('Undo')}</button><button id="clr">${t('Clear')}</button></div>
+    <div class="sktools" id="sw">${INK.map((c,i)=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="${t('Color')} ${i+1}"></button>`).join('')}<label class="sw custom" style="--pc:${st.pick}" aria-label="${t('Pick any color')}"><input type="color" id="pick" value="${st.pick}"></label></div>
+    <div class="sktools">${['pen','erase','fill'].map(k=>`<button class="tool ico" data-t="${k}" aria-label="${t({pen:'Pen',erase:'Eraser',fill:'Fill bucket'}[k])}">${ICON[k]}</button>`).join('')}<span class="sep"></span>${SIZES.map((z,i)=>`<button class="sz" data-s="${z}" aria-label="${t('Size')} ${i+1}"><span style="width:${Math.min(28,z*.7+4)}px;height:${Math.min(28,z*.7+4)}px"></span></button>`).join('')}</div>
+    <div class="sktools brushes" id="br">${BRUSHES.map(b=>`<button class="chipb" data-b="${b}"><canvas width="88" height="40" data-bp="${b}"></canvas><span>${t({pen:'Pen',crayon:'Crayon',spray:'Spray',marker:'Marker',neon:'Neon'}[b])}</span></button>`).join('')}</div>
+    <div class="sktools"><button class="tool" id="undo">↶ ${t('Undo')}</button><span class="muted" id="hint"></span><button class="tool clr" id="clr">${t('Clear all')}</button></div>
     <p class="muted" id="gotn" style="margin:0;text-align:center">${t('{n} guessed it so far',{n:S.got})}</p></div>`;
-  const cv=el.querySelector('#cv');let ctx2,Wd,Hd,cur=null;
-  const mark=()=>{el.querySelectorAll('.skc').forEach(b=>b.classList.toggle('on',b.dataset.c===st.c));el.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',+b.dataset.w===st.w&&!st.fill));el.querySelector('#fill').classList.toggle('on',st.fill)};
+  const cv=el.querySelector('#cv');let ctx2,Wd,Hd,cur=null;const $$=q=>el.querySelectorAll(q);
+  const hint=()=>{el.querySelector('#hint').textContent=st.tool==='erase'?t('Eraser: paints white'):st.tool==='fill'?t('Tap an area to fill it'):''};
+  const mark=()=>{$$('.sw[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===st.c));el.querySelector('.sw.custom').setAttribute('aria-pressed',st.c===st.pick&&!INK.includes(st.c));
+    $$('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.tool));$$('.sz').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===st.w));
+    $$('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===st.brush));hint()};
+  const preview=()=>$$('[data-bp]').forEach(c=>{const x=c.getContext('2d');x.clearRect(0,0,88,40);const k={c:st.c==='#ffffff'?'#1b1b1b':st.c,w:9,b:c.dataset.bp,p:[]};for(let i=0;i<=16;i++)k.p.push(10+i*4.25,20+Math.sin(i/2.6)*9);for(let i=0;i<k.p.length/2;i++)paintSeg(x,k,i,1)});
   const redraw=()=>drawStrokes(ctx2,st.ops,Wd,Hd);
-  const size=()=>{const r=cv.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);Wd=Math.round(r.width*dpr);Hd=Math.round(r.width*.75*dpr);cv.width=Wd;cv.height=Hd;ctx2=cv.getContext('2d');redraw()};
+  const size=()=>{const r=cv.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);Wd=Math.round(r.width*dpr);Hd=Math.round(r.width*.75*dpr);cv.width=Wd;cv.height=Hd;ctx2=cv.getContext('2d',{willReadFrequently:true});redraw()};
   const pt=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(799,Math.round((e.clientX-r.left)/r.width*800))),Math.max(0,Math.min(599,Math.round((e.clientY-r.top)/r.height*600)))]};
-  cv.onpointerdown=e=>{e.preventDefault();const p=pt(e);
-    if(st.fill){const op={c:st.c,f:1,p};st.ops.push(op);redraw();api.send({a:'stroke',c:op.c,f:1,p});return}
-    try{cv.setPointerCapture(e.pointerId)}catch(_){}cur={c:st.c,w:st.w,p};paintSeg(ctx2,cur,0,Wd/800)};
+  const toPen=()=>{if(st.tool!=='pen')st.tool='pen'};
+  cv.onpointerdown=e=>{e.preventDefault();if(st.ops.length>=400)return;const p=pt(e);
+    if(st.tool==='fill'){const op={c:st.c,f:1,p};st.ops.push(op);st.cleared=null;floodFill(ctx2,Wd,Hd,p[0]*Wd/800,p[1]*Wd/800,op.c);api.send({a:'stroke',c:op.c,f:1,p});return}
+    try{cv.setPointerCapture(e.pointerId)}catch(_){}cur={c:st.tool==='erase'?'#ffffff':st.c,w:st.w,p};if(st.tool==='pen'&&st.brush!=='pen')cur.b=st.brush;paintSeg(ctx2,cur,0,Wd/800)};
   cv.onpointermove=e=>{if(!cur)return;e.preventDefault();const p=cur.p;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const from=p.length/2;
     for(const ev of (evs.length?evs:[e])){const[x,y]=pt(ev);const dx=x-p[p.length-2],dy=y-p[p.length-1];if(dx*dx+dy*dy>=9&&p.length<1600)p.push(x,y)}
     ctx2.lineCap='round';ctx2.lineJoin='round';for(let i=from;i<p.length/2;i++)paintSeg(ctx2,cur,i,Wd/800)};
-  const end=()=>{if(!cur)return;const k=cur;cur=null;if(k.p.length===2)k.p.push(k.p[0]+1,k.p[1]);st.ops.push(k);api.send({a:'stroke',c:k.c,w:k.w,p:k.p})};
-  cv.onpointerup=end;cv.onpointercancel=end;
+  const end=()=>{if(!cur)return;const k=cur;cur=null;if(k.p.length===2)k.p.push(k.p[0]+1,k.p[1]);st.ops.push(k);st.cleared=null;api.send({a:'stroke',c:k.c,w:k.w,b:k.b,p:k.p})};
+  cv.onpointerup=end;cv.onpointercancel=end;cv.onpointerleave=end;
   for(const ty of ['touchstart','touchmove'])cv.addEventListener(ty,e=>e.preventDefault(),{passive:false});
-  el.querySelectorAll('.skc').forEach(b=>b.onclick=()=>{st.c=b.dataset.c;mark()});
-  el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{st.w=+b.dataset.w;st.fill=false;mark()});
-  el.querySelector('#fill').onclick=()=>{st.fill=!st.fill;mark()};
-  el.querySelector('#undo').onclick=()=>{if(!st.ops.length)return;st.ops.pop();redraw();api.send({a:'undo'})};
-  el.querySelector('#clr').onclick=()=>{st.ops=[];redraw();api.send({a:'clear'})};
-  requestAnimationFrame(size);mark();
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  const pickColor=c=>{st.c=c;if(st.tool==='erase')st.tool='pen';preview();mark()};
+  el.querySelector('#sw').onclick=e=>{const b=e.target.closest('[data-c]');if(b)pickColor(b.dataset.c)};
+  el.querySelector('#pick').oninput=e=>{st.pick=e.target.value.toLowerCase();e.target.closest('.sw').style.setProperty('--pc',st.pick);pickColor(st.pick)};
+  $$('[data-t]').forEach(b=>b.onclick=()=>{st.tool=b.dataset.t;mark()});
+  $$('.sz').forEach(b=>b.onclick=()=>{st.w=+b.dataset.s;if(st.tool==='fill')st.tool='pen';mark()});
+  el.querySelector('#br').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;st.brush=b.dataset.b;toPen();mark()};
+  el.querySelector('#undo').onclick=()=>{if(!st.ops.length&&st.cleared){st.ops=st.cleared;st.cleared=null}else if(st.ops.length)st.ops.pop();else return;redraw();api.send({a:'undo'})};
+  let armed=0;const clr=el.querySelector('#clr');
+  clr.onclick=()=>{if(!st.ops.length)return;
+    if(Date.now()-armed>3000){armed=Date.now();clr.textContent=t('Tap again to clear');clr.classList.add('armed');setTimeout(()=>{if(Date.now()-armed>=3000){clr.textContent=t('Clear all');clr.classList.remove('armed')}},3050);return}
+    armed=0;st.cleared=st.ops;st.ops=[];redraw();api.send({a:'clear'});clr.textContent=t('Clear all');clr.classList.remove('armed');el.querySelector('#hint').textContent=t('Cleared. Undo brings it back.')};
+  requestAnimationFrame(size);preview();mark();
 }
 
 registerGame({id:'sketch',name:'Sketch Dash',tag:'One draws, everyone races to guess. English or Spanish answers both count.',players:[2,12],art:ART,
