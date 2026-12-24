@@ -21,11 +21,16 @@ function create(ctx,roster,set){
   roster.forEach(id=>G.score[id]=0);
   const P=ctx.P,ids=()=>roster.filter(id=>P(id));
   const on=id=>P(id)&&P(id).connected;
-  const LAPS=2;
+  const LAPS=2,TYPE=set.final==='type';
+  const fold=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an|el|la|los|las|un|una) /,'');
+  const exact=g=>{const f=fold(g);return!!f&&(f===fold(G.word.en)||f===fold(G.word.es))};
+  const judges=()=>ids().filter(id=>id!==G.faker&&on(id));
+  function decide(){const v=Object.values(G.judge),y=v.filter(x=>x).length;G.ok=y>v.length-y;finish()}
   function newRound(){
-    G.round++;G.phase='show';G.ops=[];G.ti=0;G.ready=new Set();G.votes={};G.guess=null;G.caught=false;G.tally=null;
+    G.round++;G.phase='show';G.ops=[];G.ti=0;G.ready=new Set();G.votes={};G.guess=null;G.caught=false;G.tally=null;G.ok=false;G.judge={};
     let b;do{b=pick(BANK)}while(G.used.has(BANK.indexOf(b))&&G.used.size<BANK.length);G.used.add(BANK.indexOf(b));
-    G.cat=b.cat;G.word=pick(b.words);G.options=shuffle([G.word,...shuffle(b.words.filter(w=>w!==G.word)).slice(0,7)]);
+    G.cat=b.cat;G.word=pick(b.words);// harder (Guy 2026-12-24): every word in the category plus 4 look-alikes from other categories
+    G.options=shuffle([...b.words,...shuffle(BANK.filter(x=>x!==b).flatMap(x=>x.words)).slice(0,4)]);
     const ps=ids();G.faker=pick(ps);
     // draw order: rotate by round, and the faker never goes first
     let order=ps.map((_,i)=>ps[(i+G.round)%ps.length]);if(order[0]===G.faker)order.push(order.shift());
@@ -48,7 +53,7 @@ function create(ctx,roster,set){
   }
   function finish(){
     G.phase='res';ctx.stop();
-    const fakerWins=!G.caught||(G.guess&&G.guess===en(G.word));
+    const fakerWins=!G.caught||G.ok||(!TYPE&&G.guess&&G.guess===en(G.word));
     G.fakerWins=fakerWins;
     if(fakerWins)G.score[G.faker]+=2;else ids().forEach(id=>{if(id!==G.faker)G.score[id]+=1});
     fakerWins?SND.laugh():SND.fanfare();
@@ -78,13 +83,16 @@ function create(ctx,roster,set){
           <div class="chips">${G.order.map(id=>ctx.chip(P(id),id===cur?'turn':'')).join('')}</div></aside></div>`}
       if(G.phase==='vote')return`${head}<div class="split">${easel}<aside class="side">${ctx.clock()}<h1>${t("Who's the Odd Brush?")}</h1><h2>${t('Talk it out, then vote on your phone.')}</h2>
           <div class="chips">${ids().map(id=>ctx.chip(P(id),G.votes[id]?'done':'')).join('')}</div></aside></div>`;
+      if(G.phase==='judge'){const n=Object.keys(G.judge).length;return`${head}<div class="split">${easel}<aside class="side">${ctx.clock()}<h1>${t('{p} guessed “{w}”',{p:esc(name(G.faker)),w:esc(G.guess)})}</h1>
+        <h2>${t('The word was “{w}”',{w:esc(L(G.word))})}</h2><h2>${t('Is that close enough? Vote on your phone.')}</h2><div class="pill" style="font-size:20px">${t('{n} of {m} voted',{n,m:judges().length})}</div></aside></div>`}
       if(G.phase==='guess')return`${head}<div class="split">${easel}<aside class="side">${ctx.clock()}<h1>${t('Caught! It was {p}',{p:esc(name(G.faker))})}</h1><h2>${t('But they can still steal the round by guessing the secret word…')}</h2></aside></div>`;
       // result
       const tl=G.tally||{};
       return`${head}<div class="split">${easel}<aside class="side">
         <div class="banner pop">${t(G.fakerWins?(G.caught?'{p} was caught, but guessed the word!':'{p} got away with it!'):'The artists caught {p}!',{p:esc(name(G.faker))})}</div>
         <h1>${t('The word was “{w}”',{w:esc(L(G.word))})}</h1>
-        ${G.guess?`<h2>${t('{p} guessed “{w}”',{p:esc(name(G.faker)),w:esc(L(G.options.find(w=>w.en===G.guess)||G.guess))})}</h2>`:''}
+        ${G.guess?`<h2>${t('{p} guessed “{w}”',{p:esc(name(G.faker)),w:esc(TYPE?G.guess:L(G.options.find(w=>w.en===G.guess)||G.guess))})}</h2>`:''}
+        ${TYPE&&G.guess&&Object.keys(G.judge).length?`<h2>${t(G.ok?'The room said close enough!':'The room said not close enough.')}</h2>`:''}
         <h2>${t('Votes:')} ${ids().filter(id=>tl[id]).map(id=>`${esc(name(id))} ${tl[id]}`).join(' · ')||t('none')}</h2>
         ${scoreChips()}
         <button class="pri bigbtn" id="next">${t(G.round>=G.rounds?'See final scores':'Next round')}</button></aside></div>`;
@@ -99,6 +107,7 @@ function create(ctx,roster,set){
       else if(G.phase==='draw'){const ti=G.ti;G.grace=setTimeout(()=>{if(G.phase==='draw'&&G.ti===ti)nextTurn()},1800)}
       else if(G.phase==='vote')tally();
       else if(G.phase==='guess')finish();
+      else if(G.phase==='judge')decide();
     },
     tick(){if(G.phase==='draw'&&G.ti>=0&&G.ti<G.turns.length&&!on(G.turns[G.ti]))nextTurn()},
     left(p){
@@ -114,7 +123,13 @@ function create(ctx,roster,set){
         if(pts.length>=2)G.ops.push({c:p.color,w:9,p:pts});nextTurn()}
       else if(d.a==='vote'&&G.phase==='vote'&&roster.includes(d.id)&&d.id!==p.id&&!G.votes[p.id]){G.votes[p.id]=d.id;SND.pop();
         if(ids().filter(on).every(id=>G.votes[id]))tally();else{ctx.draw();ctx.pushOne(p)}}
-      else if(d.a==='guess'&&G.phase==='guess'&&p.id===G.faker&&!G.guess){G.guess=String(d.w||'').slice(0,40);finish()}
+      else if(d.a==='guess'&&G.phase==='guess'&&p.id===G.faker&&!G.guess){G.guess=String(d.w||'').trim().slice(0,40);
+        if(!TYPE||!G.guess)return finish();
+        if(exact(G.guess)){G.ok=true;return finish()}
+        if(!judges().length)return finish();
+        G.phase='judge';ctx.timer(25);SND.whoosh();ctx.draw();ctx.push()}
+      else if(d.a==='judge'&&G.phase==='judge'&&p.id!==G.faker&&!(p.id in G.judge)){G.judge[p.id]=!!d.yes;SND.pop();
+        if(judges().every(id=>id in G.judge))decide();else{ctx.draw();ctx.pushOne(p)}}
       else if(d.a==='next'&&p.vip)next();
     },
     state(p){
@@ -123,7 +138,9 @@ function create(ctx,roster,set){
       if(G.phase==='draw'){const mine=G.turns[G.ti]===me;const cur=P(G.turns[G.ti]);
         return{...base,v:'draw',k:G.round+':'+(mine?'me'+G.ti:'watch'),mine,ti:G.ti,ops:G.ops,color:p.color,who:cur?cur.name:'',whoColor:cur?cur.color:''}}
       if(G.phase==='vote')return{...base,v:'vote',k:G.round+(G.votes[me]?'v':''),voted:G.votes[me]||null,ops:G.ops,options:ids().filter(id=>id!==me).map(id=>({id,name:name(id),color:P(id).color}))};
-      if(G.phase==='guess')return me===G.faker?{...base,v:'guess',k:G.round,options:G.options}:{...base,v:'wait',k:'g'+G.round,timed:true,msg:"{p} was caught! They're guessing the word to steal the round…",mv:{p:name(G.faker)}};
+      if(G.phase==='judge')return me===G.faker?{...base,v:'wait',k:'j'+G.round,timed:true,msg:'The others are voting on whether “{w}” is close enough…',mv:{w:G.guess}}
+        :{...base,v:'judge',k:'j'+G.round+(me in G.judge?'v':''),voted:me in G.judge,guess:G.guess,word:G.word,who:name(G.faker),timed:true};
+      if(G.phase==='guess')return me===G.faker?{...base,v:'guess',k:G.round,options:TYPE?null:G.options,type:TYPE}:{...base,v:'wait',k:'g'+G.round,timed:true,msg:"{p} was caught! They're guessing the word to steal the round…",mv:{p:name(G.faker)}};
       return{...base,v:'res',k:G.round,timed:false,msg:G.fakerWins?(me===G.faker?'You got away with it! +2':'{p} wins this round.'):(me===G.faker?'You were caught!':'You caught the Odd Brush! +1'),mv:{p:name(G.faker)},score:G.score[me]};
     }
   };
@@ -182,6 +199,15 @@ const phone={
         ${S.secret.faker?`<p class="muted" style="margin:0">${t("Psst: you're the Odd Brush. Vote for someone else to throw them off.")}</p>`:''}`;
       requestAnimationFrame(()=>paintCanvas(el.querySelector('#cv'),S.ops,false));
       el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-v]').forEach(x=>x.disabled=true);b.setAttribute('aria-pressed','true');api.sure({a:'vote',id:b.dataset.v})});
+    }else if(S.v==='guess'&&S.type){
+      el.innerHTML=`<h1>${t('You were caught!')}</h1><p class="muted" style="margin:0">${t('Type the secret word to steal the round. Category:')} ${bi(S.secret.cat)}</p>
+        <form id="gf" class="row" style="gap:8px"><input id="gw" maxlength="40" autocomplete="off" placeholder="${t('The secret word')}" style="flex:1;min-height:52px;font-size:20px"><button class="pri">${t('Send')}</button></form>
+        <p class="muted small" style="margin:0">${t("English or Spanish. If it's not exact, everyone votes on whether it's close enough.")}</p>`;
+      el.querySelector('#gf').onsubmit=e=>{e.preventDefault();const w=el.querySelector('#gw').value.trim();if(!w)return;el.querySelector('#gf').querySelectorAll('input,button').forEach(x=>x.disabled=true);api.sure({a:'guess',w})};
+    }else if(S.v==='judge'){
+      el.innerHTML=`<h1>${t('Close enough?')}</h1><p style="font-size:20px;margin:0">${t('{p} guessed “{w}”',{p:esc(S.who),w:esc(S.guess)})}</p><p class="muted" style="margin:0">${t('The word was')} ${bi(S.word)}</p>
+        ${S.voted?`<p class="muted" style="font-size:18px">${t('Vote sent. Waiting for the others…')}</p>`:`<div class="row" style="gap:10px"><button class="pri" data-j="1" style="flex:1;min-height:64px;font-size:22px;background:#0f5a26;border-color:#0f5a26">✓ ${t('Close enough')}</button><button class="pri" data-j="0" style="flex:1;min-height:64px;font-size:22px;background:#9b1c1c;border-color:#9b1c1c">✕ ${t('Not close')}</button></div>`}`;
+      el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-j]').forEach(x=>x.disabled=true);api.sure({a:'judge',yes:b.dataset.j==='1'})});
     }else if(S.v==='guess'){
       el.innerHTML=`<h1>${t('You were caught!')}</h1><p class="muted" style="margin:0">${t('Guess the secret word to steal the round. Category:')} ${bi(S.secret.cat)}</p>
         <div class="list">${S.options.map(w=>`<button data-w="${esc(w.en)}">${bi(w,es)}</button>`).join('')}</div>`;
@@ -203,9 +229,9 @@ const phone={
   }
 };
 registerGame({id:'brush',name:'Odd Brush Out',tag:'One of you is faking the drawing.',players:[3,10],art:ART,
-  how:['Everyone sees the secret word on their phone, except the <b>Odd Brush</b>, who only gets the category.','Take turns adding <b>one line</b> each to the drawing on the TV. Twice around the room.','Vote on who was faking it. If the Odd Brush escapes, or gets caught but guesses the word, they score 2. Otherwise every artist scores 1.'],
-  settings:[{k:'rounds',label:'Rounds',opts:[[3,'3 rounds'],[5,'5 rounds'],[8,'8 rounds']],def:5},{k:'turn',label:'Time per line',opts:[[15,'15 sec'],[25,'25 sec'],[40,'40 sec']],def:25}],
-  howEs:['Todos ven la palabra secreta en su teléfono, menos el <b>Pincel Impostor</b>, que solo ve la categoría.','Por turnos, cada uno añade <b>una línea</b> al dibujo de la tele. Dos vueltas.','Voten quién estaba fingiendo. Si el impostor escapa, o lo atrapan pero adivina la palabra, gana 2 puntos. Si no, cada artista gana 1.'],
+  how:['Everyone sees the secret word on their phone, except the <b>Odd Brush</b>, who only gets the category.','Take turns adding <b>one line</b> each to the drawing on the TV. Twice around the room.','Vote on who was faking it. If the Odd Brush escapes, or gets caught but guesses the word, they score 2. Otherwise every artist scores 1.','<b>Final guess</b> (setting): the caught Odd Brush picks the word from a list of 16, or types it in. A typed guess that isn\'t exact goes to a vote: everyone else decides if it\'s close enough.'],
+  settings:[{k:'rounds',label:'Rounds',opts:[[3,'3 rounds'],[5,'5 rounds'],[8,'8 rounds']],def:5},{k:'final',label:'Final guess',help:'If the Odd Brush is caught, they get one guess at the word. Pick from a list of 16, or type it in: if it is not exact, everyone else votes on whether it is close enough.',opts:[['pick','Pick from a list'],['type','Type it in']],def:'pick'},{k:'turn',label:'Time per line',opts:[[15,'15 sec'],[25,'25 sec'],[40,'40 sec']],def:25}],
+  howEs:['Todos ven la palabra secreta en su teléfono, menos el <b>Pincel Impostor</b>, que solo ve la categoría.','Por turnos, cada uno añade <b>una línea</b> al dibujo de la tele. Dos vueltas.','Voten quién estaba fingiendo. Si el impostor escapa, o lo atrapan pero adivina la palabra, gana 2 puntos. Si no, cada artista gana 1.','<b>Adivinanza final</b> (ajuste): si atrapan al impostor, elige la palabra de una lista de 16 o la escribe. Si lo que escribe no es exacto, los demás votan si se acerca lo suficiente.'],
   bot(S){
     if(S.v==='show'&&!S.k.endsWith('r'))return{a:'ready'};
     if(S.v==='draw'&&S.mine){const p=[];let x=200+Math.random()*400,y=150+Math.random()*300,a=Math.random()*6.28;
@@ -213,6 +239,8 @@ registerGame({id:'brush',name:'Odd Brush Out',tag:'One of you is faking the draw
       return{a:'line',ti:S.ti,p}}
     if(S.v==='vote'&&!S.voted&&S.options&&S.options.length)return{a:'vote',id:pick(S.options).id};
     if(S.v==='guess'&&S.options)return{a:'guess',w:pick(S.options).en};
+    if(S.v==='guess'&&S.type)return{a:'guess',w:pick(['a cat','something big','um… a hat?','tree'])};
+    if(S.v==='judge'&&!S.voted)return{a:'judge',yes:Math.random()<.4};
     return null},
   create,phone});
 })();

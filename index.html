@@ -81,7 +81,7 @@ main#tv{max-width:1500px}
 .muted{color:var(--ink-3)}.small{font-size:13px}#url{word-break:break-all}
 .ppl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:30px}
 .ppl span,.ppl button{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;font:inherit;font-weight:700;color:inherit;cursor:pointer}
-.ppl .lead{background:#fff3bf;border-color:#fcc419}
+.ppl .islead{background:#f4c542;border-color:#b8860b;color:#2b1d00;font-weight:800;box-shadow:0 0 0 3px #f4c54266}
 .leadrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}.leadrow button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font:inherit;font-weight:700;color:inherit}
 .room a{color:var(--accent);margin-top:8px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
@@ -99,6 +99,9 @@ div.g.spin{transform:translateY(-3px) scale(1.03);border-color:var(--g);box-shad
 #rnd .row a,#rnd .row button{font:700 18px var(--f-ui);min-height:52px;padding:0 24px;border-radius:12px;cursor:pointer;display:inline-grid;place-items:center;text-decoration:none}
 #rnd .row a{background:var(--g);color:#fff;border:0}#rnd .row button{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 #ph{max-width:460px}
+.p1{margin:6px 0 0;padding:10px 14px;border-radius:14px;background:#fff3bf;border:2px solid #f4c542;color:#2b1d00;font:800 18px var(--f-ui)}
+.p1.me{background:#f4c542;border-color:#b8860b;font-size:20px}
+#rmt{font:800 18px var(--f-ui);min-height:54px;border-radius:14px;border:0;background:#11201c;color:#fff;cursor:pointer;margin-top:8px;width:100%}
 .fsb{font:700 15px var(--f-ui);min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
 #pick{display:flex;flex-direction:column;gap:10px;text-align:left}#pick:empty{display:none}
 #pick h2{margin:6px 0 0;font-size:22px}
@@ -169,7 +172,7 @@ const HOW={
   ['Lucky Dice',['Call the roll of two dice: <b>Under 7</b> or <b>Over 7</b> pays 2.3x, <b>Lucky 7</b> or <b>Doubles</b> pays 5.8x, <b>Snake eyes</b> pays 34x.']]]],
  'brush':['Odd Brush Out','#e0662f',[
   ['How to play',['Everyone sees a secret word on their phone, except the <b>Odd Brush</b>, who only sees the category.','Take turns adding <b>one line</b> each to the drawing on the TV, without lifting your finger. Two laps around the room.','Talk it over, then everyone votes on who the Odd Brush is.','If the Odd Brush is caught, they get one chance to pick the secret word from a list.']],
-  ['Scoring',['Odd Brush escapes, or is caught but guesses the word: <b>Odd Brush +2</b>.','Odd Brush caught and guesses wrong: <b>every artist +1</b>.']],
+  ['Scoring',['Odd Brush escapes, or is caught but guesses the word: <b>Odd Brush +2</b>.','Odd Brush caught and guesses wrong: <b>every artist +1</b>.','<b>Final guess</b> setting: pick the word from a list of 16, or type it in. A typed guess that isn\'t exact goes to a vote: everyone else decides if it\'s close enough.']],
   ['Tips',['Artists: prove you know the word, but don\'t make it so obvious the Odd Brush can work it out.','Odd Brush: watch the early lines, then add something vague but confident.']]]],
  'tales':['Tall Tales','#7b4bc4',[
   ['How to play',['The TV shows a strange but <b>true</b> fact with a word missing.','Everyone writes a <b>fake answer</b> that sounds true. (The game rejects the real answer.)','All the fakes and the real answer are mixed up. Pick the one you think is real. You can\'t pick your own.','The TV reveals who fell for which fake, then the truth.']],
@@ -267,7 +270,7 @@ const HOW_ES={
   ['Dados de la suerte',['Adivina la tirada de dos dados: <b>Menos de 7</b> o <b>Más de 7</b> paga 2,3x, <b>7 de la suerte</b> o <b>Dobles</b> paga 5,8x, <b>Ojos de serpiente</b> (dos unos) paga 34x.']]],
  'brush':[
   ['Cómo se juega',['Todos ven una palabra secreta en su teléfono, menos el <b>Pincel Impostor</b>, que solo ve la categoría.','Por turnos, cada uno añade <b>una línea</b> al dibujo en la tele, sin levantar el dedo. Dos vueltas.','Hablen y luego todos votan quién es el Pincel Impostor.','Si lo atrapan, tiene una oportunidad de elegir la palabra secreta de una lista.']],
-  ['Puntos',['El impostor escapa, o lo atrapan pero adivina la palabra: <b>impostor +2</b>.','Lo atrapan y falla la palabra: <b>cada artista +1</b>.']],
+  ['Puntos',['El impostor escapa, o lo atrapan pero adivina la palabra: <b>impostor +2</b>.','Lo atrapan y falla la palabra: <b>cada artista +1</b>.','Ajuste <b>Adivinanza final</b>: elegir la palabra de una lista de 16, o escribirla. Si lo escrito no es exacto, los demás votan si se acerca lo suficiente.']],
   ['Consejos',['Artistas: demuestren que conocen la palabra, pero sin ponérsela fácil al impostor.','Impostor: fíjate en las primeras líneas y añade algo vago pero con seguridad.']]],
  'tales':[
   ['Cómo se juega',['La tele muestra un dato raro pero <b>cierto</b> al que le falta una palabra.','Cada uno escribe una <b>respuesta falsa</b> que suene creíble. (El juego no acepta la respuesta real.)','Se mezclan las falsas con la real. Elige la que creas que es la verdadera. No puedes elegir la tuya.','La tele revela quién cayó en cada mentira y, al final, la verdad.']],
@@ -399,6 +402,8 @@ function tvRoom(){
     const u=new URL(location.href);u.searchParams.set('room',CODE);history.replaceState(null,'',u)}
   hub=GNHub.open(CODE,m=>{if(m&&m.t==='hi'&&m.pid){people[String(m.pid).slice(0,40)]={name:String(m.name||'?').slice(0,16),seen:Date.now()};if(!storedLead())setLead(people[String(m.pid).slice(0,40)].name);else drawPeople()}
     else if(m&&m.t==='lead'&&m.name&&lk(m.by)===lk(leadName())){const n=names().find(x=>lk(x)===lk(m.name));if(n)setLead(n)}
+    else if(m&&m.t==='scroll'&&leadName()&&lk(m.by)===lk(leadName())){const se=document.scrollingElement||document.documentElement;
+      if(m.to==='top')se.scrollTo({top:0});else if(m.to==='end')se.scrollTo({top:se.scrollHeight});else if(m.page)se.scrollBy({top:m.page*innerHeight*.8});else se.scrollBy({top:Math.max(-2000,Math.min(2000,+m.dy||0))})}
     else if(m&&m.t==='pick'&&leadName()&&lk(m.by)===lk(leadName())){const g=GAMES.find(x=>x.href===m.h);if(g)location.href=gameHref(g)}});
   say=()=>hub.send({t:'at',g:'menu',n:Object.keys(people).length,tn:window.GNNight&&GNNight.brief&&GNNight.brief(),ld:leadName(),nm:names()});say();setInterval(say,2000);
   setInterval(()=>{const now=Date.now();let ch=false;for(const k in people)if(now-people[k].seen>9000){delete people[k];ch=true}if(ch)drawPeople()},3000);
@@ -413,7 +418,7 @@ function tvRoom(){
 function joinURL(){return location.origin+location.pathname+'?hub='+CODE+LOC}
 let lastN=-1;
 function drawPeople(){const k=Object.keys(people),ld=lk(leadName());if(!PHONE&&k.length!==lastN){lastN=k.length;render();return}
-  $('ppl').innerHTML=k.length?k.map(id=>`<button type="button" data-lead="${esc(people[id].name)}" class="${lk(people[id].name)===ld?'lead':''}">${lk(people[id].name)===ld?'👑 ':''}${esc(people[id].name)}</button>`).join('')+`<p class="small muted" style="width:100%;margin:4px 0 0">${tx('leadtip')}</p>`:`<em class="muted small">${tx('nobody')}</em>`;
+  $('ppl').innerHTML=k.length?k.map(id=>`<button type="button" data-lead="${esc(people[id].name)}" class="${lk(people[id].name)===ld?'islead':''}">${lk(people[id].name)===ld?'👑 ':''}${esc(people[id].name)}</button>`).join('')+`<p class="small muted" style="width:100%;margin:4px 0 0">${tx('leadtip')}</p>`:`<em class="muted small">${tx('nobody')}</em>`;
   document.querySelectorAll('[data-lead]').forEach(b=>b.onclick=()=>setLead(b.dataset.lead))}
 function gameHref(g){return g.href+(g.href.includes('?')?'&':'?')+'room='+CODE+LOC}
 function wireSearch(){const gq=$('gq');gq.oninput=()=>{QUERY=gq.value;render()};$('gqx').onclick=()=>{QUERY='';gq.value='';render();gq.focus()};gq.onkeydown=e=>{if(e.key==='Escape'){QUERY='';gq.value='';render()}}}
@@ -468,10 +473,26 @@ let ldKey='';
 function drawLead(ld,nm){const box=$('ldbox');if(!box)return;const me=lk(ld)===lk(myName());const key=ld+'|'+nm.join(',')+'|'+LANG;if(key===ldKey&&box.innerHTML)return;ldKey=key;
   if(!ld){box.innerHTML='';return}
   const others=nm.filter(n=>lk(n)!==lk(myName()));
-  box.innerHTML=me?`<p style="font-size:19px;margin:6px 0 0"><b>${esc(tx('youlead'))}</b></p>${others.length?`<p class="muted small" style="margin:6px 0 0">${esc(tx('handoff'))}</p><div class="leadrow">${others.map(n=>`<button type="button" data-hand="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}`
-    :`<p class="muted" style="margin:6px 0 0">${esc(tx('leadis',{n:ld}))}</p>`;
+  box.innerHTML=me?`<div class="p1 me">👑 ${esc(tx('youlead'))}</div>${remoteBtn()}${others.length?`<p class="muted small" style="margin:6px 0 0">${esc(tx('handoff'))}</p><div class="leadrow">${others.map(n=>`<button type="button" data-hand="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}`
+    :`<div class="p1">${esc(tx('leadis',{n:ld}))}</div>`;
   box.querySelectorAll('[data-hand]').forEach(b=>b.onclick=()=>{phub&&phub.send({t:'lead',name:b.dataset.hand,by:myName()});box.querySelectorAll('button').forEach(x=>x.disabled=true)});
+  const rb=$('rmt');if(rb)rb.onclick=openRemote;
   drawPicker(me)}
+const remoteBtn=()=>`<button type="button" id="rmt">📺 ${esc(LANG==='es'?'Controlar la tele (desplazar)':'Control the TV (scroll)')}</button>`;
+function openRemote(){if(document.getElementById('gn-rpan'))return;const ES=LANG==='es',F='var(--f-ui)';const snd=o=>phub&&phub.send({...o,t:'scroll',by:myName()});
+  const pan=document.createElement('div');pan.id='gn-rpan';pan.style.cssText=`position:fixed;inset:0;z-index:9990;background:#11201c;color:#fff;display:flex;flex-direction:column;gap:12px;padding:16px;padding-top:max(16px,env(safe-area-inset-top));font:700 18px ${F}`;
+  const B=(t,c)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText=`min-height:56px;border-radius:14px;border:0;background:#2b4a42;color:#fff;font:800 19px ${F};cursor:pointer;${c||''}`;return b};
+  const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;gap:10px';const tl=document.createElement('div');tl.style.flex='1';
+  tl.innerHTML=`📺 ${ES?'Controlando la tele':'Controlling the TV'}<div style="font:400 14px ${F};opacity:.75">${ES?'Desliza el dedo en el recuadro para mover la pantalla grande.':'Slide your finger on the pad to scroll the big screen.'}</div>`;
+  const back=B(ES?'📱 Volver':'📱 Back','background:#2f9e44;padding:0 16px');back.onclick=()=>pan.remove();top.append(tl,back);
+  const pad=document.createElement('div');pad.style.cssText=`flex:1;min-height:200px;border-radius:18px;border:2px dashed #ffffff55;display:grid;place-items:center;font:700 20px ${F};touch-action:none;user-select:none;-webkit-user-select:none`;pad.textContent=ES?'↕ Desliza aquí':'↕ Slide here';
+  let y0=null,acc=0,tm=null;const fl=()=>{tm=null;if(Math.abs(acc)>=2){snd({dy:Math.round(acc*3)});acc=0}};
+  pad.addEventListener('pointerdown',e=>{y0=e.clientY;try{pad.setPointerCapture(e.pointerId)}catch(_){}});
+  pad.addEventListener('pointermove',e=>{if(y0==null)return;e.preventDefault();acc+=y0-e.clientY;y0=e.clientY;if(!tm)tm=setTimeout(fl,90)});
+  const up=()=>{y0=null;fl()};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+  [[ES?'▲ Arriba':'▲ Up',{page:-1}],[ES?'▼ Abajo':'▼ Down',{page:1}],[ES?'⤒ Al inicio':'⤒ Top',{to:'top'}],[ES?'⤓ Al final':'⤓ Bottom',{to:'end'}]].forEach(([l,o])=>{const b=B(l);b.onclick=()=>snd(o);row.appendChild(b)});
+  pan.append(top,pad,row);document.body.appendChild(pan)}
 /* Party leader's phone picks the game (Guy 2026-12-24): browse the menu here, the TV opens it */
 let PK={q:'',fit:true,sel:null};
 function drawPicker(me){const el=$('pick');if(!el)return;if(!me||leaving){el.innerHTML='';return}

@@ -117,7 +117,7 @@
       send=o=>h.send(o);hk=()=>h.kick&&h.kick();
       const addBtn=()=>{if(pbtn||!document.body)return;
         const bar=document.createElement('div');bar.id='gn-ctl';bar.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:6px';
-        const st='width:44px;height:36px;border-radius:12px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.88);font-size:18px;line-height:1;cursor:pointer;padding:0';
+        const st='width:44px;height:36px;border-radius:12px;border:1px solid rgba(0,0,0,.15);background:#ffffff;color:#11201c;font-size:18px;line-height:1;cursor:pointer;padding:0;box-shadow:0 1px 3px rgba(0,0,0,.25)';
         pbtn=document.createElement('button');pbtn.id='gn-pz';pbtn.textContent='⏸';pbtn.setAttribute('aria-label',ES?'Pausar el juego':'Pause the game');pbtn.style.cssText=st+';display:none';pbtn.onclick=()=>ask(!PZ);
         cbtn=document.createElement('button');cbtn.id='gn-lead';cbtn.textContent='👑';cbtn.setAttribute('aria-label',ES?'Pasar el liderazgo':'Hand off party leader');cbtn.style.cssText=st+';display:none';
         cbtn.onclick=()=>{if(pop){closePop();return}if(!L)return;const meN=myName();pickLead(L.nm.filter(n=>lk(n)!==lk(meN)),'',n=>send({t:'lead',name:n,by:meN}),cbtn)};
@@ -125,7 +125,7 @@
         const hIdle=ES?'← Juegos':'← Games';hbtn.textContent=hIdle;hbtn.setAttribute('aria-label',ES?'Volver al menú para elegir otro juego':'Back to the menu to pick another game');
         let hArm=0;hbtn.onclick=()=>{if(Date.now()-hArm<3000){send&&send({t:'menu',by:myName()});hbtn.disabled=true;return}
           hArm=Date.now();hbtn.textContent=ES?'¿Salir? Toca otra vez':'Leave? Tap again';hbtn.style.background='#d8473a';hbtn.style.color='#fff';
-          setTimeout(()=>{if(Date.now()-hArm>=3000){hbtn.textContent=hIdle;hbtn.style.background='rgba(255,255,255,.88)';hbtn.style.color=''}},3050)};
+          setTimeout(()=>{if(Date.now()-hArm>=3000){hbtn.textContent=hIdle;hbtn.style.background='#ffffff';hbtn.style.color='#11201c'}},3050)};
         rbtn=document.createElement('button');rbtn.id='gn-remote';rbtn.textContent='📺';rbtn.style.cssText=st+';display:none';rbtn.setAttribute('aria-label',ES?'Controlar la tele':'Control the TV');
         rbtn.onclick=()=>remote(true);
         bar.append(hbtn,pbtn,cbtn,rbtn);document.body.appendChild(bar);
