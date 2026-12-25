@@ -620,3 +620,5 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .tchip{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 10px;border-radius:10px;font-weight:700;text-align:left;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tchip i{flex:none;width:14px;height:14px;border-radius:50%}
 .twarn{color:#c0392b;font-weight:700;margin:8px 0 0}
+
+.agrid.ph .aw .awt{position:static;font-size:inherit;overflow-wrap:normal;word-break:normal;hyphens:manual;-webkit-hyphens:manual;line-height:1.05}

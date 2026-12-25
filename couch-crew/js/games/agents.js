@@ -96,12 +96,16 @@ const phone={
   render(S,api,el){draw(S,api,el)},
   update(S,api,el){draw(S,api,el)}
 };
+// long words on the small phone board: smaller text, and a soft hyphen near the middle so they never break mid-letter at random
+const shy=w=>{w=String(w);const fs=w.length>11?9:w.length>8?10:11;let h=esc(w);
+  if(w.length>8&&!/\s/.test(w)){const m=Math.round(w.length/2);let c=m;for(let d=0;d<4;d++){if(/[aeiouáéíóú]/i.test(w[m+d-1]||'')&&!/[aeiouáéíóú]/i.test(w[m+d]||'')){c=m+d;break}if(/[aeiouáéíóú]/i.test(w[m-d-1]||'')&&!/[aeiouáéíóú]/i.test(w[m-d]||'')){c=m-d;break}}h=esc(w.slice(0,c))+'&shy;'+esc(w.slice(c))}
+  return`<span class="awt" style="font-size:${fs}px">${h}</span>`};
 function draw(S,api,el){
   const T=S.turn,my=S.team===T,col={r:'#e85d4a',b:'#2f7fd8'};
   const head=`<div class="card" style="border-left:8px solid ${col[S.team]}"><b>${t('You are on the {t} team',{t:t(TEAMN[S.team])})}${S.handler?' · '+t('Handler'):''}</b><div class="muted">${t('Red {a} left · Blue {b} left',{a:S.rr,b:S.rb})}</div></div>`;
   const known=S.key||S.shown;
   const canPick=S.v==='guess'&&my&&!S.handler;
-  const grid=`<div class="agrid ph">${S.words.map((w,i)=>{const k=known&&known[i];return`<button class="aw ${k?'k'+k:''} ${S.rev[i]?'rev':''} ${S.mine===i?'mine':''}" data-w="${i}" ${canPick&&!S.rev[i]?'':'disabled'}>${esc(w)}${k==='x'?' 💣':''}</button>`}).join('')}</div>`;
+  const grid=`<div class="agrid ph">${S.words.map((w,i)=>{const k=known&&known[i];return`<button class="aw ${k?'k'+k:''} ${S.rev[i]?'rev':''} ${S.mine===i?'mine':''}" data-w="${i}" ${canPick&&!S.rev[i]?'':'disabled'}>${shy(w)}${k==='x'?' 💣':''}</button>`}).join('')}</div>`;
   let top='';
   if(S.v==='end')top=`<h1>${t('{t} team wins!',{t:t(TEAMN[S.winner])})}</h1>`;
   else if(S.v==='clue'&&my&&S.handler)top=`<h2 style="margin:0">${t('Give your team a one-word clue and a number')}</h2>
@@ -111,7 +115,8 @@ function draw(S,api,el){
   else if(canPick)top=`<h2 style="margin:0">${t('Clue:')} <b>${esc(S.clue.w.toUpperCase())} · ${S.clue.n===0?'∞':S.clue.n}</b></h2><p class="muted" style="margin:0">${t('Talk it over, then tap a word. {n} guesses left.',{n:S.gl>50?'∞':S.gl})}</p>`;
   else top=`<h2 style="margin:0">${t('Clue:')} <b>${esc(S.clue.w.toUpperCase())} · ${S.clue.n===0?'∞':S.clue.n}</b></h2><p class="muted" style="margin:0">${S.handler&&my?t("Your team is guessing. No hints, Handler!"):t('The {t} team is guessing.',{t:t(TEAMN[T])})}</p>`;
   const v=api.mem.cw;
-  el.innerHTML=`${head}${top}${grid}${canPick?`<button class="wide" id="stop">${t('End our turn')}</button>`:''}`;
+  // Guy 2026-12-25: a clear Done button right under the clue, not hidden below the board
+  el.innerHTML=`${head}${top}${canPick?`<button class="pri wide" id="stop" style="background:#11201c;border-color:#11201c;min-height:52px;font-size:19px">✋ ${t('Done guessing')}</button>`:''}${grid}`;
   const cw=el.querySelector('#cw');if(cw&&v)cw.value=v;if(cw)cw.oninput=()=>api.mem.cw=cw.value;
   const s=el.querySelector('#send');if(s)s.onclick=()=>{const w=cw.value.trim();if(!w)return;api.mem.cw='';api.send({a:'clue',w,n:+el.querySelector('#cn').value})};
   el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>api.send({a:'pick',i:+b.dataset.w}));
