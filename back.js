@@ -27,6 +27,7 @@
   window.cancelAnimationFrame=id=>{const r=rmap.get(id);if(r!=null){rCAF(r);rmap.delete(id)}};
   let ES=false;try{ES=(localStorage.getItem('gn-lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en'))==='es'}catch(e){}
   const FONT='Calibri,Carlito,"Segoe UI",system-ui,sans-serif';
+  let SETS=[],sbtn=null,span=null;
   let pzBy='',hk=null,send=null,veil=null,pbtn=null,cbtn=null,hbtn=null,rbtn=null,rpan=null,goBtn=null,isLead=TV;
   // leader's phone: a TV remote panel. Drag on the pad to scroll the TV; "Back to my game" returns to playing
   const remote=on=>{if(!on){if(rpan){rpan.remove();rpan=null}return}if(rpan||!send)return;
@@ -49,6 +50,24 @@
     const bu=B(ES?'▲ Arriba':'▲ Up'),bd=B(ES?'▼ Abajo':'▼ Down'),bt=B(ES?'⤒ Al inicio':'⤒ Top'),be=B(ES?'⤓ Al final':'⤓ Bottom');
     bu.onclick=go({page:-1});bd.onclick=go({page:1});bt.onclick=go({to:'top'});be.onclick=go({to:'end'});
     row.append(bu,bd,bt,be);rpan.append(top,pad,row);document.body.appendChild(rpan)};
+  // leader's phone: the game's settings, copied from the TV's lobby
+  const setPanel=mode=>{if(!mode){if(span){span.remove();span=null}return}
+    if(mode==='refresh'){if(!span)return;const cur=JSON.stringify(SETS.map(x=>[x.id,x.o.length]));
+      if(span.dataset.k!==cur){span.remove();span=null;setPanel(true);return}
+      SETS.forEach(x=>{const el=span.querySelector(`select[data-id="${x.id}"]`);if(el&&document.activeElement!==el&&Date.now()-(+el.dataset.t||0)>2500)el.value=x.v});return}
+    if(span||!send||!SETS.length)return;
+    span=document.createElement('div');span.id='gn-span';span.dataset.k=JSON.stringify(SETS.map(x=>[x.id,x.o.length]));
+    span.style.cssText=`position:fixed;inset:0;z-index:99990;background:#11201c;color:#fff;display:flex;flex-direction:column;gap:10px;padding:16px;padding-top:max(16px,env(safe-area-inset-top));overflow:auto;font:700 18px ${FONT}`;
+    const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+    const tl=document.createElement('div');tl.style.cssText='flex:1;min-width:160px';tl.innerHTML=`⚙️ ${ES?'Ajustes del juego':'Game settings'}<div style="font:400 14px ${FONT};opacity:.75">${ES?'Los cambios salen en la tele al instante.':'Changes show on the TV right away.'}</div>`;
+    const back=document.createElement('button');back.textContent=ES?'✓ Listo':'✓ Done';back.style.cssText=`min-height:48px;padding:0 18px;border-radius:14px;border:0;background:#2f9e44;color:#fff;font:800 18px ${FONT};cursor:pointer`;back.onclick=()=>setPanel(false);
+    top.append(tl,back);span.appendChild(top);
+    SETS.forEach(x=>{const row=document.createElement('label');row.style.cssText='display:flex;flex-direction:column;gap:6px;background:#1d3530;border-radius:14px;padding:10px 12px';
+      const t=document.createElement('span');t.textContent=x.l;t.style.cssText='font:700 16px '+FONT+';overflow-wrap:anywhere';
+      const se=document.createElement('select');se.dataset.id=x.id;se.style.cssText=`min-height:46px;border-radius:10px;border:0;padding:0 10px;font:600 17px ${FONT};background:#fff;color:#11201c;width:100%`;
+      x.o.forEach(([v,tx])=>{const o=document.createElement('option');o.value=v;o.textContent=tx;se.appendChild(o)});se.value=x.v;
+      se.onchange=()=>{se.dataset.t=Date.now();send({t:'gset',id:x.id,v:se.value,by:myName()})};row.append(t,se);span.appendChild(row)});
+    document.body.appendChild(span)};
   const setPause=on=>{on=!!on;if(on===PZ)return;
     if(on){pAt=Date.now();pAtP=performance.now();PZ=true}else{off=rDN()-pAt;offP=rPN()-pAtP;PZ=false}
     window.GN_PAUSED=PZ;
@@ -62,9 +81,11 @@
     if(veil){const cr=isLead||(!TV&&pzBy&&lk(myName())===pzBy);goBtn.style.display=cr?'':'none';veil.lastChild.style.display=cr?'none':''}
     if(veil){if(on)document.body.appendChild(veil);else veil.remove()}
     if(pbtn)pbtn.textContent=on?'▶':'⏸'};
+  let askN=0;
   const ask=on=>{if(TV){if(!on)pzBy='';setPause(on);send&&send()}else if(isLead||(!on&&pzBy&&lk(myName())===pzBy)){const m={t:'pz',on:!!on,by:myName()};send&&send(m);
-    // if the TV didn't answer (the connection can go stale while paused on a phone), reconnect and try again
-    setTimeout(()=>{if(PZ!==!!on){hk&&hk();setTimeout(()=>{if(PZ!==!!on)send&&send(m)},2500)}},3000)}};
+    // if the TV didn't answer (the connection can go stale while paused on a phone), reconnect and try again.
+    // Only the newest tap retries: an old "pause" retry must never undo a "resume" tapped right after it (Guy 2026-12-25)
+    const n=++askN;setTimeout(()=>{if(n!==askN||PZ===!!on)return;hk&&hk();setTimeout(()=>{if(n===askN&&PZ!==!!on)send&&send(m)},2500)},3000)}};
 
   /* ---- Party leader: the phone that can start games and change settings. The TV (or the leader's phone)
      can hand it to someone else. The choice is kept by name for this room, so it carries over between games.
@@ -96,21 +117,31 @@
   const tvScroll=m=>{const el=scroller();const h=el===document.scrollingElement?innerHeight:el.clientHeight;
     if(m.to==='top')el.scrollTo({top:0});else if(m.to==='end')el.scrollTo({top:el.scrollHeight});
     else if(m.page)el.scrollBy({top:m.page*h*.8});else el.scrollBy({top:Math.max(-2000,Math.min(2000,+m.dy||0)),behavior:'auto'})};
+  // the leader's phone can change the game's lobby settings (Guy 2026-12-25): the TV lists its visible drop-downs,
+  // the phone shows the same ones, and a change is applied to the TV's own drop-down as if it was picked there.
+  // Couch Crew games already do this themselves.
+  const setEls=()=>here==='couch-crew'?[]:[...document.querySelectorAll('select[id]')].filter(e=>e.offsetParent&&!e.disabled&&!e.closest('header,dialog,[id^="gn-"]'));
+  const setLabel=e=>{const lab=e.closest('label')||(e.id&&document.querySelector(`label[for="${e.id}"]`));if(!lab)return e.getAttribute('aria-label')||e.id;
+    const c=lab.cloneNode(true);c.querySelectorAll('select,button,.hq,.qm').forEach(x=>x.remove());return c.textContent.replace(/[?？]\s*$/,'').replace(/\s+/g,' ').trim()||e.id};
+  const tvSets=()=>{try{return setEls().slice(0,16).map(e=>({id:e.id,l:setLabel(e).slice(0,40),v:e.value,o:[...e.options].map(o=>[o.value,o.text.trim().slice(0,40)])}))}catch(e){return[]}};
   // i = this TV page's id: when the TV reopens the same game (play it again from the menu), phones reload into the new one
   const I=Math.random().toString(36).slice(2,8);
   if(ROOM.length===4)withHub(()=>{const h=GNHub.open(ROOM,m=>{if(!m)return;
       if(m.t==='pz'){const L=leadNow();const ok=(L&&lk(m.by)===lk(L.ld))||(!m.on&&PZ&&pzBy&&lk(m.by)===pzBy);if(ok){pzBy=m.on?lk(m.by):'';setPause(m.on);send&&send()}} // the leader pauses; the leader or whoever paused can resume
       else if(m.t==='lead'&&m.name){const L=leadNow();if(L&&lk(m.by)===lk(L.ld)&&L.nm.some(n=>lk(n)===lk(m.name)))makeLead(L.nm.find(n=>lk(n)===lk(m.name)))}
+      else if(m.t==='gset'){const L=leadNow();if(L&&L.ld&&lk(m.by)===lk(L.ld)){const el=setEls().find(e=>e.id===m.id);
+        if(el&&[...el.options].some(o=>o.value===String(m.v))){el.value=String(m.v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>send&&send(),150)}}}
       else if(m.t==='scroll'){const L=leadNow();if(L&&L.ld&&lk(m.by)===lk(L.ld))tvScroll(m)}
       else if(m.t==='menu'){const L=leadNow();if(L&&L.ld&&lk(m.by)===lk(L.ld))location.href=`../?room=${ROOM}${loc}`}}); // leader's phone: back to the menu to pick the next game
-    const say=()=>h.send({t:'at',g:here,i:I,p:PZ,pb:pzBy,...(leadNow()||{})});send=say;setTimeout(say,1500);setInterval(say,2000)});
+    const say=()=>{const o={t:'at',g:here,i:I,p:PZ,pb:pzBy,...(leadNow()||{})};const st=tvSets();if(st.length)o.st=st;h.send(o)};send=say;setTimeout(say,1500);setInterval(say,2000)});
   if(HUBJ.length===4){
     let tvI='',gone=false;
     const reload=()=>{if(gone)return;gone=true;keepName();location.reload()};
     let L=null;
     withHub(()=>{const h=GNHub.open(HUBJ,m=>{if(!m||m.t!=='at'||!m.g||gone)return;
       if(m.g===here){if(m.i){if(tvI&&m.i!==tvI)reload();tvI=m.i}pzBy=String(m.pb||'');setPause(!!m.p);
-        L=m.ld?{ld:m.ld,nm:m.nm||[]}:null;isLead=!!L&&lk(L.ld)===lk(myName());
+        L=m.ld?{ld:m.ld,nm:m.nm||[]}:null;isLead=!!L&&lk(L.ld)===lk(myName());SETS=Array.isArray(m.st)?m.st:[];
+        if(sbtn)sbtn.style.display=isLead&&SETS.length?'':'none';if(span){if(!isLead||!SETS.length)setPanel(false);else setPanel('refresh')}
         if(cbtn)cbtn.style.display=isLead&&L.nm.length>1?'':'none';if(pbtn)pbtn.style.display=isLead?'':'none';if(hbtn)hbtn.style.display=isLead?'':'none';if(rbtn)rbtn.style.display=isLead?'':'none';if(!isLead&&rpan)remote(false);
         if(veil&&goBtn){const cr=isLead||(pzBy&&lk(myName())===pzBy);goBtn.style.display=cr?'':'none';veil.lastChild.style.display=cr?'none':''}return}
       gone=true;keepName();location.href=m.g==='menu'?`../?hub=${HUBJ}${loc}`:`../${encodeURIComponent(m.g)}/?join=${HUBJ}&hub=1${loc}`});
@@ -128,7 +159,9 @@
           setTimeout(()=>{if(Date.now()-hArm>=3000){hbtn.textContent=hIdle;hbtn.style.background='#ffffff';hbtn.style.color='#11201c'}},3050)};
         rbtn=document.createElement('button');rbtn.id='gn-remote';rbtn.textContent='📺';rbtn.style.cssText=st+';display:none';rbtn.setAttribute('aria-label',ES?'Controlar la tele':'Control the TV');
         rbtn.onclick=()=>remote(true);
-        bar.append(hbtn,pbtn,cbtn,rbtn);document.body.appendChild(bar);
+        sbtn=document.createElement('button');sbtn.id='gn-sets';sbtn.textContent='⚙️';sbtn.style.cssText=st+';display:none';sbtn.setAttribute('aria-label',ES?'Ajustes del juego':'Game settings');
+        sbtn.onclick=()=>setPanel(true);
+        bar.append(hbtn,pbtn,cbtn,sbtn,rbtn);document.body.appendChild(bar);
         // on phones with a top bar, sit in a small row right under it so nothing is ever covered
         const FLOAT=bar.style.cssText,dock=()=>{const sp=[...document.querySelectorAll('.bar>.sp,.pbar>.sp')].find(e=>e.offsetParent);
           if(sp){const top=sp.parentNode;if(bar.previousSibling!==top){top.after(bar);bar.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin:4px 0 8px;padding:0 4px';[pbtn,cbtn].forEach(b=>{b.style.width='44px';b.style.height='34px';b.style.fontSize='17px'});hbtn.style.height='34px'}}
