@@ -24,7 +24,7 @@ function create(ctx,roster,set){
   function newRound(starter){
     G.round++;G.phase='place';G.hi=0;G.bidder=null;G.passed={};G.flips=[];G.need=0;G.res=null;G.log='';
     alive().forEach(id=>G.stack[id]=[]);
-    G.cur=G.order.indexOf(starter&&!G.out[starter]?starter:alive()[0]);
+    G.cur=G.order.indexOf(starter&&!G.out[starter]?starter:alive()[0]);G.first=curId();
     ctx.timer(tt);SND.whoosh();
   }
   function advance(){do{G.cur=(G.cur+1)%G.order.length}while(G.out[curId()]||(G.phase==='bid'&&G.passed[curId()]))}
@@ -73,14 +73,14 @@ function create(ctx,roster,set){
     const w=finished();
     if(w){const rest=G.order.filter(id=>id!==w).sort((x,y)=>(G.pts[y]-G.pts[x])||((G.out[y]?0:1)-(G.out[x]?0:1)));
       ctx.over({title:'{p} wins!',v:{p:name(w)},sub:'Two clean flips, no thorns',rows:[w,...rest].map((id,i)=>({id,score:G.out[id]?'Out':G.pts[id]===1?'1 point':'{n} points',sv:{n:G.pts[id]},win:i===0}))});return}
-    const r=G.res;let st=r.ok?r.by:(r.owner!==r.by&&!G.out[r.owner]?r.owner:r.by);
-    if(G.out[st]){const i=G.order.indexOf(st);for(let k=1;k<=G.order.length;k++){const c=G.order[(i+k)%G.order.length];if(!G.out[c]){st=c;break}}}
+    // Guy 2026-12-25: keep one fixed order around the table; each round starts with the next player in that order
+    let st=null;const i=G.order.indexOf(G.first);for(let k=1;k<=G.order.length;k++){const c=G.order[(i+k)%G.order.length];if(!G.out[c]){st=c;break}}
     newRound(st);ctx.draw();ctx.push();
   }
   // a player who is away or out of time: play it safe
   function auto(){
     const id=curId(),h=hand(id);
-    if(G.phase==='place'){alive().forEach(x=>{if(!G.stack[x].length)place(x,hand(x).r?'r':'t')});startTurns();return}
+    if(G.phase==='place'){if(!G.stack[id].length)place(id,h.r?'r':'t');advance();if(allPlaced())startTurns();else ctx.timer(tt);return}
     if(G.phase==='turn'){if(h.r>0)place(id,'r');else if(h.t>0)place(id,'t');else{bid(id,G.hi+1);return}advance();ctx.timer(tt);return}
     if(G.phase==='bid'){pass(id);return}
   }
@@ -96,13 +96,13 @@ function create(ctx,roster,set){
       const seat=id=>{const s=G.stack[id]||[],n=flippedOf(id),out=G.out[id];
         const tiles=s.map((k,i)=>{const fromTop=s.length-1-i;return fromTop<n?tileHTML(k,'flipped',P(id).color):tileHTML(null,'',P(id).color)}).join('');
         const tag=out?t('Out'):G.phase==='bid'&&G.passed[id]?t('Passed'):G.bidder===id&&G.phase!=='place'?t('Bid {n}',{n:G.hi}):'';
-        const turn=!out&&((G.phase==='turn'||G.phase==='bid')&&id===cid||G.phase==='flip'&&id===G.bidder);
+        const turn=!out&&((G.phase==='place'||G.phase==='turn'||G.phase==='bid')&&id===cid||G.phase==='flip'&&id===G.bidder);
         const waiting=G.phase==='place'&&!s.length&&!out;
         return`<div class="tseat ${turn?'turn':''} ${out?'out':''}">${!out?`<div class="tcount" title="${t('Tiles placed')}">${s.length}</div>`:''}<div class="tname">${ctx.chip(P(id),waiting?'':G.phase==='place'?'done':'')}</div>
           <div class="tstack">${tiles||`<span class="muted">${out?'':'…'}</span>`}</div>
           <div class="tmeta"><span>${'★'.repeat(G.pts[id])}${'☆'.repeat(2-G.pts[id])}</span><span>${t('{n} tiles',{n:left(id)})}</span>${tag?`<b>${esc(tag)}</b>`:''}</div></div>`};
       let msg='';
-      if(G.phase==='place')msg=t('Everyone: place your first tile face down on your phone.');
+      if(G.phase==='place')msg=t('{p}: place your first tile face down on your phone.',{p:esc(name(cid))});
       else if(G.phase==='turn')msg=t("{p}'s turn: add a tile or start the bidding.",{p:esc(name(cid))});
       else if(G.phase==='bid')msg=t('{p} bids {n}. {q}: raise or pass?',{p:esc(name(G.bidder)),n:G.hi,q:esc(name(cid))});
       else if(G.phase==='flip')msg=t('{p} must flip {n} tiles without hitting a thorn. {f} flipped so far.',{p:esc(name(G.bidder)),n:G.need,f:G.flips.length});
@@ -123,7 +123,7 @@ function create(ctx,roster,set){
     msg(p,d){
       const id=p.id;if(G.out[id])return;
       if(d.a==='place'&&(d.k==='r'||d.k==='t')){
-        if(G.phase==='place'&&!G.stack[id].length){if(place(id,d.k)&&allPlaced())startTurns()}
+        if(G.phase==='place'&&id===curId()&&!G.stack[id].length){if(place(id,d.k)){advance();if(allPlaced())startTurns();else ctx.timer(tt)}}
         else if(G.phase==='turn'&&id===curId()){if(place(id,d.k)){advance();ctx.timer(tt)}}
         else return;
       }else if(d.a==='bid'&&(G.phase==='turn'||G.phase==='bid')&&id===curId())bid(id,+d.n);
@@ -138,7 +138,7 @@ function create(ctx,roster,set){
       if(G.out[me]&&G.phase!=='result')return{...base,v:'out',k:'out'};
       const h=hand(me),mine=G.stack[me]||[];
       const common={...base,hand:h,stack:mine,owned:G.own[me],hi:G.hi,total:total()};
-      if(G.phase==='place')return{...common,v:'place',k:G.round+'p'+mine.length};
+      if(G.phase==='place')return{...common,v:'place',k:G.round+'p'+mine.length+':'+curId(),my:curId()===me,cur:name(curId())};
       if(G.phase==='turn'||G.phase==='bid'){const my=curId()===me;
         return{...common,v:G.phase,k:G.round+G.phase+G.hi+':'+curId()+':'+mine.length,my,cur:name(curId()),bidder:G.bidder?name(G.bidder):null}}
       if(G.phase==='flip'){const my=G.bidder===me;
@@ -157,7 +157,7 @@ const phone={
     const addBtns=()=>`<div class="row2"><button class="wide" data-place="r" ${S.hand.r?'':'disabled'}>${tileHTML('r','',S.me.color)} ${t('Add a petal')}</button><button class="wide" data-place="t" ${S.hand.t?'':'disabled'}>${tileHTML('t','',S.me.color)} ${t('Add the thorn')}</button></div>`;
     const bidSel=min=>`<div class="row2"><select id="bn" style="font-size:20px;min-height:52px">${Array.from({length:Math.max(0,S.total-min+1)},(_,i)=>min+i).map(n=>`<option>${n}</option>`).join('')}</select><button class="pri wide" id="bid">${t('Bid')}</button></div>`;
     if(S.v==='out'){el.innerHTML=`<div class="center"><h1>${t("You're out of tiles")}</h1><p class="muted">${t('Watch the TV and enjoy the chaos.')}</p></div>`;return}
-    if(S.v==='place'){el.innerHTML=`${mine}${S.stack.length?`<div class="center"><h1>${t('Placed!')}</h1><p class="muted">${t('Waiting for the others…')}</p></div>`:`<h1 style="font-size:24px">${t('Place your first tile, face down')}</h1>${addBtns()}`}`}
+    if(S.v==='place'){el.innerHTML=`${mine}${S.my?`<h1 style="font-size:24px">${t('Your turn: place your first tile, face down')}</h1>${addBtns()}`:`<div class="center"><h1>${S.stack.length?t('Placed!'):t("{p}'s turn",{p:esc(S.cur)})}</h1><p class="muted">${t('Everyone places one tile at a time, in order. {p} is placing now.',{p:esc(S.cur)})}</p></div>`}`}
     else if(S.v==='turn'||S.v==='bid'){
       if(!S.my)el.innerHTML=`${mine}<div class="center"><h1>${S.v==='bid'?t('Bidding: {n}',{n:S.hi}):t("{p}'s turn",{p:esc(S.cur)})}</h1><p class="muted">${S.v==='bid'?t("It's {p}'s turn to raise or pass.",{p:esc(S.cur)}):t('Waiting…')}</p></div>`;
       else if(S.v==='turn')el.innerHTML=`${mine}<h1 style="font-size:24px">${t('Your turn')}</h1>${S.hand.r+S.hand.t?addBtns():''}<p class="muted" style="margin:0">${t('Or bid how many tiles you can flip without a thorn (your own stack flips first):')}</p>${bidSel(1)}`;
@@ -180,7 +180,7 @@ const phone={
 
 // bots: bluff a little, bid on what they know is safe
 function bot(S){
-  if(S.v==='place'&&!S.stack.length)return{a:'place',k:S.hand.t&&Math.random()<.3?'t':'r'};
+  if(S.v==='place'&&S.my&&!S.stack.length)return{a:'place',k:S.hand.t&&Math.random()<.3?'t':'r'};
   if(S.v==='turn'&&S.my){
     const safe=S.stack.every(k=>k==='r');
     if(S.hand.r+S.hand.t&&Math.random()<.6)return{a:'place',k:S.hand.r&&(Math.random()<.75||!S.hand.t)?'r':'t'};
@@ -193,8 +193,8 @@ function bot(S){
 }
 
 registerGame({id:'thorn',name:'Petal & Thorn',tag:'Stack petals, hide a thorn, bid how many you can flip.',players:[3,8],art:ART,
-  how:['Everyone has 4 tiles on their phone: 3 <b>petals</b> and 1 <b>thorn</b>. Each round, everyone places one tile face down in their pot.','On your turn, either <b>add another tile</b> to your pot or <b>start the bidding</b>: say how many tiles you can flip without hitting a thorn.','Players then raise or pass. The highest bidder must flip that many tiles, <b>starting with their own pot</b>, then picking from other pots.','All petals? You score a point. <b>Two points wins.</b> Hit a thorn? You lose one of your tiles for good. Lose them all and you\'re out.'],
-  howEs:['Cada uno tiene 4 fichas en su teléfono: 3 <b>pétalos</b> y 1 <b>espina</b>. En cada ronda, todos ponen una ficha boca abajo en su maceta.','En tu turno, <b>añade otra ficha</b> a tu maceta o <b>empieza la apuesta</b>: di cuántas fichas puedes voltear sin encontrar una espina.','Los demás suben o pasan. Quien apuesta más debe voltear esas fichas, <b>empezando por su propia maceta</b>, y luego eligiendo de otras.','¿Todo pétalos? Ganas un punto. <b>Con dos puntos ganas.</b> ¿Te salió una espina? Pierdes una de tus fichas para siempre. Si te quedas sin fichas, quedas fuera.'],
+  how:['Everyone has 4 tiles on their phone: 3 <b>petals</b> and 1 <b>thorn</b>. Each round, going around in order, everyone places one tile face down in their pot, one player at a time.','Turns always go in the same order around the table, and each round starts with the next player. On your turn, either <b>add another tile</b> to your pot or <b>start the bidding</b>: say how many tiles you can flip without hitting a thorn.','Players then raise or pass. The highest bidder must flip that many tiles, <b>starting with their own pot</b>, then picking from other pots.','All petals? You score a point. <b>Two points wins.</b> Hit a thorn? You lose one of your tiles for good. Lose them all and you\'re out.'],
+  howEs:['Cada uno tiene 4 fichas en su teléfono: 3 <b>pétalos</b> y 1 <b>espina</b>. En cada ronda, por turnos y en orden, todos ponen una ficha boca abajo en su maceta, de uno en uno.','Los turnos siempre siguen el mismo orden y cada ronda empieza el siguiente jugador. En tu turno, <b>añade otra ficha</b> a tu maceta o <b>empieza la apuesta</b>: di cuántas fichas puedes voltear sin encontrar una espina.','Los demás suben o pasan. Quien apuesta más debe voltear esas fichas, <b>empezando por su propia maceta</b>, y luego eligiendo de otras.','¿Todo pétalos? Ganas un punto. <b>Con dos puntos ganas.</b> ¿Te salió una espina? Pierdes una de tus fichas para siempre. Si te quedas sin fichas, quedas fuera.'],
   settings:[{k:'turn',label:'Time per turn',opts:[[30,'30 sec'],[45,'45 sec'],[60,'60 sec']],def:45}],
   bot,create,phone});
 })();

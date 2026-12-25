@@ -253,6 +253,7 @@ i18nAdd({
   'Draw another card until you get one you can play.':'Roba otra carta hasta que salga una que puedas jugar.',
   'Nothing matches. Draw one card at a time until you get one you can play.':'Nada combina. Roba una carta a la vez hasta que salga una que puedas jugar.',
   '⏰ Time ran out, so the game drew 1 card for you and your turn ended.':'⏰ Se acabó el tiempo: el juego robó 1 carta por ti y terminó tu turno.',
+  '⏰ Time ran out, so you drew until you got a card you could play, and your turn ended.':'⏰ Se acabó el tiempo: robaste hasta sacar una carta que se podía jugar, y terminó tu turno.',
   '⏰ Time ran out, so you kept the card you drew and your turn ended.':'⏰ Se acabó el tiempo: te quedaste la carta que robaste y terminó tu turno.',
   '⏰ Time ran out, so your turn ended.':'⏰ Se acabó el tiempo y terminó tu turno.',
   'Starting cards':'Cartas iniciales','When you draw':'Al robar','Draw until you can play':'Roba hasta poder jugar','Play to':'Jugar hasta','One round':'Una ronda','No (classic)':'No (clásico)',
@@ -567,7 +568,7 @@ function host(){
   function draw(p,auto){
     if(G.phase!=='play'||cur()!==p||G.drawn)return;
     if(!auto)p.tout=null;
-    if(G.pending>0){const n=G.pending;G.pending=0;G.pendingV='';give(p,n);say(`${p.name} took ${n} cards`);SND.bad();step(1);afterChange();return}
+    if(G.pending>0){const n=G.pending;G.pendingTook=n;G.pending=0;G.pendingV='';give(p,n);say(`${p.name} took ${n} cards`);SND.bad();step(1);afterChange();return}
     if(G.set.until&&!auto){ // Guy 2026-12-25: one card per tap until you get one you can play
       if(!give(p,1)){say(`${p.name} couldn't draw (deck is empty) and passes`);step(1);afterChange();return}
       G.dc=(G.dc||0)+1;const c=p.hand[p.hand.length-1];SND.draw();
@@ -575,7 +576,7 @@ function host(){
       else say(`${p.name} drew a card, no match yet`);
       afterChange();return}
     let c=null,count=0;
-    for(;;){const before=p.hand.length;give(p,1);if(p.hand.length===before)break;count++;c=p.hand[p.hand.length-1];if(!G.set.until||canPlay(p,c))break}
+    for(;;){const before=p.hand.length;give(p,1);if(p.hand.length===before)break;count++;c=p.hand[p.hand.length-1];if(!(G.set.until||auto==='full')||canPlay(p,c))break}
     if(!c){say(`${p.name} couldn't draw (deck is empty) and passes`);step(1);afterChange();return}
     SND.draw();
     if(canPlay(p,c)){G.drawn=c.id;say(`${p.name} drew ${count>1?count+' cards':'a card'}`)}
@@ -600,9 +601,10 @@ function host(){
   }
   function afterChange(){viewTable();pushAll()}
   function autoTurn(p){ // time ran out: the game draws for them (if they hadn't drawn yet) and the turn moves on
-    const before=p.hand.length,kept=!!G.drawn;
-    if(G.drawn)pass(p);else{draw(p,true);if(G.phase==='play'&&G.drawn&&cur()===p)pass(p)}
-    const n=p.hand.length-before;p.tout={n,kept};
+    const before=p.hand.length,kept=!!G.drawn;G.pendingTook=0;
+    if(G.drawn)pass(p);else{draw(p,G.pending>0?true:'full'); // Guy 2026-12-25: out of time = keep drawing until a card you could play, keep them all, turn over
+      if(G.phase==='play'&&G.drawn&&cur()===p)pass(p)}
+    const n=p.hand.length-before;p.tout={n,kept,full:n>0&&!G.pendingTook};G.pendingTook=0;
     say(n>0?`Time's up! ${p.name} drew ${n===1?'a card':n+' cards'} and the turn moved on`:`Time's up! ${p.name}'s turn moved on`);
     flash("⏰ Time's up!",'#d8473a');afterChange();
   }
@@ -937,7 +939,7 @@ function phone(){
       <div class="opps">${catchable.map(p=>`<button class="catch" data-catch="${p.id}">Catch ${esc(p.name)}!</button>`).join('')}${S.players.map(p=>`<span class="opp ${p.turn?'now':''} ${p.on?'':'off'}"><i class="av" style="background:${p.color}">${esc((p.name[0]||'?').toUpperCase())}</i>${p.id===S.me.id?'You':esc(p.name)} · ${p.n}${p.n===1?(p.called?' ✓':' !'):''}</span>`).join('')}</div>
       <div class="hand ${S.mine?'myturn':''}" id="hand">${hand.map(c=>cardHTML(c,(S.mine?(ok.has(c.id)?'ok':'no'):'')+(c.id===sel?' sel':''),`data-id="${c.id}" tabindex="0"`)).join('')}</div>
       <div class="dock">
-        ${S.tout&&!S.mine?`<div class="tout">⏰ ${S.tout.n?(S.tout.n===1?'Time ran out, so the game drew 1 card for you and your turn ended.':`Time ran out, so the game drew ${S.tout.n} cards for you and your turn ended.`):S.tout.kept?'Time ran out, so you kept the card you drew and your turn ended.':'Time ran out, so your turn ended.'}</div>`:''}
+        ${S.tout&&!S.mine?`<div class="tout">⏰ ${S.tout.n?(S.tout.full?'Time ran out, so you drew until you got a card you could play, and your turn ended.':S.tout.n===1?'Time ran out, so the game drew 1 card for you and your turn ended.':`Time ran out, so the game drew ${S.tout.n} cards for you and your turn ended.`):S.tout.kept?'Time ran out, so you kept the card you drew and your turn ended.':'Time ran out, so your turn ended.'}</div>`:''}
         <div class="hint">${hint}</div>
         <div class="row">
           ${S.mine?(drawnCard?`<button id="keep">Keep it</button><button class="pri" id="playdrawn">Play it</button>`
@@ -995,7 +997,7 @@ try{IS_PHONE?phone():host()}catch(e){$('#app').innerHTML='<p style="padding:24px
 const HELP={
  'Stack +2 / +4':['If on, a player hit by +2 or +4 can play their own +2 or +4 to pass the pile-up to the next player. The one who can\'t stack takes all the cards.','Si está activado, a quien le toca +2 o +4 puede poner su propio +2 o +4 y pasar el castigo al siguiente. Quien no pueda acumular se lleva todas las cartas.'],
  'When you draw':['What happens when you have nothing to play: draw one card (and maybe play it), or keep drawing until you get a card you can play.','Qué pasa si no tienes jugada: robar una carta (y quizá jugarla) o seguir robando hasta tener una carta jugable.'],
- 'Turn timer':['How long a player has to move before the game draws a card for them. "Off" means no time limit.','Cuánto tiempo tiene cada jugador antes de que el juego robe por él. "No" quita el límite.'],
+ 'Turn timer':['How long a player has to move. If time runs out, they keep drawing until they get a card they could play, keep them all, and their turn ends. "Off" means no time limit.','Cuánto tiempo tiene cada jugador. Si se acaba, roba hasta sacar una carta que se podía jugar, se queda con todas y termina su turno. "No" quita el límite.'],
  'Play to':['One round, or keep playing rounds until someone reaches this many points. The winner of a round scores points for the cards left in everyone else\'s hands.','Una ronda, o seguir jugando hasta que alguien llegue a estos puntos. Quien gana la ronda suma los puntos de las cartas que les quedan a los demás.']
 };
 const HELP_TEXT=[];
