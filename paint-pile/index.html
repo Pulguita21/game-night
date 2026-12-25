@@ -140,6 +140,7 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .ph .bar .me svg{color:var(--ink-3)}
 .ph .bar .sp{flex:1}
 .timer{font-weight:800;font-size:18px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-variant-numeric:tabular-nums}
+.tout{background:#fde2df;color:#8a1f14;border:1px solid #f3b5ad;border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px;margin-bottom:6px}
 .timer.low{background:#d8473a;color:#fff;border-color:#d8473a}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .ph h1{font-size:32px;margin:0;line-height:1.05}
@@ -248,7 +249,12 @@ i18nAdd({'+ Add bot':'+ Añadir bot'},[]);
 i18nAdd({
   'Match it. Slap it. Go out first.':'Combina. Lanza. Sal primero.',
   'Everyone gets a secret hand on their phone. Match the top card by color or number, throw action cards at your friends, and shout':'Cada uno tiene una mano secreta en su teléfono. Combina la carta de arriba por color o número, lanza cartas de acción a tus amigos y grita',
-  'before anyone catches you.':'antes de que te pillen.','Last card!':'¡Última carta!',
+  'before anyone catches you.':'antes de que te pillen.','Last card!':'¡Última carta!','No match yet':'Todavía nada','Your turn again!':'¡Te toca otra vez!','Draw another':'Robar otra',
+  'Draw another card until you get one you can play.':'Roba otra carta hasta que salga una que puedas jugar.',
+  'Nothing matches. Draw one card at a time until you get one you can play.':'Nada combina. Roba una carta a la vez hasta que salga una que puedas jugar.',
+  '⏰ Time ran out, so the game drew 1 card for you and your turn ended.':'⏰ Se acabó el tiempo: el juego robó 1 carta por ti y terminó tu turno.',
+  '⏰ Time ran out, so you kept the card you drew and your turn ended.':'⏰ Se acabó el tiempo: te quedaste la carta que robaste y terminó tu turno.',
+  '⏰ Time ran out, so your turn ended.':'⏰ Se acabó el tiempo y terminó tu turno.',
   'Starting cards':'Cartas iniciales','When you draw':'Al robar','Draw until you can play':'Roba hasta poder jugar','Play to':'Jugar hasta','One round':'Una ronda','No (classic)':'No (clásico)',
   'Deal the cards':'Repartir','Back to lobby':'Volver a la sala','Cards left':'Cartas restantes','Discard pile':'Descarte','Draw':'Robar',
   'Called ✓':'Avisado ✓','Caught!':'¡Pillado!','Next round':'Siguiente ronda','Nice!':'¡Bien!','Ouch!':'¡Auch!','Oops':'Uy','Ha!':'¡Ja!','Sorry!':'¡Perdón!',
@@ -279,6 +285,10 @@ i18nAdd({
   ['(.+) caught (.+)! (.+) draws (\\d+)','$1 pilló a $2. $3 roba $4'],['(.+) draws (\\d+) and loses a turn','$1 roba $2 y pierde el turno'],
   ['(.+) drew a card and passes','$1 robó una carta y pasa'],['(.+) drew (\\d+) cards and passes','$1 robó $2 cartas y pasa'],
   ['(.+) drew a card','$1 robó una carta'],['(.+) drew (\\d+) cards','$1 robó $2 cartas'],
+  ['⏰ Time ran out, so the game drew (\\d+) cards for you and your turn ended\\.','⏰ Se acabó el tiempo: el juego robó $1 cartas por ti y terminó tu turno.'],
+  ["(.+) lost their turn, so you go again\\. (.+)",'$1 perdió su turno, así que vuelves a jugar. {2}'],
+  ["Time's up! (.+) drew a card and the turn moved on",'¡Se acabó el tiempo! $1 robó una carta y pasa el turno'],["Time's up! (.+) drew (\\d+) cards and the turn moved on",'¡Se acabó el tiempo! $1 robó $2 cartas y pasa el turno'],
+  ["Time's up! (.+)'s turn moved on",'¡Se acabó el tiempo! Pasa el turno de $1'],['(.+) drew a card, no match yet','$1 robó una carta, todavía nada'],
   ['(.+) has one card left…','A $1 le queda una sola carta…'],['(.+) is on their last card!','¡$1 está en su última carta!'],
   ['(.+) must take (\\d+) or stack','$1 debe tomar $2 o acumular'],['(.+) called Last card!','$1 avisó ¡Última carta!'],
   ['(.+) played Wild \\+4 and picked (.+)','$1 jugó Comodín +4 y eligió {2}'],['(.+) played Wild and picked (.+)','$1 jugó Comodín y eligió {2}'],
@@ -512,7 +522,7 @@ function host(){
     if(cd.c==='w')return true;
     const t=top();return cd.c===G.color||cd.v===t.v;
   }
-  function step(k=1){const n=G.order.length;G.turn=((G.turn+G.dir*k)%n+n)%n;G.turnStart=Date.now();G.drawn=null}
+  function step(k=1){const n=G.order.length;G.turn=((G.turn+G.dir*k)%n+n)%n;G.turnStart=Date.now();G.drawn=null;G.dc=0}
   function startRound(){
     if(G.matchOver||G.phase==='lobby'){G.players.forEach(p=>p.score=0);G.round=0}
     G.matchOver=false;G.round++;
@@ -532,13 +542,13 @@ function host(){
     const i=p.hand.findIndex(c=>c.id===id);if(i<0)return;const cd=p.hand[i];
     if(!canPlay(p,cd))return;
     if(cd.c==='w'&&!'rygb'.includes(color))return;
-    p.hand.splice(i,1);
+    p.hand.splice(i,1);p.tout=null;
     const placed={...cd};if(cd.c==='w')placed.k=color;
     G.pile.push(placed);G.color=cd.c==='w'?color:cd.c;G.drawn=null;
     if(p.hand.length!==1)p.called=p.hand.length===0?p.called:false;
     G.last={by:p.id,card:placed};
     const n=G.order.length,nextP=P(G.order[((G.turn+G.dir)%n+n)%n]);
-    let fx='';
+    let fx='';const t0=G.turn;
     if(cd.v==='skip'){say(`${p.name} skipped ${nextP.name}`);fx='Skip!';step(2)}
     else if(cd.v==='rev'){G.dir*=-1;if(n===2){say(`${p.name} reversed (acts as a skip with 2 players)`);step(2)}else{say(`${p.name} reversed the direction`);step(1)}fx='Reverse!'}
     else if(cd.v==='d2'||cd.v==='w4'){
@@ -548,14 +558,22 @@ function host(){
       else{const tot=G.pending+amt;G.pending=0;G.pendingV='';give(nextP,tot);say(`${nextP.name} draws ${tot} and loses a turn`);step(2)}
     }
     else{if(cd.c==='w'){say(`${p.name} played Wild and picked ${CNAME[color]}`);fx=CNAME[color]+'!'}else say(`${p.name} played ${cardName(cd)}`);step(1)}
+    if(G.order[G.turn]===p.id&&G.order[t0]===p.id)G.last.skip=nextP.name; // their own card brought the turn back to them (2 players)
     if(p.hand.length===0){endRound(p);return}
     if(p.hand.length===1)say(p.called?`${p.name} is on their last card!`:`${p.name} has one card left…`);
     SND.slap();if(fx)flash(fx,cd.c==='w'?CHEX[color]:CHEX[cd.c]);
     afterChange();
   }
-  function draw(p){
+  function draw(p,auto){
     if(G.phase!=='play'||cur()!==p||G.drawn)return;
+    if(!auto)p.tout=null;
     if(G.pending>0){const n=G.pending;G.pending=0;G.pendingV='';give(p,n);say(`${p.name} took ${n} cards`);SND.bad();step(1);afterChange();return}
+    if(G.set.until&&!auto){ // Guy 2026-12-25: one card per tap until you get one you can play
+      if(!give(p,1)){say(`${p.name} couldn't draw (deck is empty) and passes`);step(1);afterChange();return}
+      G.dc=(G.dc||0)+1;const c=p.hand[p.hand.length-1];SND.draw();
+      if(canPlay(p,c)){G.drawn=c.id;say(G.dc>1?`${p.name} drew ${G.dc} cards`:`${p.name} drew a card`)}
+      else say(`${p.name} drew a card, no match yet`);
+      afterChange();return}
     let c=null,count=0;
     for(;;){const before=p.hand.length;give(p,1);if(p.hand.length===before)break;count++;c=p.hand[p.hand.length-1];if(!G.set.until||canPlay(p,c))break}
     if(!c){say(`${p.name} couldn't draw (deck is empty) and passes`);step(1);afterChange();return}
@@ -564,8 +582,8 @@ function host(){
     else{say(`${p.name} drew ${count>1?count+' cards':'a card'} and passes`);step(1)}
     afterChange();
   }
-  function pass(p){if(G.phase!=='play'||cur()!==p||!G.drawn)return;say(`${p.name} kept the card`);step(1);afterChange()}
-  function call(p){if(G.phase!=='play'||p.called||p.hand.length>2)return;p.called=true;if(p.hand.length===1){say(`${p.name} called Last card!`);flash('Last card!','#0e6e62')}afterChange()}
+  function pass(p){if(G.phase!=='play'||cur()!==p||!G.drawn)return;p.tout=null;say(`${p.name} kept the card`);step(1);afterChange()}
+  function call(p){if(G.phase!=='play'||p.called||p.hand.length!==1)return;p.called=true;say(`${p.name} called Last card!`);flash('Last card!','#0e6e62');afterChange()}
   function caught(p,tid){
     const t=P(tid);if(G.phase!=='play'||!t||t===p||t.hand.length!==1||t.called||!G.order.includes(t.id))return;
     give(t,2);say(`${p.name} caught ${t.name}! ${t.name} draws 2`);flash('Caught!','#d8473a');SND.zap();afterChange();
@@ -581,9 +599,12 @@ function host(){
     SND.fanfare();viewOver();pushAll();
   }
   function afterChange(){viewTable();pushAll()}
-  function autoTurn(p){
-    if(G.drawn){say(`${p.name} ran out of time`);pass(p);return}
-    say(`${p.name} ran out of time`);draw(p);if(G.drawn&&cur()===p)pass(p);
+  function autoTurn(p){ // time ran out: the game draws for them (if they hadn't drawn yet) and the turn moves on
+    const before=p.hand.length,kept=!!G.drawn;
+    if(G.drawn)pass(p);else{draw(p,true);if(G.phase==='play'&&G.drawn&&cur()===p)pass(p)}
+    const n=p.hand.length-before;p.tout={n,kept};
+    say(n>0?`Time's up! ${p.name} drew ${n===1?'a card':n+' cards'} and the turn moved on`:`Time's up! ${p.name}'s turn moved on`);
+    flash("⏰ Time's up!",'#d8473a');afterChange();
   }
   setInterval(()=>{
     if(G.phase!=='play')return;const p=cur();if(!p)return;
@@ -613,12 +634,12 @@ function host(){
     const n=G.order.length,nextP=P(G.order[((G.turn+G.dir)%n+n)%n]),nextLow=nextP&&nextP.hand.length<=2;
     const score=c=>(c.c==='w'?(c.v==='w4'?(nextLow?60:5):(p.hand.length<=2?40:2)):10+(c.c===G.color?3:0)+(/^\d$/.test(c.v)?+c.v/2:(nextLow?30:6)));
     ok.sort((a,b)=>score(b)-score(a));const cd=ok[0];
-    if(p.hand.length===2&&!p.called&&Math.random()<.88)call(p);
     play(p,cd.id,cd.c==='w'?botColor(p,cd.id):'');
+    if(p.hand.length===1&&!p.called&&Math.random()<.88)setTimeout(()=>call(p),300+Math.random()*900);
   }
   setInterval(()=>{
     if(G.phase!=='play')return;const p=cur();
-    if(p&&p.bot){const k=G.turnStart+':'+p.id+':'+(G.drawn||'');if(G.botK!==k){G.botK=k;setTimeout(()=>botMove(p),900+Math.random()*900)}}
+    if(p&&p.bot){const k=G.turnStart+':'+p.id+':'+(G.drawn||'')+':'+(G.dc||0);if(G.botK!==k){G.botK=k;setTimeout(()=>botMove(p),900+Math.random()*900)}}
     const t=G.order.map(P).find(q=>q&&q.hand.length===1&&!q.called);
     if(t&&G.catchFor!==t.id+':'+G.pile.length){G.catchFor=t.id+':'+G.pile.length;const bots=G.order.map(P).filter(q=>q&&q.bot&&q!==t);
       if(bots.length)setTimeout(()=>{const b=bots[Math.floor(Math.random()*bots.length)];if(G.phase==='play'&&t.hand.length===1&&!t.called&&Math.random()<.8)caught(b,t.id)},2200+Math.random()*2500)}
@@ -732,6 +753,7 @@ function host(){
   }
   function render(){if(G.phase==='lobby')viewLobby();else if(G.phase==='play')viewTable();else viewOver()}
   function fixVip(){let h=G.players.find(p=>!p.bot);if(window.GNLead)h=GNLead(G.players,h);G.players.forEach(p=>p.vip=p===h)}
+  if(new URLSearchParams(location.search).get('local')==='1')window.__pp={G,afterChange}; // tests only
   window.GN_LEADS={list:()=>G.players.filter(p=>!p.bot).map(p=>({name:p.name,vip:!!p.vip,on:p.connected!==false})),apply:()=>{fixVip();render();pushAll()}}; // party leader (site back.js)
 
   /* ----- per-player state ----- */
@@ -746,7 +768,7 @@ function host(){
     const c=cur(),mine=c===p;
     return{...base,view:'play',hand:sortHand(p.hand),ok:mine?p.hand.filter(cd=>canPlay(p,cd)).map(cd=>cd.id):[],
       mine,turnName:c?c.name:'',top:top(),color:G.color,pending:G.pending,drawn:mine?G.drawn:null,dir:G.dir,players,
-      called:!!p.called,log:G.log.slice(0,2),stack:G.set.stack,timer:G.set.timer,left:G.set.timer?Math.max(0,G.turnStart+G.set.timer*1000-Date.now()):0,turnKey:G.turn+':'+G.turnStart};
+      called:!!p.called,log:G.log.slice(0,2),dc:mine?G.dc||0:0,until:G.set.until,again:mine&&G.last&&G.last.by===p.id&&G.last.skip?G.last.skip:'',tout:p.tout||null,stack:G.set.stack,timer:G.set.timer,left:G.set.timer?Math.max(0,G.turnStart+G.set.timer*1000-Date.now()):0,turnKey:G.turn+':'+G.turnStart};
   }
   const pushOne=p=>{if(p&&p.link&&p.connected)p.link.send(stateFor(p))};
   const pushAll=()=>{G.ver++;G.players.forEach(pushOne)};
@@ -904,8 +926,10 @@ function phone(){
     if(S.mine){
       if(drawnCard)status='You drew a playable card';
       else if(S.pending)status=`Take ${S.pending}${S.stack?' or stack it':''}`;
+      else if(S.dc)status='No match yet';
+      else if(S.again)status='Your turn again!';
       else status='Your turn!';
-      hint=drawnCard?'Play it now, or keep it and end your turn.':S.pending?(ok.size?'Stack a matching +card on top, or take the cards.':'You have nothing to stack. Take the cards.'):ok.size?'Tap a bright card, then tap it again (or press Play).':'Nothing matches. Draw a card.';
+      hint=drawnCard?'Play it now, or keep it and end your turn.':S.pending?(ok.size?'Stack a matching +card on top, or take the cards.':'You have nothing to stack. Take the cards.'):S.dc?'Draw another card until you get one you can play.':ok.size?(S.again?`${esc(S.again)} lost their turn, so you go again. `:'')+'Tap a bright card, then tap it again (or press Play).':(S.again?`${esc(S.again)} lost their turn, so you go again. `:'')+(S.until?'Nothing matches. Draw one card at a time until you get one you can play.':'Nothing matches. Draw a card.');
     }else status=`${esc(S.turnName)}'s turn`;
     const t=S.top;
     app.innerHTML=`<div class="ph">${bar()}
@@ -913,11 +937,12 @@ function phone(){
       <div class="opps">${catchable.map(p=>`<button class="catch" data-catch="${p.id}">Catch ${esc(p.name)}!</button>`).join('')}${S.players.map(p=>`<span class="opp ${p.turn?'now':''} ${p.on?'':'off'}"><i class="av" style="background:${p.color}">${esc((p.name[0]||'?').toUpperCase())}</i>${p.id===S.me.id?'You':esc(p.name)} · ${p.n}${p.n===1?(p.called?' ✓':' !'):''}</span>`).join('')}</div>
       <div class="hand ${S.mine?'myturn':''}" id="hand">${hand.map(c=>cardHTML(c,(S.mine?(ok.has(c.id)?'ok':'no'):'')+(c.id===sel?' sel':''),`data-id="${c.id}" tabindex="0"`)).join('')}</div>
       <div class="dock">
+        ${S.tout&&!S.mine?`<div class="tout">⏰ ${S.tout.n?(S.tout.n===1?'Time ran out, so the game drew 1 card for you and your turn ended.':`Time ran out, so the game drew ${S.tout.n} cards for you and your turn ended.`):S.tout.kept?'Time ran out, so you kept the card you drew and your turn ended.':'Time ran out, so your turn ended.'}</div>`:''}
         <div class="hint">${hint}</div>
         <div class="row">
           ${S.mine?(drawnCard?`<button id="keep">Keep it</button><button class="pri" id="playdrawn">Play it</button>`
-            :`<button id="draw" ${S.pending&&!ok.size?'class="pri"':''}>${S.pending?'Take '+S.pending:'Draw'}</button><button class="pri" id="play" ${sel?'':'disabled'}>Play</button>`):''}
-          ${meN<=2?`<button class="last ${S.called?'on':''}" id="last" ${S.called?'disabled':''}>${S.called?'Called ✓':'Last card!'}</button>`:''}
+            :`<button id="draw" ${S.pending&&!ok.size?'class="pri"':''}>${S.pending?'Take '+S.pending:S.dc?'Draw another':'Draw'}</button><button class="pri" id="play" ${sel?'':'disabled'}>Play</button>`):''}
+          ${meN===1?`<button class="last ${S.called?'on':''}" id="last" ${S.called?'disabled':''}>${S.called?'Called ✓':'Last card!'}</button>`:''}
         </div>
         ${!S.mine?`<div class="reacts">${REACTS.map((t,i)=>`<button data-r="${i}">${t}</button>`).join('')}</div>`:''}
       </div></div>`;
