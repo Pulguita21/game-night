@@ -622,3 +622,8 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .twarn{color:#c0392b;font-weight:700;margin:8px 0 0}
 
 .agrid.ph .aw .awt{position:static;font-size:inherit;overflow-wrap:normal;word-break:normal;hyphens:manual;-webkit-hyphens:manual;line-height:1.05}
+
+.teambox .trow{align-items:end}.tsel{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;color:var(--muted,#5b6b66)}
+.tsel select{min-height:44px;font-size:16px;border-radius:10px}
+.pteams{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.pteams .trow button{width:100%}

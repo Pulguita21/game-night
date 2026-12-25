@@ -27,9 +27,9 @@ let gameNo=0;
 function create(ctx,roster,set){
   gameNo++;
   const P=ctx.P,name=id=>P(id)?P(id).name:'?';
-  // teams: alternate, Handler rotates each game
+  // teams: alternate (or picked by the leader); Handlers are random
   const sh=roster.slice();const team={r:[],b:[]};if(set.tm)sh.forEach(id=>team[set.tm[id]==='b'?'b':'r'].push(id));else sh.forEach((id,i)=>team[i%2?'b':'r'].push(id));
-  const handler={r:team.r[gameNo%team.r.length],b:team.b[gameNo%team.b.length]};
+  const handler={r:pick(team.r),b:pick(team.b)}; // Guy 2026-12-25: Handlers are picked at random each game
   const teamOf=id=>team.r.includes(id)?'r':'b';
   const first=Math.random()<.5?'r':'b',other=x=>x==='r'?'b':'r';
   const words=shuffle(BANK).filter((w,i,a)=>a.findIndex(x=>x.en===w.en||x.es===w.es)===i).slice(0,25);

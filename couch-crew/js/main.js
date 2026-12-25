@@ -47,9 +47,9 @@ function host(){
     if(d.op==='mode'&&(d.v==='random'||d.v==='pick')){T.mode=d.v;if(d.v==='pick')teamFix(g)}
     else if(d.op==='shuffle')teamShuffle(g);
     else if(d.op==='move'){teamFix(g);if(T.map[d.id]){T.map[d.id]=ks.includes(d.k)?d.k:ks[(ks.indexOf(T.map[d.id])+1)%ks.length];T.mode='pick'}}
-    else return;SND.pop();viewLobby();pushAll()}
+    else return;SND.pop();H.phase==='over'?viewOver():viewLobby();pushAll()}
   const teamHTML=g=>{const T=tmOf(g.id),pick=T.mode==='pick',bad=teamBad(g);
-    return`<div class="teambox g-${g.id}"><h3>${t('Teams')}</h3><div class="trow"><button data-tmode="random" aria-pressed="${!pick}">🎲 ${t('Random teams')}</button><button data-tmode="pick" aria-pressed="${pick}">✋ ${t('Pick teams')}</button><button data-tshuf>🔀 ${t('Shuffle')}</button></div>
+    return`<div class="teambox g-${g.id}"><div class="trow"><label class="tsel"><span>${t('Teams')}</span><select data-tmode><option value="random"${pick?'':' selected'}>🎲 ${t('Random every game')}</option><option value="pick"${pick?' selected':''}>✋ ${t("I'll pick the teams")}</option></select></label><button data-tshuf>🔀 ${t('Shuffle teams')}</button></div>
       ${pick?`<p class="muted">${t('Tap a name to move it to the other team.')}</p><div class="tcols">${teamView(g).map(x=>`<div class="tcol"><b>${esc(t(x.n))}</b>${x.ids.map(p=>`<button data-tmove="${p.id}" class="tchip"><i style="background:${p.color}"></i>${esc(p.name)}</button>`).join('')||`<span class="muted">${t('Nobody yet')}</span>`}</div>`).join('')}</div>`
         :`<p class="muted">${t('Teams are mixed at random when the game starts.')}</p>`}${bad?`<p class="twarn">${bad}</p>`:''}</div>`};
   const setting=(gid,k)=>{const s=(GAMES[gid].settings||[]).find(x=>x.k===k);const v=store.get('cc-set-'+gid+'-'+k);return v!==null&&s.opts.some(o=>String(o[0])===v)?(isNaN(+v)?v:+v):s.def};
@@ -106,7 +106,7 @@ function host(){
     $$('[data-set]').forEach(s=>s.onchange=()=>store.set('cc-set-'+g.id+'-'+s.dataset.set,s.value));
     $$('[data-kick]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.kick);if(p&&p.link)p.link.send({t:'kicked'});H.players=H.players.filter(x=>x!==p);fixVip();viewLobby();pushAll()});
     $('#start').onclick=()=>startGame();
-    document.querySelectorAll('[data-tmode]').forEach(b=>b.onclick=()=>teamOp(g,{op:'mode',v:b.dataset.tmode}));document.querySelectorAll('[data-tshuf]').forEach(b=>b.onclick=()=>teamOp(g,{op:'shuffle'}));
+    document.querySelectorAll('[data-tmode]').forEach(b=>b.onchange=()=>teamOp(g,{op:'mode',v:b.value}));document.querySelectorAll('[data-tshuf]').forEach(b=>b.onclick=()=>teamOp(g,{op:'shuffle'}));
     document.querySelectorAll('[data-tmove]').forEach(b=>b.onclick=()=>teamOp(g,{op:'move',id:b.dataset.tmove}));
     $('#addbot').onclick=()=>addBot();const rb=$('#rmbot');if(rb)rb.onclick=()=>{H.players=H.players.filter(p=>!p.bot);fixVip();viewLobby();pushAll()};
   }
@@ -165,9 +165,12 @@ function host(){
       <span class="pill" style="font-size:18px">${esc(g.name)}</span>
       <h1 class="pop">${esc(t(o.title||'Game over!',o.v))}</h1>${o.sub?`<h2>${esc(t(o.sub,o.v))}</h2>`:''}
       <div class="board">${rows.map((r,i)=>`<div class="row ${r.win?'win':''} pop" style="animation-delay:${i*.08}s"><i style="background:${r.p.color}"></i>${esc(r.p.name)}${r.win?` <small>${t('WINNER')}</small>`:''}<span class="sp"></span>${esc(t(String(r.score??''),r.sv))}</div>`).join('')}</div>
+      ${g.teams&&teamsOn(g)?teamHTML(g):''}
       <div class="navrow"><button class="pri bigbtn" id="again">${t('Play again')}</button><button class="bigbtn" id="lobby">${t(FOCUS?'All games':'Choose another game')}</button></div>
     </div>${side?`<aside class="side">${side}</aside></div>`:''}`);
     $('#again').onclick=startGame;$('#lobby').onclick=FOCUS?toMenu:toLobby;
+    document.querySelectorAll('[data-tmode]').forEach(b=>b.onchange=()=>teamOp(g,{op:'mode',v:b.value}));document.querySelectorAll('[data-tshuf]').forEach(b=>b.onclick=()=>teamOp(g,{op:'shuffle'}));
+    document.querySelectorAll('[data-tmove]').forEach(b=>b.onclick=()=>teamOp(g,{op:'move',id:b.dataset.tmove}));
   }
   function tickClock(){
     if(!H.deadline)return;
@@ -185,7 +188,10 @@ function host(){
     if(H.phase==='lobby'){const sets=p.vip?(g.settings||[]).map(x=>({k:x.k,label:x.label,help:x.help||'',opts:x.opts,cur:setting(H.gid,x.k)})):[];
       const tg=GAMES[H.gid],tm=p.vip&&teamsOn(tg)?{mode:tmOf(tg.id).mode,teams:teamView(tg),bad:teamBad(tg)}:null;
       return{...base,v:'lobby',k:H.gid+(sets.length?'|'+sets.map(x=>x.cur).join(','):'')+(tm?'|'+JSON.stringify(tm):''),sets,tm,games:GAME_ORDER.map(id=>({id,name:GAMES[id].name,tag:GAMES[id].tag,min:GAMES[id].players[0],max:GAMES[id].players[1]}))}}
-    if(H.phase==='over'){const r=(H.over.rows||[]).find(x=>x.id===p.id);return{...base,v:'over',k:'',title:H.over.title,tv:H.over.v||null,mine:r?{score:r.score,sv:r.sv||null,win:!!r.win}:null}}
+    if(H.phase==='over'){const r=(H.over.rows||[]).find(x=>x.id===p.id);const og=GAMES[H.gid];
+      const sets=p.vip?(og.settings||[]).map(x=>({k:x.k,label:x.label,help:x.help||'',opts:x.opts,cur:setting(H.gid,x.k)})):[];
+      const tm=p.vip&&teamsOn(og)?{mode:tmOf(og.id).mode,teams:teamView(og),bad:teamBad(og)}:null;
+      return{...base,v:'over',k:(sets.length?sets.map(x=>x.cur).join(','):'')+(tm?'|'+JSON.stringify(tm):''),sets,tm,title:H.over.title,tv:H.over.v||null,mine:r?{score:r.score,sv:r.sv||null,win:!!r.win}:null}}
     if(!H.roster.includes(p.id))return{...base,v:'late',k:''};
     const st=inst.state(p)||{v:'wait',k:''};
     const out={...base,...st};
@@ -228,9 +234,9 @@ function host(){
         p.name=n;redraw();pushAll();return}
       if(d.t==='pick'&&p.vip)return pickGame(d.g);
       // the party leader changes the game's settings from their phone (Guy 2026-12-24)
-      if(d.t==='set'&&p.vip&&H.phase==='lobby'){const sd=(GAMES[H.gid].settings||[]).find(x=>x.k===d.k);
-        if(sd&&sd.opts.some(o=>String(o[0])===String(d.v))){store.set('cc-set-'+H.gid+'-'+sd.k,String(d.v));viewLobby();pushAll()}return}
-      if(d.t==='team'&&p.vip&&H.phase==='lobby')return teamOp(GAMES[H.gid],d);
+      if(d.t==='set'&&p.vip&&(H.phase==='lobby'||H.phase==='over')){const sd=(GAMES[H.gid].settings||[]).find(x=>x.k===d.k);
+        if(sd&&sd.opts.some(o=>String(o[0])===String(d.v))){store.set('cc-set-'+H.gid+'-'+sd.k,String(d.v));H.phase==='over'?viewOver():viewLobby();pushAll()}return}
+      if(d.t==='team'&&p.vip&&(H.phase==='lobby'||H.phase==='over'))return teamOp(GAMES[H.gid],d);
       if(d.t==='start'&&p.vip&&(H.phase==='lobby'||H.phase==='over'))return startGame();
       if(d.t==='lobby'&&p.vip&&H.phase==='over')return FOCUS?toMenu():toLobby();
       if(d.t==='react'){const now=Date.now();if(now-(p.lastR||0)<700)return;p.lastR=now;SND.pop();
@@ -254,9 +260,9 @@ function host(){
 /* ======================================================
    PHONE
    ====================================================== */
-const psets=S=>S.sets&&S.sets.length?`<div class="psets"><h3>${t('Game settings')}</h3>${S.sets.map(x=>`<label><span>${esc(t(x.label))}</span><select data-pset="${x.k}">${x.opts.map(([v,l])=>`<option value="${v}"${String(v)===String(x.cur)?' selected':''}>${esc(t(l))}</option>`).join('')}</select></label>`).join('')}</div>`:'';
+const psets=S=>(S.sets&&S.sets.length)||S.tm?`<div class="psets"><h3>${t('Game settings')}</h3>${(S.sets||[]).map(x=>`<label><span>${esc(t(x.label))}</span><select data-pset="${x.k}">${x.opts.map(([v,l])=>`<option value="${v}"${String(v)===String(x.cur)?' selected':''}>${esc(t(l))}</option>`).join('')}</select></label>`).join('')}${ptm(S)}</div>`:'';
 const ptm=S=>{const m=S.tm;if(!m)return'';const pick=m.mode==='pick';
-  return`<div class="psets pteams"><h3>${t('Teams')}</h3><div class="trow"><button data-ptmode="random" aria-pressed="${!pick}">🎲 ${t('Random teams')}</button><button data-ptmode="pick" aria-pressed="${pick}">✋ ${t('Pick teams')}</button><button data-ptshuf>🔀 ${t('Shuffle')}</button></div>
+  return`<div class="pteams"><label><span>${t('Teams')}</span><select data-ptmode><option value="random"${pick?'':' selected'}>🎲 ${t('Random every game')}</option><option value="pick"${pick?' selected':''}>✋ ${t("I'll pick the teams")}</option></select></label><div class="trow"><button data-ptshuf>🔀 ${t('Shuffle teams')}</button></div>
     ${pick?`<p class="muted" style="margin:0">${t('Tap a name to move it to the other team.')}</p><div class="tcols">${m.teams.map(x=>`<div class="tcol"><b>${esc(t(x.n))}</b>${x.ids.map(p=>`<button data-ptmove="${p.id}" class="tchip"><i style="background:${p.color}"></i>${esc(p.name)}</button>`).join('')||`<span class="muted">${t('Nobody yet')}</span>`}</div>`).join('')}</div>`
       :`<p class="muted" style="margin:0">${t('Teams are mixed at random when the game starts.')}</p>`}${m.bad?`<p class="twarn">${esc(m.bad)}</p>`:''}</div>`};
 function phone(){
@@ -337,16 +343,16 @@ function phone(){
       app.innerHTML=`<div class="ph">${bar()}<div class="center" style="justify-content:flex-start"><h1>${t("You're in!")}</h1>
         <div class="pill" id="cnt"></div>
         ${S.me.vip&&S.focus?`${GAMES[g.id].art.replace('<svg','<svg style="width:180px;height:auto"')}<p class="muted" style="font-size:18px;margin:0">${t('Next up:')} <b style="color:var(--ink)">${esc(g.name)}</b></p>
-          <button class="pri wide" id="go" style="background:var(--accent);border-color:var(--accent)">${t('Start {g}',{g:esc(g.name)})}</button>${psets(S)}${ptm(S)}`
+          <button class="pri wide" id="go" style="background:var(--accent);border-color:var(--accent)">${t('Start {g}',{g:esc(g.name)})}</button>${psets(S)}`
         :S.me.vip?`<p class="muted" style="margin:0">${t("You're the host's helper. Pick a game:")}</p>
           <div class="pickgame">${S.games.map(x=>`<button data-pick="${x.id}" class="g-${x.id}" aria-pressed="${x.id===S.game}">${GAMES[x.id].art}<div><b>${esc(x.name)}</b><span>${t('{a}–{b} players',{a:x.min,b:x.max})} · ${esc(t(x.tag))}</span></div></button>`).join('')}</div>
-          <button class="pri wide" id="go" style="background:var(--accent);border-color:var(--accent)">${t('Start {g}',{g:esc(g.name)})}</button>${psets(S)}${ptm(S)}`
+          <button class="pri wide" id="go" style="background:var(--accent);border-color:var(--accent)">${t('Start {g}',{g:esc(g.name)})}</button>${psets(S)}`
         :`<p class="muted" style="font-size:18px;margin:0">${t('Next up:')} <b style="color:var(--ink)">${esc(g.name)}</b></p><p class="muted" style="margin:0">${t('Waiting for the party leader (👑) to start.')}<br>${t('Tap your name at the top to change it.')}</p>${GAMES[g.id].art.replace('<svg','<svg style="width:180px;height:auto"')}`}
         </div></div>`;
       $$('[data-pick]').forEach(b=>b.onclick=()=>link.send({t:'pick',g:b.dataset.pick}));
       const go=$('#go');if(go)go.onclick=()=>link.send({t:'start'});
       $$('[data-pset]').forEach(x=>x.onchange=()=>link.send({t:'set',k:x.dataset.pset,v:x.value}));
-      document.querySelectorAll('[data-ptmode]').forEach(b=>b.onclick=()=>link.send({t:'team',op:'mode',v:b.dataset.ptmode}));document.querySelectorAll('[data-ptshuf]').forEach(b=>b.onclick=()=>link.send({t:'team',op:'shuffle'}));
+      document.querySelectorAll('[data-ptmode]').forEach(b=>b.onchange=()=>link.send({t:'team',op:'mode',v:b.value}));document.querySelectorAll('[data-ptshuf]').forEach(b=>b.onclick=()=>link.send({t:'team',op:'shuffle'}));
       document.querySelectorAll('[data-ptmove]').forEach(b=>b.onclick=()=>link.send({t:'team',op:'move',id:b.dataset.ptmove}));
     }else if(v==='late'){
       app.innerHTML=`<div class="ph">${bar()}<div class="center"><h1>${t('Game in progress')}</h1><p class="muted" style="font-size:18px">${t("You're in the room. You'll join in when this game ends. Watch the TV in the meantime!")}</p></div></div>`;
@@ -355,10 +361,13 @@ function phone(){
         ${S.mine&&S.mine.score!=null&&S.mine.score!==''?`<div class="pill" style="font-size:20px">${esc(t(String(S.mine.score),S.mine.sv))}</div>`:''}
         <p class="muted">${t('Results are on the TV.')}</p>
         <div class="reacts">${REACTS.map((x,i)=>`<button data-r="${i}">${REACT(i)}</button>`).join('')}</div>
-        ${S.me.vip?`<button class="pri wide" id="again">${t('Play again')}</button><button class="wide" id="lob">${t(S.focus?'All games':'Choose another game')}</button>`:`<p class="muted">${t('The party leader (👑) can start the next game.')}</p>`}</div></div>`;
+        ${S.me.vip?`<button class="pri wide" id="again">${t('Play again')}</button><button class="wide" id="lob">${t(S.focus?'All games':'Choose another game')}</button>${psets(S)}`:`<p class="muted">${t('The party leader (👑) can start the next game.')}</p>`}</div></div>`;
       $$('[data-r]').forEach(b=>b.onclick=()=>link.send({t:'react',i:+b.dataset.r}));
       const a=$('#again');if(a)a.onclick=()=>link.send({t:'start'});
       const l=$('#lob');if(l)l.onclick=()=>link.send({t:'lobby'});
+      $$('[data-pset]').forEach(x=>x.onchange=()=>link.send({t:'set',k:x.dataset.pset,v:x.value}));
+      document.querySelectorAll('[data-ptmode]').forEach(b=>b.onchange=()=>link.send({t:'team',op:'mode',v:b.value}));document.querySelectorAll('[data-ptshuf]').forEach(b=>b.onclick=()=>link.send({t:'team',op:'shuffle'}));
+      document.querySelectorAll('[data-ptmove]').forEach(b=>b.onclick=()=>link.send({t:'team',op:'move',id:b.dataset.ptmove}));
     }else if(mod){
       app.innerHTML=`<div class="ph">${bar()}<div id="gv" style="display:flex;flex-direction:column;gap:12px;flex:1"></div></div>`;
       mod.render(S,api,$('#gv'));
