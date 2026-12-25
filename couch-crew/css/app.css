@@ -607,3 +607,16 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .psets{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .psets h3{margin:0;font-size:17px}.psets label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;color:var(--ink-2)}
 .psets select{min-height:46px;font:600 17px var(--f-ui);border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:0 10px}
+
+/* team picker (lobby, TV + leader phone) */
+.teambox{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.teambox h3,.pteams h3{margin:0 0 8px}
+.trow{display:flex;flex-wrap:wrap;gap:8px}
+.trow button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:700}
+.trow button[aria-pressed="true"]{background:var(--accent,#0e6e62);color:#fff;border-color:var(--accent,#0e6e62)}
+.tcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.tcol{display:flex;flex-direction:column;gap:6px;background:var(--surface-2,#eef2f1);border-radius:12px;padding:10px;min-width:0}
+.tcol>b{font-size:17px}
+.tchip{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 10px;border-radius:10px;font-weight:700;text-align:left;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tchip i{flex:none;width:14px;height:14px;border-radius:50%}
+.twarn{color:#c0392b;font-weight:700;margin:8px 0 0}

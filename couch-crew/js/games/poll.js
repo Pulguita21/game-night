@@ -68,7 +68,7 @@ function create(ctx,roster,set){
   const qs=shuffle(Q).slice(0,rounds);
   const G={team:{a:[],b:[]},score:{a:0,b:0},round:0,phase:'face',q:null,rev:[],pot:0,strikes:0,control:null,idx:{a:0,b:0},
     face:null,last:null,hold:0,after:null,stealer:null,winner:null,revealAt:0,nextAt:0,xflash:0,seq:0};
-  shuffle(roster).forEach((id,i)=>G.team[i%2?'b':'a'].push(id));
+  if(set.tm)roster.forEach(id=>G.team[set.tm[id]==='b'?'b':'a'].push(id));else shuffle(roster).forEach((id,i)=>G.team[i%2?'b':'a'].push(id));
   const teamOf=id=>G.team.a.includes(id)?'a':'b';
   const mult=()=>dbl&&G.round===rounds&&rounds>1?2:1;
   const cur=()=>{if(G.phase==='face')return null;if(G.phase==='steal')return G.stealer;if(G.phase!=='play')return null;const t=G.team[G.control];return t[G.idx[G.control]%t.length]};
@@ -272,7 +272,7 @@ function bot(S,p){
   return{a:'ans',txt:['pizza','music','zapatos','the moon','gato','money'][Math.floor(Math.random()*6)]};
 }
 
-registerGame({id:'poll',name:'Poll Party',tag:'Two teams guess what the crowd said. Questions and answers in English and Spanish at the same time.',players:[2,12],art:ART,bot,
+registerGame({id:'poll',teams:{keys:[['a','Lime'],['b','Chili']],min:1},name:'Poll Party',tag:'Two teams guess what the crowd said. Questions and answers in English and Spanish at the same time.',players:[2,12],art:ART,bot,
   how:['Players split into <b>Team Lime</b> and <b>Team Chili</b>. Each round the TV shows a survey question, in English and Spanish, with hidden answers.','<b>Face-off:</b> one player from each team races to tap <b>BUZZ</b>. The fastest tap answers first, with plenty of time to type. A #1 answer wins control; otherwise the other player tries to beat it.','The team in control takes turns typing answers. Each hidden answer you find adds its points. A wrong answer is a <b>strike</b>.','After <b>3 strikes</b>, the other team talks it over and gets one guess to <b>steal</b> all the points. Type in English or Spanish, both count!'],
   howEs:['Los jugadores se dividen en <b>Equipo Limón</b> y <b>Equipo Chile</b>. Cada ronda la tele muestra una pregunta de encuesta, en inglés y español, con respuestas ocultas.','<b>Cara a cara:</b> un jugador de cada equipo compite por tocar <b>BUZZ</b>. El más rápido responde primero, con tiempo de sobra para escribir. La respuesta #1 gana el control; si no, el otro jugador intenta superarla.','El equipo con el control se turna para escribir respuestas. Cada respuesta oculta que encuentren suma sus puntos. Una respuesta incorrecta es un <b>tache</b>.','Con <b>3 taches</b>, el otro equipo lo platica y tiene un intento para <b>robar</b> todos los puntos. Escriban en inglés o español, ¡las dos cuentan!'],
   settings:[{k:'rounds',label:'Rounds',opts:[[3,'3'],[4,'4'],[5,'5']],def:4},

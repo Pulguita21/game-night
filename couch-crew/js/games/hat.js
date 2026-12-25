@@ -34,7 +34,7 @@ function create(ctx,roster,set){
   const G={phase:'write',team:{a:[],b:[]},idx:{a:0,b:0},turn:Math.random()<.5?'a':'b',round:1,
     slips:[],mine:{},bowl:[],cur:-1,score:{a:0,b:0},got:{},turnGot:[],skips:0,carry:0,bannerUntil:0,newRound:false};
   function makeTeams(list){G.team={a:[],b:[]};shuffle(list).forEach((id,i)=>G.team[i%2?'b':'a'].push(id))}
-  makeTeams(roster);
+  if(set.tm){G.team={a:[],b:[]};roster.forEach(id=>G.team[set.tm[id]==='b'?'b':'a'].push(id))}else makeTeams(roster);
   const teamOf=id=>G.team.a.includes(id)?'a':G.team.b.includes(id)?'b':null;
   const giver=()=>{const tm=G.team[G.turn];return tm.length?tm[G.idx[G.turn]%tm.length]:null};
   const doneCount=()=>roster.filter(id=>G.mine[id]&&G.mine[id].length).length;
@@ -163,7 +163,7 @@ function draw(S,api,el){
   const sk=el.querySelector('#skip');if(sk)sk.onclick=()=>{sk.disabled=true;api.send({a:'skip',s:S.s})};
 }
 
-registerGame({id:'hat',name:'Pass the Hat',tag:'Write slips, then describe, act and one-word them across three rounds.',players:[4,12],art:ART,
+registerGame({id:'hat',teams:{keys:[['a','Sun'],['b','Moon']],min:2},name:'Pass the Hat',tag:'Write slips, then describe, act and one-word them across three rounds.',players:[4,12],art:ART,
   how:['Everyone secretly writes a few <b>slips</b> on their phone (a person, place, thing or action). English, Spanish or both is fine. They all go in the hat.','Players split into <b>Team Sun</b> and <b>Team Moon</b>. On your turn, your phone shows one slip at a time. Get your team to say it before time runs out, then tap <b>Got it!</b>','<b>Round 1:</b> describe it with any words except the ones on the slip. <b>Round 2:</b> act it out, no talking. <b>Round 3:</b> say just one word.','It\'s the same slips every round, so remember them! When the hat empties, the next round starts. Most slips guessed after round 3 wins.'],
   howEs:['Todos escriben en secreto unos <b>papelitos</b> en su teléfono (una persona, lugar, cosa o acción). En inglés, español o los dos. Todos van al sombrero.','Los jugadores se dividen en <b>Equipo Sol</b> y <b>Equipo Luna</b>. En tu turno, tu teléfono muestra un papelito a la vez. Haz que tu equipo lo diga antes de que se acabe el tiempo y toca <b>¡Lo adivinaron!</b>','<b>Ronda 1:</b> descríbelo con cualquier palabra menos las del papelito. <b>Ronda 2:</b> actúalo, sin hablar. <b>Ronda 3:</b> di solo una palabra.','Son los mismos papelitos cada ronda, ¡recuérdalos! Cuando el sombrero se vacía, empieza la siguiente ronda. Gana el equipo con más papelitos después de la ronda 3.'],
   settings:[{k:'slips',label:'Slips per player',opts:[[3,'3'],[4,'4'],[5,'5']],def:4},

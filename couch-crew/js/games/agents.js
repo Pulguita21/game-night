@@ -28,7 +28,7 @@ function create(ctx,roster,set){
   gameNo++;
   const P=ctx.P,name=id=>P(id)?P(id).name:'?';
   // teams: alternate, Handler rotates each game
-  const sh=roster.slice();const team={r:[],b:[]};sh.forEach((id,i)=>team[i%2?'b':'r'].push(id));
+  const sh=roster.slice();const team={r:[],b:[]};if(set.tm)sh.forEach(id=>team[set.tm[id]==='b'?'b':'r'].push(id));else sh.forEach((id,i)=>team[i%2?'b':'r'].push(id));
   const handler={r:team.r[gameNo%team.r.length],b:team.b[gameNo%team.b.length]};
   const teamOf=id=>team.r.includes(id)?'r':'b';
   const first=Math.random()<.5?'r':'b',other=x=>x==='r'?'b':'r';
@@ -118,7 +118,7 @@ function draw(S,api,el){
   const st=el.querySelector('#stop');if(st)st.onclick=()=>{st.disabled=true;api.send({a:'stop'})};
 }
 
-registerGame({id:'agents',name:'Word Agents',tag:'Two teams, one-word clues, and a Trap you must not touch.',players:[4,12],art:ART,
+registerGame({id:'agents',teams:{keys:[['r','Red'],['b','Blue']],min:2},name:'Word Agents',tag:'Two teams, one-word clues, and a Trap you must not touch.',players:[4,12],art:ART,
   how:['Players split into <b>Red</b> and <b>Blue</b>. Each team has a <b>Handler</b> whose phone shows which of the 25 words on the TV belong to their team.','On your team\'s turn, the Handler sends a <b>one-word clue and a number</b>, like "OCEAN 2", that links that many of your words.','Teammates talk it over and tap words on their phones. Your word? Keep going (up to the number + 1). A neutral word or the other team\'s word ends your turn.','First team to find all their words wins. Touch the <b>💣 Trap</b> and your team loses instantly!'],
   howEs:['Los jugadores se dividen en <b>Rojo</b> y <b>Azul</b>. Cada equipo tiene un <b>Enlace</b> cuyo teléfono muestra cuáles de las 25 palabras de la tele son de su equipo.','En el turno de tu equipo, el Enlace manda <b>una pista de una palabra y un número</b>, como "OCÉANO 2", que conecta esa cantidad de palabras suyas.','Los compañeros lo hablan y tocan palabras en su teléfono. ¿Es suya? Sigan (hasta el número + 1). Una palabra neutral o del otro equipo termina su turno.','Gana el primer equipo que encuentre todas sus palabras. ¡Si tocan la <b>💣 Trampa</b>, pierden al instante!'],
   settings:[{k:'timer',label:'Turn timer',opts:[[0,'Off'],[90,'90 sec'],[120,'2 min'],[180,'3 min']],def:0}],

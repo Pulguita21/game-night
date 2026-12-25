@@ -40,7 +40,7 @@ function create(ctx,roster,set){
   const deck=shuffle(CARDS);let di=0;
   const TM=COOP?['a']:['a','b'];
   const G={team:{a:[],b:[]},score:{a:0,b:0},idx:{a:0,b:0},T:{},phase:'clue',card:null,target:50,round:0,show:0,seq:0,hold:0,after:null};
-  shuffle(roster).forEach((id,i)=>G.team[COOP||i%2===0?'a':'b'].push(id));
+  if(set.tm&&!COOP)roster.forEach(id=>G.team[set.tm[id]==='b'?'b':'a'].push(id));else shuffle(roster).forEach((id,i)=>G.team[COOP||i%2===0?'a':'b'].push(id));
   const teamOf=id=>G.team.a.includes(id)?'a':'b';
   const isBot=id=>P(id)&&P(id).bot;
   const ptsFor=d=>d<=3?4:d<=7.5?3:d<=12?2:d<=18?1:0;
@@ -166,7 +166,7 @@ function bot(S){
   return null;
 }
 
-registerGame({id:'dial',name:'Same Page',tag:'Every team gives a clue for the same hidden spot on a scale. Closest dial wins.',players:[2,12],art:ART,bot,
+registerGame({id:'dial',teams:{keys:[['a','Coral'],['b','Teal']],min:2,from:4},name:'Same Page',tag:'Every team gives a clue for the same hidden spot on a scale. Closest dial wins.',players:[2,12],art:ART,bot,
   how:['Every round the TV shows a scale with two ends, like <b>Cold ◀ ▶ Hot</b>, in English and Spanish.','On each team, one player (🔮) secretly sees the same hidden spot on their phone and types a word or phrase for it, like "coffee" for somewhere near Hot. Both teams write at the same time, in either language.','Teammates read their clue and move the dial on their phones, then <b>Lock it in</b>. Nothing is shown until every team has locked.','The TV reveals each team one after the other. Closer = more points: 4, 3, 2 or 1. First team to the goal wins.','With <b>2 or 3 players</b> you play together as one team: take turns giving the clue for 8 rounds and try to beat your best score.'],
   howEs:['En cada ronda la tele muestra una escala con dos extremos, como <b>Frío ◀ ▶ Caliente</b>, en inglés y español.','En cada equipo, un jugador (🔮) ve en secreto en su teléfono el mismo punto escondido y escribe una palabra o frase, como "café" para algo cerca de Caliente. Los dos equipos escriben al mismo tiempo, en cualquier idioma.','Los compañeros leen su pista, mueven el dial en sus teléfonos y tocan <b>Fijar</b>. No se muestra nada hasta que todos los equipos fijen.','La tele revela cada equipo uno tras otro. Más cerca = más puntos: 4, 3, 2 o 1. Gana el primer equipo en llegar a la meta.','Con <b>2 o 3 jugadores</b> juegan juntos como un solo equipo: se turnan para dar la pista durante 8 rondas e intentan superar su mejor puntuación.'],
   settings:[{k:'goal',label:'Points to win',opts:[[10,'10'],[15,'15'],[20,'20']],def:15},{k:'gtime',label:'Time to guess',opts:[[45,'45 sec'],[60,'60 sec'],[90,'90 sec']],def:60}],
