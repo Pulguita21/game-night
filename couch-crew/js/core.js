@@ -198,6 +198,12 @@ const SND=(()=>{
     roll(){if(!on||!ctx())return;const t=ac.currentTime;for(let i=0;i<9;i++)noise(t+i*.06+Math.random()*.03,.05,.12,1500+Math.random()*2000)},
     crack(){if(!on||!ctx())return;const t=ac.currentTime;noise(t,.25,.3,300);tone(90,t,.5,{type:'sine',vol:.25,slide:.5});for(let i=0;i<5;i++)noise(t+.05+i*.04,.03,.2,4000)},
     splash(){if(!on||!ctx())return;const t=ac.currentTime;noise(t,.9,.35,200);tone(300,t,.6,{type:'sine',vol:.15,slide:.3})},
+    // Last Call (bar bluff game) sounds
+    bang(){if(!on||!ctx())return;const t=ac.currentTime;noise(t,.6,.9,60);noise(t,.12,.7,1200);tone(70,t,.7,{type:'sine',vol:.6,slide:.3});tone(160,t,.25,{type:'square',vol:.2,slide:.2})},
+    click(){if(!on||!ctx())return;const t=ac.currentTime;noise(t,.03,.35,3000);tone(1800,t,.03,{type:'square',vol:.08});noise(t+.05,.02,.15,5000)},
+    cock(){if(!on||!ctx())return;const t=ac.currentTime;noise(t,.04,.25,2500);noise(t+.12,.05,.3,1800)},
+    heart(){if(!on||!ctx())return;const t=ac.currentTime;tone(55,t,.14,{type:'sine',vol:.5,slide:.7});tone(50,t+.2,.16,{type:'sine',vol:.4,slide:.7})},
+    slam(){if(!on||!ctx())return;const t=ac.currentTime;noise(t,.3,.6,90);tone(110,t,.35,{type:'sawtooth',vol:.2,slide:.5});tone(55,t,.5,{type:'sine',vol:.5})},
     drum(){if(!on||!ctx())return;const t=ac.currentTime;for(let i=0;i<10;i++)noise(t+i*.08,.06,.08+i*.01,600)},
     startMusic(){if(!on||!ctx()||timer)return;nextT=ac.currentTime+.1;musicGain.gain.cancelScheduledValues(ac.currentTime);musicGain.gain.setTargetAtTime(.5,ac.currentTime,.6);timer=setInterval(schedule,100)},
     stopMusic(){if(!timer||!ac)return;musicGain.gain.setTargetAtTime(0,ac.currentTime,.3);const t=timer;timer=null;setTimeout(()=>{if(!timer)clearInterval(t)},1500)}
