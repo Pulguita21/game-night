@@ -75,7 +75,7 @@ const css=document.createElement('style');css.textContent=`
 .lc-table{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;width:min(100%,1040px);background:radial-gradient(ellipse,#2f6b45,#1d4a2f);border:10px solid #6b3f22;border-radius:120px;padding:14px 34px;box-shadow:0 10px 0 #3a2414,inset 0 0 30px #0006}
 .lc-tc{text-align:center;display:grid;justify-items:center;gap:4px}
 .lc-tc small{font:800 14px var(--f-ui,inherit);letter-spacing:.12em;text-transform:uppercase;color:#f2d38a}
-.lc-tc b{font:700 30px var(--f-fun);color:#fff}
+.lc-tc>b{font:700 30px var(--f-fun);color:#fff}
 .lc-mid{text-align:center;min-width:280px;display:grid;justify-items:center;gap:8px}
 .lc-pile{display:flex;gap:8px;justify-content:center;min-height:40px}
 .lc-claim{font:700 26px var(--f-fun);color:#fff}
