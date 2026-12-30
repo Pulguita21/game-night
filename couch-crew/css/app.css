@@ -634,3 +634,15 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .clock.free button{min-height:44px;padding:0 14px;border-radius:12px;font-size:16px;white-space:nowrap}
 .tup{width:100%;min-height:48px;border-radius:12px;background:#11201c;color:#fff;border:0;font-weight:800;font-size:17px;margin:4px 0 8px}
 .tup small{font-weight:600;opacity:.75}
+
+/* Poll Party: who said what (Guy 2026-12-30) */
+.plog{display:grid;gap:5px;width:100%;text-align:left}
+.plog>small{font:800 13px var(--f-ui,inherit);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);text-align:center}
+.plog>div{display:grid;grid-template-columns:1fr auto;column-gap:6px;padding:5px 9px;border-radius:10px;background:var(--surface);border:2px solid var(--line);font-size:16px;line-height:1.2}
+.plog>div b{grid-column:1/-1;font-size:13px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plog>div span{font-weight:700;overflow-wrap:anywhere}
+.plog>div i{font-style:normal;font-weight:900;grid-row:2;grid-column:2}
+.plog .ok{border-color:#3aa64a}.plog .ok i{color:#23742f}
+.plog .no{border-color:#d8473a}.plog .no i{color:#b33}
+.plog .dup{opacity:.7}
+.ptile .pby{font:700 14px/1.2 var(--f-ui,inherit);font-style:normal;color:#fff;background:var(--tc);border-radius:999px;padding:2px 9px;justify-self:start;margin-top:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

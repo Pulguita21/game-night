@@ -119,7 +119,7 @@ function host(){
     push:()=>pushAll(),pushOne:p=>pushOne(p),
     draw:()=>drawGame(),
     notice,
-    timer(sec){H.total=sec;timeFired=false;if(sec>12&&noLimit()){H.deadline=0;H.free=true;return}H.free=false;H.deadline=Date.now()+sec*1000;tickClock()},
+    timer(sec,long){H.total=sec;timeFired=false;if((sec>12||long)&&noLimit()){H.deadline=0;H.free=true;return}H.free=false;H.deadline=Date.now()+sec*1000;tickClock()},
     stop(){H.deadline=0;H.free=false},
     left(){return H.free?H.total*1000:H.deadline?Math.max(0,H.deadline-Date.now()):0}, // no time limit: games see a full clock
     clock(){return H.free?`<div class="clock free"><b>∞</b><button class="pri" data-tup>⏭ ${t("Time's up")}</button></div>`:clockHTML(Math.ceil(ctx.left()/1000)||H.total)},
