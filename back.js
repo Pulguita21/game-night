@@ -163,7 +163,7 @@
         sbtn.onclick=()=>setPanel(true);
         bar.append(hbtn,pbtn,cbtn,sbtn,rbtn);document.body.appendChild(bar);
         // on phones with a top bar, sit in a small row right under it so nothing is ever covered
-        const FLOAT=bar.style.cssText,dock=()=>{const sp=[...document.querySelectorAll('.bar>.sp,.pbar>.sp')].find(e=>e.offsetParent);
+        const FLOAT=bar.style.cssText,dock=()=>{const sp=[...document.querySelectorAll('.bar>.sp,.pbar>.sp,.hud>.sp')].find(e=>e.offsetParent);
           if(sp){const top=sp.parentNode;if(bar.previousSibling!==top){top.after(bar);bar.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin:4px 0 8px;padding:0 4px';[pbtn,cbtn].forEach(b=>{b.style.width='44px';b.style.height='34px';b.style.fontSize='17px'});hbtn.style.height='34px'}}
           else{if(bar.parentNode!==document.body){document.body.appendChild(bar);bar.style.cssText=FLOAT;[pbtn,cbtn].forEach(b=>{b.style.width='44px';b.style.height='36px';b.style.fontSize='18px'})}
             bar.style.visibility=document.querySelector('dialog[open]')?'hidden':''}};

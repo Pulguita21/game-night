@@ -119,10 +119,10 @@ function host(){
     push:()=>pushAll(),pushOne:p=>pushOne(p),
     draw:()=>drawGame(),
     notice,
-    timer(sec){H.total=sec;H.deadline=Date.now()+sec*1000;timeFired=false;tickClock()},
-    stop(){H.deadline=0},
-    left(){return H.deadline?Math.max(0,H.deadline-Date.now()):0},
-    clock(){return clockHTML(Math.ceil(ctx.left()/1000)||H.total)},
+    timer(sec){H.total=sec;timeFired=false;if(sec>12&&noLimit()){H.deadline=0;H.free=true;return}H.free=false;H.deadline=Date.now()+sec*1000;tickClock()},
+    stop(){H.deadline=0;H.free=false},
+    left(){return H.free?H.total*1000:H.deadline?Math.max(0,H.deadline-Date.now()):0}, // no time limit: games see a full clock
+    clock(){return H.free?`<div class="clock free"><b>∞</b><button class="pri" data-tup>⏭ ${t("Time's up")}</button></div>`:clockHTML(Math.ceil(ctx.left()/1000)||H.total)},
     chip:chipHTML,
     over(res){dispatchEvent(new CustomEvent('gn-result',{detail:{g:H.gid,coop:!!GAMES[H.gid].coop,rows:(res.rows||[]).map(r=>{const p=P(r.id)||{};return{id:r.id,name:p.name,bot:!!p.bot,win:!!r.win,score:r.score,n:r.sv&&r.sv.n}})}}));H.phase='over';H.over=res;H.deadline=0;SND.fanfare();viewOver();pushAll()},
   };
@@ -172,6 +172,10 @@ function host(){
     document.querySelectorAll('[data-tmode]').forEach(b=>b.onchange=()=>teamOp(g,{op:'mode',v:b.value}));document.querySelectorAll('[data-tshuf]').forEach(b=>b.onclick=()=>teamOp(g,{op:'shuffle'}));
     document.querySelectorAll('[data-tmove]').forEach(b=>b.onclick=()=>teamOp(g,{op:'move',id:b.dataset.tmove}));
   }
+  const noLimit=()=>{const g=GAMES[H.gid];return!!g&&(g.settings||[]).some(s=>s.k==='nolimit')&&setting(H.gid,'nolimit')==='off'};
+  // no time limit: the leader (or a click on the TV) ends the current timer by hand
+  function timeUp(){if(!H.free||!inst||H.phase!=='game')return;H.free=false;timeFired=true;SND.pop();inst.timeout&&inst.timeout();drawGame();pushAll()}
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tup]'))timeUp()});
   function tickClock(){
     if(!H.deadline)return;
     const left=Math.max(0,H.deadline-Date.now()),s=Math.ceil(left/1000);
@@ -196,6 +200,7 @@ function host(){
     const st=inst.state(p)||{v:'wait',k:''};
     const out={...base,...st};
     if(H.deadline&&st.timed!==false)out.left=Math.max(0,H.deadline-Date.now());
+    if(H.free&&st.timed!==false){out.free=true;out.k=String(out.k||'')+'|free'}
     return out;
   }
   const keyOf=st=>st.game+':'+st.v+':'+(st.k??'')+(st.me&&st.me.vip?':L':'');
@@ -236,6 +241,7 @@ function host(){
       // the party leader changes the game's settings from their phone (Guy 2026-12-24)
       if(d.t==='set'&&p.vip&&(H.phase==='lobby'||H.phase==='over')){const sd=(GAMES[H.gid].settings||[]).find(x=>x.k===d.k);
         if(sd&&sd.opts.some(o=>String(o[0])===String(d.v))){store.set('cc-set-'+H.gid+'-'+sd.k,String(d.v));H.phase==='over'?viewOver():viewLobby();pushAll()}return}
+      if(d.t==='tup'&&p.vip)return timeUp();
       if(d.t==='team'&&p.vip&&(H.phase==='lobby'||H.phase==='over'))return teamOp(GAMES[H.gid],d);
       if(d.t==='start'&&p.vip&&(H.phase==='lobby'||H.phase==='over'))return startGame();
       if(d.t==='lobby'&&p.vip&&H.phase==='over')return FOCUS?toMenu():toLobby();
@@ -369,7 +375,8 @@ function phone(){
       document.querySelectorAll('[data-ptmode]').forEach(b=>b.onchange=()=>link.send({t:'team',op:'mode',v:b.value}));document.querySelectorAll('[data-ptshuf]').forEach(b=>b.onclick=()=>link.send({t:'team',op:'shuffle'}));
       document.querySelectorAll('[data-ptmove]').forEach(b=>b.onclick=()=>link.send({t:'team',op:'move',id:b.dataset.ptmove}));
     }else if(mod){
-      app.innerHTML=`<div class="ph">${bar()}<div id="gv" style="display:flex;flex-direction:column;gap:12px;flex:1"></div></div>`;
+      app.innerHTML=`<div class="ph">${bar()}${S.free&&S.me.vip?`<button class="tup" id="tup">⏭ ${t("Time's up")} <small>${t('(no time limit)')}</small></button>`:''}<div id="gv" style="display:flex;flex-direction:column;gap:12px;flex:1"></div></div>`;
+      const tu=$('#tup');if(tu)tu.onclick=()=>{tu.disabled=true;link.send({t:'tup'})};
       mod.render(S,api,$('#gv'));
     }
     refresh();
@@ -391,7 +398,7 @@ function phone(){
     if(api.mem.hid){const s=$('.secret');if(s)s.classList.add('hidden')}
   }
   setInterval(()=>{const t=$('#timer');if(!t)return;
-    if(!deadline){t.hidden=true;return}
+    if(!deadline){if(S&&S.free&&S.v!=='lobby'){t.hidden=false;t.textContent='∞';t.classList.remove('low')}else t.hidden=true;return}
     t.hidden=false;const s=Math.max(0,Math.ceil((deadline-Date.now())/1000));t.textContent=s>=100?fmtS(s):s+'s';t.classList.toggle('low',s<=10);
     if(s===0&&firedKey!==viewKey){firedKey=viewKey;const mod=S&&GAMES[S.game]&&GAMES[S.game].phone;if(mod&&mod.timeup)mod.timeup(S,api,$('#gv'))}},250);
 

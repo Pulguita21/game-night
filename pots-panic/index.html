@@ -103,6 +103,9 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 @keyframes shake{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:clamp(110px,9vw,160px)}
 .stat .fun{font-size:clamp(34px,3.2vw,58px);line-height:1}
+.endr{margin-top:4px;min-height:34px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:800;white-space:nowrap}
+.pend{align-self:center;min-height:44px;padding:0 18px;margin:4px auto;border-radius:12px;font-size:16px;font-weight:800;background:#11201c;color:#fff;border:0;flex:none}
+.pend small{font-weight:600;opacity:.75}
 .stat small{color:var(--ink-3);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
 .stat.coin .fun{display:flex;align-items:center;gap:6px}.stat.coin .emo{font-size:.7em}.stat.coin small{color:#b8700f}
 .stat.hurry .fun{color:var(--red)}
@@ -205,7 +208,7 @@ const ES={
  'Cook together. Panic together.':'Cocinen juntos. Entren en pánico juntos.',
  'The kitchen is on the TV and your phone is the controller. Chop, cook, plate and serve the orders as one team before the clock runs out.':'La cocina está en la tele y tu teléfono es el control. Piquen, cocinen, emplaten y sirvan los pedidos como un solo equipo antes de que se acabe el tiempo.',
  'Pick a kitchen':'Elige una cocina','Chefs':'Cocineros','Chef':'Cocinero','Waiting for phones to join…':'Esperando que se unan los teléfonos…','Best':'Récord',
- 'Round length':'Duración','2 minutes':'2 minutos','3 minutes':'3 minutos','4 minutes':'4 minutos',
+ 'Round length':'Duración','No time limit':'Sin límite de tiempo','End round':'Terminar ronda','(no time limit)':'(sin límite de tiempo)','Sure? Tap again':'¿Seguro? Toca otra vez','2 minutes':'2 minutos','3 minutes':'3 minutos','4 minutes':'4 minutos',
  'Pace':'Ritmo','Relaxed':'Tranquilo','Normal':'Normal','Hectic':'Frenético',
  'Computer chefs':'Cocineros de la compu','None':'Ninguno','Fill to 2':'Llenar hasta 2','Fill to 3':'Llenar hasta 3','Fill to 4':'Llenar hasta 4',
  'Computer skill':'Nivel de la compu','Easy':'Fácil','Medium':'Medio','Hard':'Difícil',
@@ -788,7 +791,7 @@ if(LOCAL){
 function host(){
   const app=$('#app');
   const G={code:'',phase:'lobby',players:[],theme:store.get('pp-theme')||'',kit:+(store.get('pp-kit')||0),
-    set:{dur:+(store.get('pp-dur')||180),pace:store.get('pp-pace')||'normal',bots:+(store.get('pp-bots')??2),skill:store.get('pp-skill')||'medium'},
+    set:{dur:store.get('pp-dur')==='0'?0:+(store.get('pp-dur')||180),pace:store.get('pp-pace')||'normal',bots:+(store.get('pp-bots')??2),skill:store.get('pp-skill')||'medium'},
     round:null,last:null};
   const links=new Map();const P=id=>G.players.find(p=>p.id===id);
   const MAXP=6;
@@ -811,7 +814,7 @@ function host(){
   function stateFor(p){
     const R=G.round,c=R&&R.chefs.find(c=>c.pid===p.id);
     const base={t:'st',phase:G.phase,ch:p.ch,name:p.name,vip:vip()===p,taken:G.players.filter(x=>x!==p).map(x=>x.ch),theme:G.theme,kit:KITCHENS[R?R.ki:G.kit].n};
-    if(G.phase==='play'&&R){Object.assign(base,{held:c?c.held:null,hint:c?c.hint:'',score:R.score,tl:Math.ceil(R.t),cd:R.cd>0,canThrow:!!(c&&c.held&&c.held.k==='ing'),ok:c?c.okN:0,bad:c?c.badN:0})}
+    if(G.phase==='play'&&R){Object.assign(base,{held:c?c.held:null,hint:c?c.hint:'',score:R.score,tl:R.free?Math.floor(R.t):Math.ceil(R.t),free:!!R.free,cd:R.cd>0,canThrow:!!(c&&c.held&&c.held.k==='ing'),ok:c?c.okN:0,bad:c?c.badN:0})}
     if(G.phase==='results'&&G.last){const L=G.last,m=L.chefs.find(x=>x.pid===p.id);Object.assign(base,{score:L.score,stars:L.stars,served:L.served,mine:m?{s:m.served,c:m.chopped}:null})}
     return base;
   }
@@ -849,7 +852,7 @@ function host(){
       <h2 style="margin:0 0 8px;font-size:18px;color:var(--ink-3)">${t('Chefs')} (${ps.length}/${MAXP})</h2>
       <div class="chips">${ps.length?ps.map(p=>`<span class="chip ${p.connected?'':'off'}">${face(p.ch)}${esc(p.name)} <small>${CHEFS[p.ch].n}</small><button data-kick="${p.id}" aria-label="${t('Remove')} ${esc(p.name)}">✕</button></span>`).join(''):`<span class="muted" style="font-size:20px">${t('Waiting for phones to join…')}</span>`}</div>
       <div class="settings">
-        <label>${t('Round length')} ${sel('dur',[[120,'2 minutes'],[180,'3 minutes'],[240,'4 minutes']],G.set.dur)}</label>
+        <label>${t('Round length')} ${sel('dur',[[120,'2 minutes'],[180,'3 minutes'],[240,'4 minutes'],[0,'No time limit']],G.set.dur)}</label>
         <label>${t('Pace')} ${sel('pace',[['relaxed','Relaxed'],['normal','Normal'],['hectic','Hectic']],G.set.pace)}</label>
         <label>${t('Computer chefs')} ${sel('bots',[[0,'None'],[2,'Fill to 2'],[3,'Fill to 3'],[4,'Fill to 4']],G.set.bots)}</label>
         <label>${t('Computer skill')} ${sel('skill',[['easy','Easy'],['medium','Medium'],['hard','Hard']],G.set.skill)}</label>
@@ -895,7 +898,7 @@ function host(){
         served:0,chopped:0,okN:0,badN:0,job:null,path:null,think:.4+i*.15,stuck:0,lastPos:{x:s.x,y:s.y},chopT:0,
         skill:SKILL[G.set.skill]})});
     const pace=PACE[G.set.pace];
-    G.round={mode:G.mode,ki,K,chefs,t:G.set.dur,dur:G.set.dur,cd:3.5,score:0,served:0,missed:0,orders:[],oid:0,nextOrder:0,lastR:'',pace,
+    G.round={mode:G.mode,ki,K,chefs,t:G.set.dur,dur:G.set.dur,free:!G.set.dur,cd:3.5,score:0,served:0,missed:0,orders:[],oid:0,nextOrder:0,lastR:'',pace,
       parts:[],pops:[],flying:[],floor:[],streak:0,ended:false,banner:'',bannerT:0,hurry:false,tickS:-1};
     newOrder();newOrder();G.round.nextOrder=gap();
     G.phase='play';viewPlay();pushAll();SND.stopMusic();
@@ -915,7 +918,7 @@ function host(){
   function viewPlay(){
     const R=G.round;
     shell(`<div class="play"><div class="topbar"><div class="tickets" id="tk"></div>
-      <div class="stat" id="clk"><div class="fun" id="tm">${fmt(R.t)}</div><small>${t('Time')}</small></div>
+      <div class="stat" id="clk"><div class="fun" id="tm">${fmt(R.t)}</div>${R.free?`<button class="endr" id="endr">⏹ ${t('End round')}</button>`:`<small>${t('Time')}</small>`}</div>
       <div class="stat coin"><div class="fun"><span class="emo">🪙</span><span id="scv">${R.score}</span></div><small id="tipx">${t('Tip')} ×${Math.max(1,R.streak)}</small></div></div>
       <div class="stage" id="stage"><canvas id="cv"></canvas><div class="over" id="over"></div></div></div>`,true);
     cv=$('#cv');cx=cv.getContext('2d');fit();renderTickets(true);
@@ -939,7 +942,7 @@ function host(){
     if(force||sig!==tkSig){tkSig=sig;
       el.innerHTML=R.orders.map(o=>{const rc=RECIPES[o.r];const soup=rc.parts[0].startsWith('soup_');return `<div class="tk" data-o="${o.id}"><div class="bar"><i></i></div><div class="dish"><span class="plate"></span>${soup?`<span class="bowl" style="--c:${SOUP[rc.parts[0].slice(5)]}"></span>`:`<span class="emo">${rc.e}</span>`}</div><b>${t(rc.n)}</b><div class="parts">${partsHTML(o.r)}</div></div>`}).join('')||`<div class="muted" style="align-self:center;font-size:20px">${R.cd>0?'':t('Waiting for the next order…')}</div>`}
     for(const o of R.orders){const d=el.querySelector(`[data-o="${o.id}"]`);if(!d)continue;const f=clamp(o.left/o.max,0,1);d.querySelector('i').style.width=(f*100).toFixed(1)+'%';d.className='tk'+(f<.2?' late':f<.45?' warn':'')}
-    const tm=$('#tm');if(tm){tm.textContent=fmt(R.t);$('#clk').className='stat'+(R.t<=30&&R.cd<=0?' hurry':'')}
+    const tm=$('#tm');if(tm){tm.textContent=fmt(R.t);$('#clk').className='stat'+(!R.free&&R.t<=30&&R.cd<=0?' hurry':'')}
     const s=$('#scv');if(s)s.textContent=R.score;const tx=$('#tipx');if(tx)tx.textContent=t('Tip')+' ×'+Math.max(1,R.streak);
   }
   function loop(now){
@@ -1275,10 +1278,13 @@ function host(){
     if(R.cd>0){const before=Math.ceil(R.cd);R.cd-=dt;const after=Math.ceil(R.cd);if(after!==before&&after>=1&&after<=3)SND.beep(false);if(R.cd<=0){SND.beep(true);SND.startMusic();renderTickets(true)}return}
     if(R.cd>-1.3)R.cd-=dt;// keeps "Let's cook!" up for a moment
     if(R.ended){R.endT-=dt;stepParts(dt);if(R.endT<=0)finishRound();return}
+    if(R.free)R.t+=dt;else{
     R.t-=dt;
     if(R.t<=30&&!R.hurry){R.hurry=true;R.banner=t('30 seconds left!');R.bannerT=2.2}
     const s=Math.ceil(R.t);if(R.t<=10&&s!==R.tickS){R.tickS=s;SND.tick()}
     if(R.t<=0){R.t=0;R.ended=true;R.endT=2.6;R.banner=t("Time's up!");R.bannerT=2.6;SND.stopMusic();SND.fanfare();for(const c of R.chefs){c.use=false;c.in={x:0,y:0}}return}
+    }
+    if(R.free&&R.endNow){R.endNow=false;R.ended=true;R.endT=2.6;R.banner=t("Time's up!");R.bannerT=2.6;SND.stopMusic();SND.fanfare();for(const c of R.chefs){c.use=false;c.in={x:0,y:0}}return}
     // orders
     R.nextOrder-=dt;const maxO=R.chefs.length>=4?5:4;
     if((R.nextOrder<=0&&R.orders.length<maxO)||R.orders.length===0){newOrder();R.nextOrder=gap()}
@@ -1437,9 +1443,11 @@ function host(){
   }
 
   /* ----- results ----- */
+  function endRoundNow(){const R=G.round;if(R&&R.free&&!R.ended&&R.cd<=0)R.endNow=true}
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#endr'))endRoundNow()});
   function finishRound(){
     const R=G.round;if(G.phase!=='play')return;
-    const n=R.chefs.length,scale=Math.min(1,.55+.15*n)*KITCHENS[R.ki].stars,per=R.dur/60*scale;
+    const n=R.chefs.length,scale=Math.min(1,.55+.15*n)*KITCHENS[R.ki].stars,per=Math.max(1,R.free?R.t:R.dur)/60*scale;
     const th=[30*per,60*per,95*per].map(x=>Math.round(x/5)*5);
     const stars=R.score>=th[2]?3:R.score>=th[1]?2:R.score>=th[0]?1:0;
     const prev=best(R.ki);const isBest=R.score>prev;
@@ -1511,6 +1519,7 @@ function host(){
       if(d.t==='pick'&&G.phase!=='play'){const ch=+d.ch;if(ch>=0&&ch<CHEFS.length&&!G.players.some(x=>x!==p&&x.ch===ch)){p.ch=ch;render();pushAll()}return}
       if(d.t==='start'&&vip()===p&&(G.phase==='lobby'||G.phase==='results')){startRound(G.phase==='results'&&G.last?G.last.ki:G.kit);return}
       if(d.t==='next'&&vip()===p&&G.phase==='results'){goNext();return}
+      if(d.t==='endr'&&vip()===p&&G.phase==='play'){endRoundNow();return}
     }
   };
   async function boot(){
@@ -1600,7 +1609,7 @@ function phone(){
       view='play';
       app.innerHTML=`<div class="ph ctl"><div class="hud"><span class="emo" style="font-size:30px">${CHEFS[S.ch].e}</span><canvas id="hc" width="104" height="104"></canvas><span class="hl" id="hl"></span><span class="sp"></span>
           <span class="num"><span id="sc"></span><small>${t('Score')}</small></span><span class="num"><span id="tm"></span><small>${t('Time')}</small></span><span class="lag" id="lag"></span></div>
-        <div class="hint" id="hint"></div>
+        <div class="hint" id="hint"></div>${S.free&&S.vip?`<button class="pend" id="pend">⏹ ${t('End round')} <small>${t('(no time limit)')}</small></button>`:''}
         <div class="pads"><div class="joyzone" id="jz"><div class="jbase" id="jb"><div class="jknob" id="jk"></div></div><span class="lbl">${t('Move')}</span></div>
         <div class="acts"><button class="act chop" id="bc">${t('Chop')}<small>${t('hold')}</small></button><button class="act grab" id="bg">${t('Grab')}<small>${t('pick up · put down')}</small></button><div class="row2"><button class="act throw" id="bt">🤾 ${t('Throw')}</button><button class="act dash" id="bd">💨 ${t('Dash')}</button></div></div></div>
         <div class="flash" id="fl"></div></div>`;
@@ -1617,6 +1626,7 @@ function phone(){
       const bc=$('#bc');const cOn=e=>{e.preventDefault();try{bc.setPointerCapture(e.pointerId)}catch(x){}bc.classList.add('on');send({t:'use',on:1})};
       const cOff=()=>{if(!bc.classList.contains('on'))return;bc.classList.remove('on');send({t:'use',on:0})};
       bc.addEventListener('pointerdown',cOn);bc.addEventListener('pointerup',cOff);bc.addEventListener('pointercancel',cOff);bc.addEventListener('lostpointercapture',cOff);
+      const pe=$('#pend');if(pe){let arm=0;pe.onclick=()=>{if(Date.now()-arm<3000){pe.disabled=true;send({t:'endr'});return}arm=Date.now();pe.textContent=t('Sure? Tap again');setTimeout(()=>{if(!pe.disabled)pe.textContent='⏹ '+t('End round')},3000)}}
       const bd=$('#bd');bd.addEventListener('pointerdown',e=>{e.preventDefault();bd.classList.add('on');send({t:'dash'});setTimeout(()=>bd.classList.remove('on'),150)});
       const bt=$('#bt');bt.addEventListener('pointerdown',e=>{e.preventDefault();bt.classList.add('on');send({t:'throw'});vib(20);setTimeout(()=>bt.classList.remove('on'),150)});
       okSeen=S.ok;badSeen=S.bad;

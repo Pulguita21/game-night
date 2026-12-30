@@ -627,3 +627,10 @@ button.ptile:not([tabindex]){cursor:pointer;outline:3px dashed #f4c542;outline-o
 .tsel select{min-height:44px;font-size:16px;border-radius:10px}
 .pteams{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .pteams .trow button{width:100%}
+
+/* no time limit (Guy 2026-12-30) */
+.clock.free{display:flex;flex-direction:column;align-items:center;gap:6px;width:auto;height:auto}
+.clock.free b{font-size:44px;line-height:1}
+.clock.free button{min-height:44px;padding:0 14px;border-radius:12px;font-size:16px;white-space:nowrap}
+.tup{width:100%;min-height:48px;border-radius:12px;background:#11201c;color:#fff;border:0;font-weight:800;font-size:17px;margin:4px 0 8px}
+.tup small{font-weight:600;opacity:.75}

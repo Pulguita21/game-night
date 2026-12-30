@@ -300,7 +300,7 @@ const ES_EX={
  "Goes back to the lobby so you can pick another table. Everyone keeps their chips.":"Vuelve al inicio para elegir otra mesa. Todos conservan sus fichas.",
  "Switches between English and Spanish. Each phone can pick its own language.":"Cambia entre inglés y español. Cada teléfono puede elegir su idioma.",
  "How many chips a new player gets the first time they join this TV.":"Cuántas fichas recibe un jugador nuevo la primera vez que se une en esta TV.",
- "How long everyone has to bet each round. The round starts early once everyone is ready.":"Cuánto tiempo hay para apostar en cada ronda. Empieza antes si todos están listos.",
+ "How long everyone has to bet each round. The round starts early once everyone is ready. No time limit: betting stays open until everyone is ready or player 1 taps Deal now, and blackjack turns have no clock.":"Cuánto tiempo hay para apostar en cada ronda. Empieza antes si todos están listos. Sin límite de tiempo: las apuestas siguen abiertas hasta que todos estén listos o el jugador 1 toque Repartir ya, y los turnos de blackjack no tienen reloj.",
  "Puts every player back to the starting chips. Tap twice to confirm.":"Devuelve a todos a las fichas iniciales. Toca dos veces para confirmar.",
  "Pick which table to play. You can switch tables any time with Change game.":"Elige la mesa. Puedes cambiar cuando quieras con Cambiar juego.",
  "The ✕ removes a player from the table.":"La ✕ quita a un jugador de la mesa.",
@@ -368,7 +368,7 @@ const ES_EX={
  'Perfect Pairs':'Parejas perfectas','Your first two cards are a pair':'Tus dos primeras cartas son pareja',"Your two cards + the dealer's up card make a poker hand":'Tus dos cartas + la carta visible del crupier forman una jugada de póker',
  'Perfect pair':'Pareja perfecta','Colored pair':'Pareja de color','Mixed pair':'Pareja mixta','Suited three of a kind':'Trío del mismo palo','Straight flush':'Escalera de color','Three of a kind':'Trío','Straight':'Escalera','Flush':'Color','no pair':'sin pareja','no hand':'sin jugada',
  'Blackjack!':'¡Blackjack!','Push':'Empate','Dealer blackjack':'Blackjack del crupier','Bust':'Te pasaste','Dealer busts':'El crupier se pasa','House wins':'Gana la casa','Fresh shoe shuffled':'Zapato nuevo barajado','Nobody has bet yet. Bets stay open.':'Nadie ha apostado. Las apuestas siguen abiertas.',
- 'Hit me!':'¡Carta!','Ouch!':'¡Ay!','Lucky!':'¡Suerte!','Ha!':'¡Ja!','Big money!':'¡Mucho dinero!','Place bets':'Poner apuestas','Betting time':'Tiempo para apostar','New players start with':'Los nuevos jugadores empiezan con',
+ 'Hit me!':'¡Carta!','Ouch!':'¡Ay!','Lucky!':'¡Suerte!','Ha!':'¡Ja!','Big money!':'¡Mucho dinero!','Place bets':'Poner apuestas','Betting time':'Tiempo para apostar','No time limit':'Sin límite de tiempo','New players start with':'Los nuevos jugadores empiezan con',
  'Reaching the game server…':'Conectando al servidor del juego…','Connecting to the TV…':'Conectando a la TV…','Connection dropped, reconnecting…':'Se cortó la conexión, reconectando…',"The game didn't load fully. Reload this page.":'El juego no cargó del todo. Recarga esta página.','Connecting…':'Conectando…','That table is full.':'Esa mesa está llena.','Enter your name.':'Escribe tu nombre.','Enter the 4-letter code from the TV.':'Escribe el código de 4 letras de la TV.','doubled':'doblada','bust':'se pasó'
 };
 const ES_RX=[
@@ -424,7 +424,7 @@ document.documentElement.lang=LANG;
 new MutationObserver(ms=>{if(LANG!=='es')return;for(const m of ms){if(m.type==='characterData')trTree(m.target);else m.addedNodes.forEach(trTree)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 const langBtn=(id)=>`<button id="${id}" class="langb" aria-label="Language / Idioma" data-notr>${LANG==='es'?'EN':'ES'}</button>`;
 
-const HELP={"bacS":"Extra bets on special hands. They win or lose on their own, no matter who wins the round.","p:EP":"The first two cards of either hand are a pair.","p:PF":"Either hand starts with two identical cards: same rank and same suit.","p:D7":"Banker wins with a total of 7 made with three cards.","p:P8":"Player wins with a total of 8 made with three cards.","bots": "Computer players that sit at the table and bet on their own, using simple built-in rules. Free, no AI and nothing sent online. Their chips are not saved.","theme": "Changes the colors of the TV and every phone.", "snd": "Turns the TV's sound effects on or off.", "fs": "Fills the whole TV screen with the game. Press Esc to leave.", "lob": "Goes back to the lobby so you can pick another table. Everyone keeps their chips.", "lng": "Switches between English and Spanish. Each phone can pick its own language.", "start": "How many chips a new player gets the first time they join this TV.", "betTime": "How long everyone has to bet each round. The round starts early once everyone is ready.", "wipe": "Puts every player back to the starting chips. Tap twice to confirm.", "games": "Pick which table to play. You can switch tables any time with Change game.", "kick": "The ✕ removes a player from the table.", "scan": "Point a phone camera at the code to join. No app or account needed.", "chip": "The value of each chip you drop when you tap the table.", "half": "Cuts your bet in half.", "dbl": "Doubles your bet.", "max": "Bets every chip you have.", "rst": "Sets your bet back to 5.", "sit": "Skip this round without betting. You can join the next one.", "place": "Locks in your bet. You can still change it until the round starts.", "undo": "Takes back the last chip you dropped.", "ers": "Tap this, then tap a bet on the table to take all of its chips off.", "clr": "Takes every chip off the table so you can start over.", "unbet": "Unlocks your bet so you can change it before the round starts.", "deal": "Starts the round now instead of waiting for the timer. Only the first player has this.", "next": "Starts the next round right away. Only the first player has this.", "open": "Opens the table so everyone can start betting.", "rebuy": "Out of chips? The house gives you 500 free play chips.", "react": "Sends a quick message that pops up on the TV.", "sides": "Optional extra bets paid right after the deal, win or lose your hand. Pick an amount or Off.", "pp": "Wins if your first two cards are a pair. Mixed pair 6 to 1, same color 12 to 1, same suit 25 to 1.", "t3": "Your two cards plus the dealer's up card as a 3-card poker hand. Flush 5 to 1, straight 10 to 1, three of a kind 30 to 1, straight flush 40 to 1, suited trips 100 to 1.", "call": "Guess what the two dice will add up to. Riskier guesses pay more.", "hit": "Take another card. Go over 21 and you bust.", "stand": "Keep your cards and end your turn.", "double": "Double your bet, get exactly one more card, then your turn ends.", "split": "Two cards of the same value? Split them into two hands with a second equal bet.", "board": "Tap a number, a line between two numbers (split) or a cross between four (corner). Outside boxes cover groups of numbers.", "bacT": "Player and Banker each get 2 or 3 cards. The total closest to 9 wins. Bet on who wins, a tie, or a pair.", "p:win": "Beat the dealer's total without going over 21.", "p:bj": "An ace plus a 10, J, Q or K as your first two cards.", "p:push": "Same total as the dealer: you get your bet back.", "p:double": "See the Double down button.", "p:split": "See the Split button.", "p:21s": "21 made after splitting counts as a normal 21, not a blackjack.", "p:pp": "Side bet on your first two cards being a pair.", "p:t3": "Side bet on your 2 cards + dealer's up card making a poker hand.", "p:n": "One number. Hardest to hit, biggest payout.", "p:col": "A whole column of 12 numbers on the board.", "p:doz": "1–12, 13–24 or 25–36.", "p:rb": "All 18 red or all 18 black numbers.", "p:oe": "All odd or all even numbers.", "p:lh": "Low half or high half of the numbers.", "p:sp": "Two side-by-side numbers. Tap the line between them.", "p:cn": "Four numbers that meet at a corner. Tap the cross between them.", "p:0": "Green 0 is the house's edge: every outside bet loses.", "p:P": "Bet the Player hand ends closest to 9.", "p:B": "Bet the Banker hand ends closest to 9. Wins a little more often, so the house keeps 5%.", "p:T": "Both hands end on the same total.", "p:PP": "Player's first two cards are a pair.", "p:BP": "Banker's first two cards are a pair.", "p:tie": "A tie gives back Player and Banker bets.", "p:under": "The dice add up to 2–6.", "p:over": "The dice add up to 8–12.", "p:seven": "The dice add up to exactly 7.", "p:dbl": "Both dice show the same number.", "p:snake": "Both dice show 1.", "p:box": "Both dice show 6."};
+const HELP={"bacS":"Extra bets on special hands. They win or lose on their own, no matter who wins the round.","p:EP":"The first two cards of either hand are a pair.","p:PF":"Either hand starts with two identical cards: same rank and same suit.","p:D7":"Banker wins with a total of 7 made with three cards.","p:P8":"Player wins with a total of 8 made with three cards.","bots": "Computer players that sit at the table and bet on their own, using simple built-in rules. Free, no AI and nothing sent online. Their chips are not saved.","theme": "Changes the colors of the TV and every phone.", "snd": "Turns the TV's sound effects on or off.", "fs": "Fills the whole TV screen with the game. Press Esc to leave.", "lob": "Goes back to the lobby so you can pick another table. Everyone keeps their chips.", "lng": "Switches between English and Spanish. Each phone can pick its own language.", "start": "How many chips a new player gets the first time they join this TV.", "betTime": "How long everyone has to bet each round. The round starts early once everyone is ready. No time limit: betting stays open until everyone is ready or player 1 taps Deal now, and blackjack turns have no clock.", "wipe": "Puts every player back to the starting chips. Tap twice to confirm.", "games": "Pick which table to play. You can switch tables any time with Change game.", "kick": "The ✕ removes a player from the table.", "scan": "Point a phone camera at the code to join. No app or account needed.", "chip": "The value of each chip you drop when you tap the table.", "half": "Cuts your bet in half.", "dbl": "Doubles your bet.", "max": "Bets every chip you have.", "rst": "Sets your bet back to 5.", "sit": "Skip this round without betting. You can join the next one.", "place": "Locks in your bet. You can still change it until the round starts.", "undo": "Takes back the last chip you dropped.", "ers": "Tap this, then tap a bet on the table to take all of its chips off.", "clr": "Takes every chip off the table so you can start over.", "unbet": "Unlocks your bet so you can change it before the round starts.", "deal": "Starts the round now instead of waiting for the timer. Only the first player has this.", "next": "Starts the next round right away. Only the first player has this.", "open": "Opens the table so everyone can start betting.", "rebuy": "Out of chips? The house gives you 500 free play chips.", "react": "Sends a quick message that pops up on the TV.", "sides": "Optional extra bets paid right after the deal, win or lose your hand. Pick an amount or Off.", "pp": "Wins if your first two cards are a pair. Mixed pair 6 to 1, same color 12 to 1, same suit 25 to 1.", "t3": "Your two cards plus the dealer's up card as a 3-card poker hand. Flush 5 to 1, straight 10 to 1, three of a kind 30 to 1, straight flush 40 to 1, suited trips 100 to 1.", "call": "Guess what the two dice will add up to. Riskier guesses pay more.", "hit": "Take another card. Go over 21 and you bust.", "stand": "Keep your cards and end your turn.", "double": "Double your bet, get exactly one more card, then your turn ends.", "split": "Two cards of the same value? Split them into two hands with a second equal bet.", "board": "Tap a number, a line between two numbers (split) or a cross between four (corner). Outside boxes cover groups of numbers.", "bacT": "Player and Banker each get 2 or 3 cards. The total closest to 9 wins. Bet on who wins, a tie, or a pair.", "p:win": "Beat the dealer's total without going over 21.", "p:bj": "An ace plus a 10, J, Q or K as your first two cards.", "p:push": "Same total as the dealer: you get your bet back.", "p:double": "See the Double down button.", "p:split": "See the Split button.", "p:21s": "21 made after splitting counts as a normal 21, not a blackjack.", "p:pp": "Side bet on your first two cards being a pair.", "p:t3": "Side bet on your 2 cards + dealer's up card making a poker hand.", "p:n": "One number. Hardest to hit, biggest payout.", "p:col": "A whole column of 12 numbers on the board.", "p:doz": "1–12, 13–24 or 25–36.", "p:rb": "All 18 red or all 18 black numbers.", "p:oe": "All odd or all even numbers.", "p:lh": "Low half or high half of the numbers.", "p:sp": "Two side-by-side numbers. Tap the line between them.", "p:cn": "Four numbers that meet at a corner. Tap the cross between them.", "p:0": "Green 0 is the house's edge: every outside bet loses.", "p:P": "Bet the Player hand ends closest to 9.", "p:B": "Bet the Banker hand ends closest to 9. Wins a little more often, so the house keeps 5%.", "p:T": "Both hands end on the same total.", "p:PP": "Player's first two cards are a pair.", "p:BP": "Banker's first two cards are a pair.", "p:tie": "A tie gives back Player and Banker bets.", "p:under": "The dice add up to 2–6.", "p:over": "The dice add up to 8–12.", "p:seven": "The dice add up to exactly 7.", "p:dbl": "Both dice show the same number.", "p:snake": "Both dice show 1.", "p:box": "Both dice show 6."};
 const HQ_KEEP=new Set(['start','betTime','bots']);
 const hq=k=>HELP[k]&&HQ_KEEP.has(k)?`<span class="hq" data-hq="${k}" role="button" tabindex="0" aria-label="What is this?">?</span>`:'';
 function showHelp(k,el){document.querySelectorAll('.hqpop').forEach(x=>x.remove());const d=document.createElement('div');d.className='hqpop';d.setAttribute('role','dialog');d.textContent=HELP[k];
@@ -657,7 +657,7 @@ function host(){
   const S0=k=>store.get('cn-'+k);
   const FOCUS=!!GAMES[Q.get('game')]; // opened from the Game Night menu for one table: no table picker
   const G={code:'',phase:'lobby',game:(GAMES[Q.get('game')]?Q.get('game'):'')||S0('game')||'bj',players:[],ver:0,log:[],theme:S0('theme')||'',deadline:0,
-    set:{start:+(S0('start')||1000),betTime:+(S0('betTime')||25),bots:+(S0('bots')||0)},
+    set:{start:+(S0('start')||1000),betTime:S0('betTime')==='0'?0:+(S0('betTime')||25),bots:+(S0('bots')||0)},
     shoe:[],dealer:[],order:[],turn:0,hole:true,spin:null,wr:0,br:0,hist:(()=>{try{return JSON.parse(S0('rhist')||'[]').filter(x=>Number.isInteger(x)&&x>=0&&x<=36).slice(0,60)}catch(e){return[]}})(),bhist:(()=>{try{return JSON.parse(S0('bhist')||'[]').filter(x=>'PBT'.includes(x)).slice(0,60)}catch(e){return[]}})(),bac:null,bacR:null,dice:[3,4],rolling:false,round:0,best:null};
   let bank={};try{bank=JSON.parse(S0('bank')||'{}')}catch(e){}
   const saveBank=()=>{G.players.filter(p=>!p.bot).forEach(p=>bank[p.id]={c:p.chips,r:p.rebuys,n:p.name});store.set('cn-bank',JSON.stringify(bank))};
@@ -675,7 +675,7 @@ function host(){
 
   /* ----- round flow ----- */
   function openBetting(){
-    G.phase='bet';G.round++;G.deadline=Date.now()+G.set.betTime*1000;G.spin=null;G.rolling=false;G.dealer=[];G.order=[];G.turn=0;G.hole=true;
+    G.phase='bet';G.round++;G.deadline=G.set.betTime?Date.now()+G.set.betTime*1000:0;G.spin=null;G.rolling=false;G.dealer=[];G.order=[];G.turn=0;G.hole=true;
     G.players.forEach(p=>{p.bet=null;p.ready=false;p.inRound=false;p.hands=[];p.hi=0;p.res=null;p.net=0;p.done=false;p.side=null;p.sidePay=0});G.bac=null;G.bacR=null;
     render();pushAll();
   }
@@ -683,7 +683,7 @@ function host(){
   function startRound(){
     if(G.phase!=='bet')return;
     const bettors=G.players.filter(p=>p.bet&&staked(p)>0&&staked(p)<=p.chips);
-    if(!bettors.length){G.deadline=Date.now()+G.set.betTime*1000;notice('Nobody has bet yet. Bets stay open.');render();pushAll();return}
+    if(!bettors.length){G.deadline=G.set.betTime?Date.now()+G.set.betTime*1000:0;notice('Nobody has bet yet. Bets stay open.');render();pushAll();return}
     bettors.forEach(p=>{p.inRound=true;p.stake=staked(p);p.chips-=p.stake});
     if(G.game==='bj'){
       G.phase='play';G.order=bettors.map(p=>p.id);G.hole=true;
@@ -726,7 +726,7 @@ function host(){
   function nextTurn(){
     do{G.turn++}while(G.turn<G.order.length&&P(G.order[G.turn])&&P(G.order[G.turn]).done);
     if(G.turn>=G.order.length){dealerPlay();return}
-    G.deadline=Date.now()+(P(G.order[G.turn]).connected?30000:4000);render();pushAll();
+    G.deadline=P(G.order[G.turn]).connected?(G.set.betTime?Date.now()+30000:0):Date.now()+4000;render();pushAll();
   }
   const canSplit=(p,h)=>h&&h.c.length===2&&bjv(h.c[0])===bjv(h.c[1])&&p.hands.length<4&&!h.ace&&p.chips>=h.stake;
   function advance(p){
@@ -735,17 +735,17 @@ function host(){
       if(i<0){p.done=true;return nextTurn()}
       p.hi=i;const h=p.hands[i];
       if(h.c.length<2){h.c.push(draw());SND.draw();if(h.ace||total(h.c)===21){h.done=true;continue}}
-      G.deadline=Date.now()+30000;render();pushAll();return;
+      G.deadline=G.set.betTime?Date.now()+30000:0;render();pushAll();return;
     }
   }
   function act(p,a){
     if(G.phase!=='play'||G.game!=='bj'||G.order[G.turn]!==p.id||p.done)return;
     const h=p.hands[p.hi];if(!h||h.done)return;
-    if(a==='hit'){h.c.push(draw());SND.draw();const t=total(h.c);if(t>=21){h.done=true;if(t>21){say(`${p.name} busts`);SND.bad()}return advance(p)}G.deadline=Date.now()+30000;render();pushAll()}
+    if(a==='hit'){h.c.push(draw());SND.draw();const t=total(h.c);if(t>=21){h.done=true;if(t>21){say(`${p.name} busts`);SND.bad()}return advance(p)}G.deadline=G.set.betTime?Date.now()+30000:0;render();pushAll()}
     else if(a==='stand'){h.done=true;advance(p)}
     else if(a==='double'&&h.c.length===2&&p.chips>=h.stake){p.chips-=h.stake;p.stake+=h.stake;h.stake*=2;h.dbl=true;h.c.push(draw());SND.draw();h.done=true;say(`${p.name} doubles down`);advance(p)}
     else if(a==='split'&&canSplit(p,h)){p.chips-=h.stake;p.stake+=h.stake;const ace=h.c[0].r===12;const nh={c:[h.c.pop()],stake:h.stake,done:false,dbl:false,split:true,ace};h.split=true;h.ace=ace;p.hands.splice(p.hi+1,0,nh);
-      say(`${p.name} splits ${ace?'aces':RK[nh.c[0].r]+'s'}`);SND.slap();h.c.push(draw());if(ace||total(h.c)===21){h.done=true;return advance(p)}G.deadline=Date.now()+30000;render();pushAll()}
+      say(`${p.name} splits ${ace?'aces':RK[nh.c[0].r]+'s'}`);SND.slap();h.c.push(draw());if(ace||total(h.c)===21){h.done=true;return advance(p)}G.deadline=G.set.betTime?Date.now()+30000:0;render();pushAll()}
   }
   function dealerPlay(){
     G.phase='dealer';G.turn=-1;G.hole=false;G.deadline=0;render();pushAll();SND.slap();
@@ -798,11 +798,11 @@ function host(){
   }
   setInterval(()=>{
     const now=Date.now();botTick(now);
-    if(G.phase==='bet'&&now>G.deadline)startRound();
-    else if(G.phase==='play'&&G.game==='bj'&&G.turn>=0&&now>G.deadline){const p=P(G.order[G.turn]);if(p){say(`${p.name} ran out of time and stands`);p.hands.forEach(h=>{if(h.c.length<2)h.c.push(draw());h.done=true});p.done=true;nextTurn()}}
+    if(G.phase==='bet'&&G.deadline&&now>G.deadline)startRound();
+    else if(G.phase==='play'&&G.game==='bj'&&G.turn>=0&&G.deadline&&now>G.deadline){const p=P(G.order[G.turn]);if(p){say(`${p.name} ran out of time and stands`);p.hands.forEach(h=>{if(h.c.length<2)h.c.push(draw());h.done=true});p.done=true;nextTurn()}}
     else if(G.phase==='result'&&now>G.deadline)openBetting();
     const b=$('#tb');if(b&&G.deadline){const tot=G.phase==='bet'?G.set.betTime*1000:G.phase==='result'?9000:30000;b.style.width=Math.max(0,(G.deadline-now)/tot*100)+'%'}
-    const tt=$('#tt');if(tt&&G.deadline)tt.textContent=Math.max(0,Math.ceil((G.deadline-now)/1000))+'s';
+    const tt=$('#tt');if(tt&&!G.deadline&&G.phase!=='result')tt.textContent='∞';if(tt&&G.deadline)tt.textContent=Math.max(0,Math.ceil((G.deadline-now)/1000))+'s';
   },250);
 
   function removePlayer(id){
@@ -875,7 +875,7 @@ function host(){
         <div class="chips">${ps.length?ps.map(p=>`<span class="chip ${p.connected?'':'off'}">${av(p)}${esc(p.name)} <small><span class="chipi"></span>${fmt(p.chips)}</small><button data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span>`).join(''):'<span class="muted" style="font-size:20px">Waiting for phones to join…</span>'}</div>
         <div class="settings">
           <label>New players start with ${hq('start')} ${sel('start',[[1000,'1,000 chips'],[2500,'2,500 chips'],[5000,'5,000 chips'],[10000,'10,000 chips']],G.set.start)}</label>
-          <label>Betting time ${hq('betTime')} ${sel('betTime',[[15,'15 sec'],[25,'25 sec'],[40,'40 sec'],[60,'60 sec']],G.set.betTime)}</label>
+          <label>Betting time ${hq('betTime')} ${sel('betTime',[[15,'15 sec'],[25,'25 sec'],[40,'40 sec'],[60,'60 sec'],[0,'No time limit']],G.set.betTime)}</label>
           <label>Bots ${hq('bots')} ${sel('bots',[[0,'No bots'],[1,'1 bot'],[2,'2 bots'],[3,'3 bots'],[4,'4 bots']],G.set.bots)}</label>
           <button id="wipe">Reset everyone's chips</button>${hq('wipe')}
         </div>
@@ -1014,7 +1014,7 @@ function host(){
   /* ----- per-player state ----- */
   function stateFor(p){
     const base={t:'state',ver:G.ver,theme:G.theme,code:G.code,game:G.game,phase:G.phase,me:{id:p.id,name:p.name,color:p.color,vip:!!p.vip,chips:p.chips,rebuys:p.rebuys||0},
-      count:G.players.filter(x=>x.connected).length,left:G.deadline?Math.max(0,G.deadline-Date.now()):0,round:G.round};
+      count:G.players.filter(x=>x.connected).length,left:G.deadline?Math.max(0,G.deadline-Date.now()):0,nl:!G.deadline,round:G.round};
     if(G.phase==='lobby')return base;
     const s={...base,ready:!!p.ready,bet:p.bet,inRound:!!p.inRound,net:p.net||0,res:p.res||'',stake:p.stake||0};
     if(G.game==='bj'){const cur=P(G.order[G.turn]);const H=p.hands||[],ch=H[p.hi];Object.assign(s,{hands:H.map(h=>({c:h.c,tot:total(h.c),stake:h.stake,done:h.done,res:h.res||'',dbl:h.dbl})),hi:p.hi||0,tot:ch?total(ch.c):0,canSplit:!!(ch&&canSplit(p,ch)),up:G.dealer[0]||null,dealer:G.hole?null:G.dealer,dtot:G.hole?null:total(G.dealer),
@@ -1232,7 +1232,7 @@ function phone(){
     d.querySelector('#nc').onclick=()=>d.remove();d.onclick=ev=>{if(ev.target===d)d.remove()};
     d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const n=i.value.trim();if(n){name=n;store.set('cn-name',n);send({t:'rename',name:n})}d.remove()};
   });
-  function tick(){const t=$('#timer');if(!t||t.hidden)return;const s=Math.max(0,Math.ceil((deadline-Date.now())/1000));t.textContent=s+'s';t.classList.toggle('low',s<=5)}
+  function tick(){const t=$('#timer');if(!t||t.hidden)return;if(S&&S.nl){t.textContent='∞';t.classList.remove('low');return}const s=Math.max(0,Math.ceil((deadline-Date.now())/1000));t.textContent=s+'s';t.classList.toggle('low',s<=5)}
   setInterval(tick,250);
   if(code&&name)connect();else joinForm();
 }

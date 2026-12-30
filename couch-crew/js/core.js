@@ -41,7 +41,10 @@ function setTheme(t){document.documentElement.className=t||'';}
 setTheme(store.get('cc-theme')||'');
 function setGame(id){document.body.className='paper'+(id?' g-'+id:'');}
 const GAMES={};const GAME_ORDER=[];
-function registerGame(g){GAMES[g.id]=g;GAME_ORDER.push(g.id)}
+// Guy 2026-12-30: every game with a timer gets a "No time limit" choice. Then timers longer than 12 s don't run;
+// the party leader taps ⏭ Time's up (phone) or the TV button when the group is ready to move on.
+const NOLIMIT_SET={k:'nolimit',label:'Time limit',help:'No time limit: nobody gets rushed. When the group is ready to move on, the party leader taps ⏭ Time\'s up on their phone, or click it on the TV.',opts:[['on','Use the times above'],['off','No time limit']],def:'on'};
+function registerGame(g){if(g.timers!==false&&!['bingo','loteria'].includes(g.id))g.settings=[...(g.settings||[]),NOLIMIT_SET];GAMES[g.id]=g;GAME_ORDER.push(g.id)}
 
 /* ---------- transport ---------- */
 // Host: listen(code, {onConnect(link), onData(link,d), onClose(link)}) -> Promise<code>
