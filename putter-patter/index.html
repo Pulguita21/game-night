@@ -141,13 +141,17 @@ dialog ul{padding-left:1.2em;margin:8px 0}dialog li{margin:6px 0}
 .sw:checked{background:var(--accent)}.sw:checked::after{left:27px}
 .club{position:fixed;inset:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);background:var(--bg);touch-action:none;overflow:hidden}
 .club canvas{display:block}
-.club .map{padding:8px 10px 0}.club .map canvas{width:100%;aspect-ratio:16/9;border-radius:12px}
+/* the site adds its own row of buttons after .pbar, so both live in .top and can never push the pad out of the grid */
+.club .top{min-width:0}
+.club .map{padding:8px 10px 0}.club .map canvas{width:100%;aspect-ratio:16/9;max-height:34vh;border-radius:12px}
 .say{padding:8px 14px 0;text-align:center;font:800 22px/1.15 var(--f-fun);min-height:58px;display:grid;place-items:center}
 .say small{display:block;font:600 15px/1.25 var(--f-ui);color:var(--ink-2)}
 .pullpad{position:relative;margin:8px 10px max(10px,env(safe-area-inset-bottom));border-radius:22px;background:var(--surface);border:2px dashed var(--line);touch-action:none;overflow:hidden}
-.pullpad.live{border:2px solid var(--accent);background:var(--accent-soft)}
+.pullpad.live{border:4px solid var(--accent);background:var(--accent-soft);animation:padglow 1.6s ease-in-out infinite}
+@keyframes padglow{50%{box-shadow:0 0 0 5px var(--accent-soft),0 0 22px var(--accent)}}
+@media (orientation:portrait) and (max-height:540px){.club .map canvas{max-height:25vh}.say{min-height:44px;font-size:19px;padding-top:4px}.say small{font-size:14px}}
 .pullpad canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-@media (orientation:landscape) and (max-height:560px){.club{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}.club .pbar{grid-column:1/-1;padding-top:4px;padding-bottom:4px}.club .map{grid-column:1;grid-row:2/4;align-self:center;padding-bottom:8px;padding-left:max(10px,env(safe-area-inset-left))}.club .map canvas{max-height:100%;object-fit:contain}.say{grid-column:2;grid-row:2;min-height:44px;font-size:18px}.pullpad{grid-column:2;grid-row:3;margin-right:max(10px,env(safe-area-inset-right))}}
+@media (orientation:landscape) and (max-height:560px){.club{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}.club .top{grid-column:1/-1;display:flex;align-items:center;background:var(--surface);border-bottom:1px solid var(--line)}.club .pbar{flex:1;border:0;padding-top:4px;padding-bottom:4px}.club .map{grid-column:1;grid-row:2/4;align-self:center;padding-bottom:8px;padding-left:max(10px,env(safe-area-inset-left))}.club .map canvas{max-height:100%;object-fit:contain}.say{grid-column:2;grid-row:2;min-height:44px;font-size:18px}.pullpad{grid-column:2;grid-row:3;margin-right:max(10px,env(safe-area-inset-right))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -191,7 +195,7 @@ const ES={
  'Pick your ball':'Elige tu bola','Aim help':'Ayuda para apuntar','Shows where the ball will roll, bounces too. Great for kids and first timers.':'Muestra por dónde rodará la bola, con rebotes. Ideal para niños y principiantes.',
  'Pull back to putt':'Jalar para golpear','On: pull back like a slingshot. Off: drag toward the target.':'Sí: jala hacia atrás como resortera. No: arrastra hacia el objetivo.',
  'Waiting for the game to start':'Esperando que empiece el juego','The room is full':'La sala está llena','is putting':'está golpeando','You are next':'Sigues tú','Watch the TV':'Mira la tele',
- 'Pull back anywhere below, then let go':'Jala hacia atrás aquí abajo y suelta','Drag toward the target, then let go':'Arrastra hacia el objetivo y suelta','Back to the middle to cancel':'Vuelve al centro para cancelar','Power':'Fuerza','Nice! You finished this hole':'¡Bien! Terminaste este hoyo','You join at the next hole':'Entras en el siguiente hoyo',
+ '👇 Put your finger in the box, pull back, let go':'👇 Pon el dedo en el cuadro, jala hacia atrás y suelta','👇 Put your finger in the box, drag to aim, let go':'👇 Pon el dedo en el cuadro, arrastra para apuntar y suelta','Back to the middle to cancel':'Vuelve al centro para cancelar','Power':'Fuerza','Nice! You finished this hole':'¡Bien! Terminaste este hoyo','You join at the next hole':'Entras en el siguiente hoyo',
  'You finished':'Quedaste en','Got it · Entendido':'Got it · Entendido','Can\'t open the game':'No se puede abrir el juego','Try again':'Reintentar','Remove':'Quitar','Grand Tour':'Gran Gira','All three courses, up to 18 holes':'Los tres campos, hasta 18 hoyos','holes':'hoyos',
  'Clover Green':'Jardín del Trébol','Garden lawns, sand and a windmill':'Césped, arena y un molino','Driftwood Cove':'Caleta Madera','Docks, boats and a lot of splashing':'Muelles, botes y muchos chapuzones','Moonlight Crater':'Cráter Lunar','Warps, boosters and low gravity':'Portales, impulsos y poca gravedad',
  'Warm-Up Lawn':'Césped de Calentamiento','Garden Corner':'Esquina del Jardín','The Old Windmill':'El Viejo Molino','Sandy Switchback':'Zigzag de Arena','Mushroom Patch':'Rincón de Hongos','Hilltop':'La Cima',
@@ -1153,7 +1157,7 @@ function phone(){
   function play(){
     if(view!=='play'){
       view='play';drag=null;bgKey='';scrollTo(0,0);awake();
-      app.innerHTML=`<div class="ph club">${bar()}<div class="map"><canvas id="map"></canvas></div><div class="say" id="say" aria-live="polite"></div><div class="pullpad" id="pad"><canvas id="pc"></canvas></div></div>`;
+      app.innerHTML=`<div class="ph club"><div class="top">${bar()}</div><div class="map"><canvas id="map"></canvas></div><div class="say" id="say" aria-live="polite"></div><div class="pullpad" id="pad"><canvas id="pc"></canvas></div></div>`;
       wire();wirePad();mc=$('#map');pc=$('#pc');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
     }
     const i=$('#info');if(i)i.textContent=`${t('Hole')} ${S.no}/${S.of}`;
@@ -1161,7 +1165,7 @@ function phone(){
   }
   function hint(){
     const e=$('#say');if(!e||!S||S.phase!=='play')return;let a='',b='';const my=myTurn();
-    if(my){const m=aimNow();a=t('Your turn');b=t(drag?'Back to the middle to cancel':pull?'Pull back anywhere below, then let go':'Drag toward the target, then let go');if(drag&&m)a=t('Power')+' '+Math.round(m.p*100)+'%'}
+    if(my){const m=aimNow();a=t('Your turn');b=t(drag?'Back to the middle to cancel':pull?'👇 Put your finger in the box, pull back, let go':'👇 Put your finger in the box, drag to aim, let go');if(drag&&m)a=t('Power')+' '+Math.round(m.p*100)+'%'}
     else if(!S.me){a=t('You join at the next hole');b=t('Watch the TV')}
     else if(S.me.done){a=t('Nice! You finished this hole');b=`${S.me.strokes} ${t('Strokes').toLowerCase()}`}
     else if(S.cur&&!S.cur.me){a=`${esc(S.cur.name)} ${t('is putting')}`;b=`${t('Strokes')}: ${S.me.strokes} · ${t('Total')}: ${S.me.total+S.me.strokes}`}
@@ -1188,15 +1192,29 @@ function phone(){
     size(pc);const c=pc.getContext('2d'),d=pc.width/pc.clientWidth;c.setTransform(d,0,0,d,0,0);const w=pc.clientWidth,h=pc.clientHeight;c.clearRect(0,0,w,h);if(!S)return;
     const r=pc.getBoundingClientRect(),st=getComputedStyle(document.documentElement),my=myTurn();
     let bx=w/2,by=h/2;if(drag){bx=drag.x0-r.left;by=drag.y0-r.top}
-    c.globalAlpha=my?1:.3;
-    c.strokeStyle=st.getPropertyValue('--line');c.lineWidth=2;const R=clamp(Math.min(w,h)*.62,90,190);if(drag)for(const k of [.33,.66,1]){c.beginPath();c.arc(bx,by,DEAD+(R-DEAD)*k,0,7);c.stroke()}
+    c.globalAlpha=my?1:.3;const idle=my&&!drag;if(idle)by=h*.5;
+    c.strokeStyle=st.getPropertyValue('--line');c.lineWidth=2;const R=clamp(Math.min(w,h)*.62,90,190);if(drag||my)for(const k of [.33,.66,1]){c.strokeStyle=my?st.getPropertyValue('--accent'):st.getPropertyValue('--line');c.globalAlpha=my?.4:.3;c.beginPath();c.arc(bx,by,DEAD+(R-DEAD)*k,0,7);c.stroke()}c.globalAlpha=my?1:.3;
+    if(idle)demo(c,bx,by,w,h);
     if(drag&&m){const col=`hsl(${130-125*m.p} 75% 42%)`;const fx=drag.x-r.left,fy=drag.y-r.top;c.lineCap='round';
       c.strokeStyle=st.getPropertyValue('--ink-3');c.lineWidth=5;c.setLineDash([2,10]);c.beginPath();c.moveTo(bx,by);c.lineTo(fx,fy);c.stroke();c.setLineDash([]);
       const L=34+m.p*90,ex=bx+Math.cos(m.a)*L,ey=by+Math.sin(m.a)*L;c.strokeStyle=col;c.lineWidth=12;c.beginPath();c.moveTo(bx,by);c.lineTo(ex,ey);c.moveTo(ex+Math.cos(m.a+2.5)*22,ey+Math.sin(m.a+2.5)*22);c.lineTo(ex,ey);c.lineTo(ex+Math.cos(m.a-2.5)*22,ey+Math.sin(m.a-2.5)*22);c.stroke()}
     c.save();c.translate(bx,by);c.scale(2.1,2.1);disc(c,1,3,12,'rgba(0,0,0,.2)');disc(c,0,0,12.5,'#fff');disc(c,0,0,10.5,BALLS[S.ch].c);disc(c,-3.5,-4,3,'rgba(255,255,255,.75)');c.restore();
+    if(idle&&demoFinger){const [fx,fy,e]=demoFinger;c.globalAlpha=.35+.25*e;disc(c,fx,fy,24,'#fff');c.globalAlpha=1;c.font=`40px ${EMOJI_FONT}`;c.textAlign='center';c.textBaseline='top';c.fillStyle='#000';c.fillText('👆',fx,fy-6)}
     c.globalAlpha=1;
   }
 
+  // your turn and not touching yet: a finger shows the move over and over, right where to do it
+  const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function demo(c,bx,by,w,h){
+    const u=still?.6:(performance.now()/2400)%1,k=clamp((u-.12)/.4,0,1),e=k*k*(3-2*k),gone=u>.72,D=clamp(Math.min(w*.3,h*.32),34,96),dir=pull?1:-1;
+    const fx=bx-D*.62*e*dir,fy=by+D*.8*e*dir,a=Math.atan2(-.8,.62),L=30+e*D*.75,ink=getComputedStyle(document.documentElement).getPropertyValue('--ink');
+    c.save();c.lineCap='round';
+    if(gone){const q=(u-.72)/.28,x=bx+Math.cos(a)*q*D*1.7,y=by+Math.sin(a)*q*D*1.7;c.globalAlpha=1-q;disc(c,x,y,12,'#fff');disc(c,x,y,9.5,BALLS[S.ch].c)}
+    else if(e>.05){c.strokeStyle=ink;c.globalAlpha=.6;c.lineWidth=5;c.setLineDash([2,10]);c.beginPath();c.moveTo(bx,by);c.lineTo(fx,fy);c.stroke();c.setLineDash([]);
+      if(pull){c.globalAlpha=1;c.strokeStyle=`hsl(${130-70*e} 75% 45%)`;c.lineWidth=11;const x=bx+Math.cos(a)*L,y=by+Math.sin(a)*L;c.beginPath();c.moveTo(bx,by);c.lineTo(x,y);c.moveTo(x+Math.cos(a+2.5)*20,y+Math.sin(a+2.5)*20);c.lineTo(x,y);c.lineTo(x+Math.cos(a-2.5)*20,y+Math.sin(a-2.5)*20);c.stroke()}}
+    c.restore();demoFinger=gone?null:[fx,fy,e];
+  }
+  let demoFinger=null;
   let cardKey='';
   function card(){
     const key=JSON.stringify([S.phase,S.no,S.vip,S.place,S.me,LANG]);if(view==='card'&&key===cardKey)return;cardKey=key;view='card';drag=null;
