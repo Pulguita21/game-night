@@ -25,6 +25,9 @@
   let rid=0;const rmap=new Map();
   window.requestAnimationFrame=cb=>{const id=++rid;const f=()=>{if(PZ){rmap.set(id,rRAF(f));return}rmap.delete(id);cb(performance.now())};rmap.set(id,rRAF(f));return id};
   window.cancelAnimationFrame=id=>{const r=rmap.get(id);if(r!=null){rCAF(r);rmap.delete(id)}};
+  // Games block double-tap zoom with a touchend check on Date.now(). While paused Date.now() stands still, so every tap
+  // looked like a double tap and iPhones dropped the click: Resume never fired (Guy 2026-12-31). Keep those taps away from the games while paused.
+  addEventListener('touchend',e=>{if(PZ)e.stopPropagation()},{capture:true});
   let ES=false;try{ES=(localStorage.getItem('gn-lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en'))==='es'}catch(e){}
   const FONT='Calibri,Carlito,"Segoe UI",system-ui,sans-serif';
   let SETS=[],sbtn=null,span=null;
