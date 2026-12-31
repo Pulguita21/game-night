@@ -183,6 +183,11 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .felth .cards:empty{display:none}
 .many .felth{font-size:clamp(12px,1.1vw,19px)}.many .felth.up{font-size:clamp(14px,1.35vw,22px)}
 .board{font-size:clamp(22px,2.6vw,44px)!important}.many .board{font-size:clamp(18px,2.1vw,36px)!important}
+.ptable .oval{padding-top:clamp(16px,3.5vh,36px)}
+.betline{position:absolute;left:50%;top:50%;width:52%;height:42%;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.3);border-radius:50%;pointer-events:none;z-index:0}
+.betpile{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:row;align-items:center;gap:8px;z-index:2;pointer-events:none}
+.betpile .stk{--cw:clamp(20px,1.6vw,28px);margin:0;gap:3px}.ptable.crowd .betpile .stk{--cw:clamp(13px,1.1vw,19px)}
+.betpile b{background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:1px 9px;font-size:clamp(12px,.95vw,16px);white-space:nowrap}
 .betp{display:inline-flex;align-items:center;gap:6px;background:#1b1b1b;color:#fff;border-radius:999px;padding:2px 10px 2px 4px;font-weight:800;font-size:clamp(13px,1vw,17px)}
 .chipi{width:18px;height:18px;border-radius:50%;background:var(--gold);border:3px dashed #fff;display:inline-block}
 .side{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -211,7 +216,8 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .cheat-tv{position:fixed;right:16px;top:80px;bottom:16px;width:min(420px,92vw);overflow:auto;z-index:35;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 /* ---------- Phone ---------- */
 .ph{min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0}
-.ph .bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ph .bar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;row-gap:6px}.ph .bar>span{white-space:nowrap}
+.chatb{min-height:38px!important;font-size:15px!important;flex:0 0 auto!important;padding:0 16px;margin:0 auto;border-radius:999px!important}
 .ph .bar .me{display:flex;align-items:center;gap:8px;font-weight:700;background:none;border:1px dashed var(--line);padding:0 10px 0 4px;min-height:40px;border-radius:999px;color:var(--ink)}
 .ph .bar .me i{width:26px;height:26px;border-radius:50%;display:inline-block}
 .ph .bar .me svg{color:var(--ink-3)}
@@ -251,6 +257,9 @@ input,select{font:16px var(--f-ui);color:var(--ink);background:var(--surface-2);
 .foldb{background:#fbe9e7;color:#b3261e;border-color:#f2c4bf}
 .raisebox{display:flex;flex-direction:column;gap:8px}
 .raisebox .amt{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;justify-content:center}
+.raisebox #rv{width:7.5em;font:800 22px/1 inherit;text-align:center;padding:8px 6px;border:2px solid var(--accent);border-radius:12px;background:var(--surface);color:var(--ink);min-height:48px}
+.raisebox #rv::-webkit-inner-spin-button,.raisebox #rv::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.raisebox #rv{-moz-appearance:textfield;appearance:textfield}
+.rvhint{text-align:center;font-size:13px;color:var(--ink-3)}.rvhint.bad{color:#c0392b;font-weight:700}
 .raisebox input[type=range]{height:36px;padding:0;background:none;border:0;accent-color:var(--accent)}
 .quick{display:flex;gap:6px}
 .quick button{flex:1;min-height:40px;font-size:13px;padding:0 2px}
@@ -331,6 +340,7 @@ i18nAdd({
   ["Can't find (?:room|table) ([A-Z]+)\\. Check the code on the TV and that the TV page is still open\\.",'No se encuentra la sala $1. Revisa el código en la tele y que la página de la tele siga abierta.'],
   ['(.+)\\. Check the internet connection and reload\\.','{1}. Revisa la conexión a internet y recarga.'],['Something went wrong: (.+)','Algo salió mal: $1'],['Remove (.+)','Quitar a $1']
 ]);
+i18nAdd({'Raise to':'Subir a','Bet':'Apostar'},[['Type an amount, or use the slider\. Min (\S+(?: BB)?), max (\S+(?: BB)?)\.','Escribe una cantidad o usa la barra. Mín. $1, máx. $2.'],['The smallest you can raise to is (.+)\.','Lo mínimo para subir es $1.'],['The smallest you can bet is (.+)\.','La apuesta mínima es $1.'],['You only have (.+)\. That\'s all-in\.','Solo tienes $1. Eso es all-in.']]);
 i18nAdd({'Time to see cards':'Tiempo para ver las cartas','Until someone taps Deal':'Hasta que alguien toque Repartir','WINNER':'GANADOR','Winning hand':'Mano ganadora','Tap Deal next hand when ready':'Toca Repartir la siguiente mano cuando estén listos'},[['Your hand: (.+)','Tu mano: {1}'],['with (.+)','con {1}'],['🏆 (.+)','🏆 {1}']]);
 i18nAdd({'+ Add bot':'+ Añadir bot'},[['(.+) sat down and joins next hand','$1 se sentó y entra la próxima mano']]);
 i18nAdd({
@@ -964,8 +974,15 @@ function host(){
   function flash(t){document.querySelectorAll('.flash').forEach(x=>x.remove());const f=document.createElement('div');f.className='flash';f.textContent=t;document.body.appendChild(f);setTimeout(()=>f.remove(),1700)}
   /* ----- chip stacks on the TV ----- */
   const DEN=[[5000,'#e8711a'],[1000,'#d9a400'],[500,'#7b3fb5'],[100,'#222'],[25,'#1f8a4c'],[5,'#c62828'],[1,'#eef0ef']];
-  function stackHTML(amt,cls='',id=''){
-    amt=Math.max(0,Math.round(amt||0));const cnt=DEN.map(()=>0);let r=amt;
+  const chipUnit=()=>Math.max(1,(G.set&&G.set.chips||1000)/40);
+  function stackHTML(amt,cls='',id='',unit=0){
+    amt=Math.max(0,Math.round(amt||0));
+    if(unit){ // proportional pile: chip count follows the amount, so a stack visibly shrinks when chips leave it
+      const n=amt?Math.max(1,Math.min(50,Math.round(amt/unit))):0;const cols=[];const per=10;
+      const colr=DEN.filter(([v])=>v<=Math.max(amt,1)).map(([v,c])=>c);const pal=colr.length?colr.slice(0,4):[DEN[DEN.length-1][1]];
+      for(let k=0;k<n;k+=per)cols.push(Math.min(per,n-k));
+      return `<span class="stk ${cls}"${id?` id="${id}"`:''} title="${fmt(amt)} chips">${cols.map((m,ci)=>`<span class="col">${`<i style="--c:${pal[ci%pal.length]}"></i>`.repeat(m)}</span>`).join('')}</span>`}
+    const cnt=DEN.map(()=>0);let r=amt;
     DEN.forEach(([v],i)=>{cnt[i]=Math.floor(r/v);r-=cnt[i]*v});
     // break big chips into smaller ones so a stack looks like a real pile
     for(let g=0;g<30&&cnt.reduce((a,b)=>a+b,0)<10;g++){const i=cnt.findIndex((n,j)=>n>0&&j<DEN.length-2);if(i<0)break;cnt[i]--;let v=DEN[i][0],j=i+1;const n=Math.floor(v/DEN[j][0]);cnt[j]+=n;v-=n*DEN[j][0];if(v)cnt[DEN.length-1]+=v}
@@ -985,12 +1002,12 @@ function host(){
     const prev=G._cp&&G._cp.hand===G.handNo?G._cp.s:null;G._cp={hand:G.handNo,s:now};
     if(!prev)return;const pot=$('#potstk')||$('.potline');
     for(const id in now){const a=now[id],b=prev[id];if(!b)continue;const seat=app.querySelector(`[data-seat="${id}"]`);if(!seat)continue;
-      const mine=app.querySelector(`[data-felt="${id}"] .stk`)||seat,bet=seat.querySelector('.betp')||seat;
+      const mine=app.querySelector(`[data-felt="${id}"] .stk`)||seat,bet=app.querySelector(`[data-bet="${id}"] .stk`)||seat;
       if(a.bet>b.bet)flyChips(mine,bet,a.bet-b.bet);
-      if(a.coll>b.coll){const fromBet=b.bet>0&&a.bet<b.bet;flyChips(fromBet?seat:mine,pot,a.coll-b.coll)}
+      if(a.coll>b.coll){const fromBet=b.bet>0&&a.bet<b.bet;const br=G._betR&&G._betR[id];flyChips(fromBet?(br?{getBoundingClientRect:()=>br}:seat):mine,pot,a.coll-b.coll)}
       if(H.result&&a.chips>b.chips)setTimeout(()=>flyChips($('.potline'),app.querySelector(`[data-felt="${id}"] .stk`)||seat,a.chips-b.chips),250)}}
   function viewTable(){
-    const H=G.H;
+    const H=G.H;G._betR={};app.querySelectorAll('[data-bet]').forEach(e=>G._betR[e.dataset.bet]=e.getBoundingClientRect());
     const seats=G.players.filter(p=>!p.gone||(H&&H.ids.includes(p.id)));
     const n=seats.length;
     const winIds=new Set(H&&H.result?H.result.flatMap(r=>r.wins):[]);
@@ -1008,12 +1025,12 @@ function host(){
         <div class="nm">${av(p)}${esc(p.name)}</div>
         <div class="ch">${fmt(p.chips)}${p.connected?'':' · asleep'}</div>
         ${p.handName&&H&&H.showdown&&!p.folded?`<span class="tag hand">${esc(p.handName)}</span>`:tag?`<span class="tag">${esc(tag)}</span>`:''}
-        ${inH&&p.bet>0?`<span class="betp">${stackHTML(p.bet,'sm')}Bet ${fmt(p.bet)}</span>`:''}
         ${winIds.has(p.id)&&p.won?`<span class="tag hand">+${fmt(p.won)}</span>`:''}
         ${!p.connected&&!inH?`<button class="xbtn" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>`:''}
-      </div>${cards||p.chips>0?`<div class="felth ${Math.abs(Math.cos(a))>.6?'vert':''} ${p.shown?'up':''} ${inH&&p.folded?'fold':''} ${H&&H.showdown&&H.result&&inH&&!p.folded?(winIds.has(p.id)?'fwin':'flose'):''}" data-felt="${p.id}" style="left:${hx}%;top:${hy}%">${stackHTML(p.chips,'mine')}<span class="cards">${cards}</span></div>`:''}`}).join('');
+      </div>${cards||p.chips>0?`<div class="felth ${Math.abs(Math.cos(a))>.6?'vert':''} ${p.shown?'up':''} ${inH&&p.folded?'fold':''} ${H&&H.showdown&&H.result&&inH&&!p.folded?(winIds.has(p.id)?'fwin':'flose'):''}" data-felt="${p.id}" style="left:${hx}%;top:${hy}%">${stackHTML(p.chips,'mine','',chipUnit())}<span class="cards">${cards}</span></div>`:''}${inH&&p.bet>0?(()=>{const tb=Math.abs(Math.sin(a))>.85,bx=50+23.5*Math.cos(a)+(tb?13:0),by=50+18.5*Math.sin(a);return `<div class="betpile" data-bet="${p.id}" style="left:${bx}%;top:${by}%">${stackHTML(p.bet,'bpile','',chipUnit())}<b>${fmt(p.bet)}</b></div>`})():''}`}).join('');
     const cur=H&&H.cur?P(H.cur):null;
-    const board=H?[0,1,2,3,4].map(i=>cardHTML(H.board[i],(bestSet.has(H.board[i])?'hi':(H.result&&H.showdown&&H.board[i]?'dim':''))+(i===H.board.length-1&&!H.result?' deal':''))).join(''):'';
+    if(H){const key=G.handNo+':'+H.board.length;if(G._dealK!==key){G._dealK=key;G._dealT=H.board.length?Date.now():0}}
+    const board=H?[0,1,2,3,4].map(i=>cardHTML(H.board[i],(bestSet.has(H.board[i])?'hi':(H.result&&H.showdown&&H.board[i]?'dim':''))+(i===H.board.length-1&&!H.result&&G._dealT&&Date.now()-G._dealT<500?' deal':''))).join(''):'';
     const res=H&&H.result?H.result.map(r=>`${r.wins.map(id=>esc(P(id).name)).join(' & ')} ${r.wins.length>1?'split':'wins'} ${fmt(r.amt)}${r.side?' (side pot)':''}${r.name?' · '+esc(r.name):''}`).join('<br>'):'';
     const [sbA,bbA]=blinds();
     shell(`<div class="tablewrap">
@@ -1026,6 +1043,7 @@ function host(){
           ${G.set.timer&&cur?'<div class="tbar"><i id="tbar"></i></div>':''}
           ${G.phase==='wait'?'<div class="result">Need at least 2 players with chips. Busted players can tap Rebuy on their phone.</div>':''}
         </div>
+        <div class="betline" aria-hidden="true"></div>
         ${seatHTML}
       </section>
       <aside class="side">
@@ -1124,7 +1142,7 @@ function phone(){
   document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input'))e.preventDefault()});
   setDeck(DECK);
   const app=$('#app');
-  let code=JOIN,link=null,S=null,deadline=0,ver=-1,lastTurnKey='',raising=false,raiseTo=0,preAct=null,preHand=-1,hidden=store.get('pn-hide')==='1',sent=false;
+  let code=JOIN,link=null,S=null,deadline=0,ver=-1,lastTurnKey='',raising=false,raiseTo=0,preAct=null,preHand=-1,hidden=store.get('pn-hide')==='1',sent=false,chatOpen=store.get('pn-chat')==='1';
   const pid=(GN_HUB&&((Q.get('local')==='1'&&Q.get('pid'))||store.get('gn-pid')))||(()=>{let v=store.get('pn-pid');if(!v){v=uid();store.set('pn-pid',v)}return v})();
   let name=(GN_HUB&&((Q.get('local')==='1'&&Q.get('name'))||store.get('gn-name')))||store.get('pn-name')||'';
   let unit=store.get('pn-unit')||'chips';
@@ -1189,7 +1207,8 @@ function phone(){
   }
   const send=d=>{if(link)link.send(d)};
 
-  function render(){renderUnder()}
+  function render(){const f=document.activeElement,keep=f&&f.id==='rv'?{v:f.value,s:f.selectionStart}:null;renderUnder();
+    if(keep){const r=$('#rv');if(r){r.value=keep.v;r.focus();try{r.setSelectionRange(keep.s,keep.s)}catch(e){}}}}
   function renderUnder(){
     const v=S.view;
     if(v==='lobby'){
@@ -1239,8 +1258,10 @@ function phone(){
       <div class="dock">${dock()}</div></div>`;
     const h=$('#hole');if(h)h.onclick=()=>{hidden=!hidden;store.set('pn-hide',hidden?'1':'0');renderTable();bindCommon()};
     const rb=$('#rebuy');if(rb)rb.onclick=()=>{rb.disabled=true;send({t:'rebuy'})};
-    bindDock();
+    bindDock();fitDock();
   }
+  function fitDock(){const d=$('.dock'),sp=$('.spacer');if(d&&sp)sp.style.height=(d.offsetHeight+16)+'px'}
+  addEventListener('resize',()=>fitDock());
   function dock(){
     if(S.result)return `${S.canShow?'<div class="row"><button id="showc" style="min-height:48px">Show my cards</button></div>':''}${S.me&&S.me.vip?'<div class="row"><button class="pri" id="nexth">Deal next hand</button></div>':''}${reacts()}${sitBtn()}`;
     if(!S.mine){
@@ -1251,7 +1272,8 @@ function phone(){
     if(sent)return `<div class="row"><button disabled>Sent…</button></div>`;
     if(raising){
       const step=Math.max(1,S.blinds[1]/2|0);
-      return `<div class="raisebox"><div class="amt">${S.curBet?'Raise to':'Bet'} <span id="rv">${M(raiseTo)}</span>${raiseTo>=S.maxTo?' (all-in)':''}</div>
+      return `<div class="raisebox"><div class="amt"><label for="rv">${S.curBet?'Raise to':'Bet'}</label> <input id="rv" type="number" inputmode="${unit==='bb'?'decimal':'numeric'}" min="${rvDisp(S.minTo)}" max="${rvDisp(S.maxTo)}" step="any" value="${rvDisp(raiseTo)}" aria-label="Type your bet amount" enterkeyhint="done">${unit==='bb'?' BB':''}</div>
+        <div class="rvhint" id="rvhint">Type an amount, or use the slider. Min ${M(S.minTo)}, max ${M(S.maxTo)}.</div>
         <input type="range" id="rr" min="${S.minTo}" max="${S.maxTo}" step="${step}" value="${raiseTo}" aria-label="Raise amount">
         <div class="quick"><button data-q="min">Min</button><button data-q="quarter">¼ pot</button><button data-q="third">⅓ pot</button><button data-q="half">½ pot</button><button data-q="pot">Pot</button><button data-q="all">All-in</button></div>
         <div class="row"><button id="rcancel">Back</button><button class="pri" id="rgo">${raiseTo>=S.maxTo?'All-in':(S.curBet?'Raise to ':'Bet ')+M(raiseTo)}</button></div></div>`;
@@ -1261,8 +1283,9 @@ function phone(){
       ${S.canRaise?`<button class="pri" id="raise">${S.curBet?'Raise':'Bet'}</button>`:''}</div>`;
   }
   const sitBtn=()=>S.sitout?`<div class="row"><button id="away" style="min-height:40px;font-size:15px" class="${S.away?'pri':''}">${S.away?'I\'m back, deal me in':'Sit out next hands'}</button></div>`:'';
-  const reacts=()=>`<div class="row" style="flex-wrap:wrap;gap:6px">${REACTS.map((t,i)=>`<button data-r="${i}" style="min-height:36px;font-size:14px;flex:1 1 30%">${t}</button>`).join('')}</div>`;
+  const reacts=()=>`<div class="row"><button id="chatb" class="chatb" aria-expanded="${chatOpen}">💬 ${chatOpen?'Hide chat':'Chat'}</button></div>`+(chatOpen?`<div class="row" style="flex-wrap:wrap;gap:6px">${REACTS.map((t,i)=>`<button data-r="${i}" style="min-height:36px;font-size:14px;flex:1 1 30%">${t}</button>`).join('')}</div>`:'');
   function bindDock(){
+    requestAnimationFrame(fitDock);
     const go=(t,extra)=>{sent=true;send({t,...extra});const d=$('.dock');if(d)d.innerHTML=dock()};
     const f=$('#fold');if(f)f.onclick=()=>{if(S.canCheck&&!f.armed){f.armed=1;f.textContent='Fold? You can check free';setTimeout(()=>{f.armed=0;if(f.isConnected)f.textContent='Fold'},2500);return}go('fold')};
     const c=$('#check');if(c)c.onclick=()=>go('check');
@@ -1272,6 +1295,15 @@ function phone(){
     app.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;const potAfterCall=S.pot+(S.curBet-S.myBet);
       raiseTo=q==='min'?S.minTo:q==='all'?S.maxTo:Math.round(S.curBet+potAfterCall*({quarter:1/4,third:1/3,half:1/2,pot:1}[q]));
       raiseTo=Math.max(S.minTo,Math.min(S.maxTo,raiseTo));const x=$('#rr');if(x)x.value=raiseTo;updRaise()});
+    const rv=$('#rv');if(rv){
+      const parse=()=>{const t=parseFloat(String(rv.value).replace(',','.'));if(!isFinite(t))return null;return Math.round(unit==='bb'?t*S.blinds[1]:t)};
+      rv.oninput=()=>{const c=parse();const h=$('#rvhint');if(c==null)return;
+        const ok=c>=S.minTo&&c<=S.maxTo;raiseTo=Math.max(S.minTo,Math.min(S.maxTo,c));
+        if(h){h.textContent=c<S.minTo?`The smallest you can ${S.curBet?'raise to':'bet'} is ${M(S.minTo)}.`:c>S.maxTo?`You only have ${M(S.maxTo)}. That's all-in.`:`Type an amount, or use the slider. Min ${M(S.minTo)}, max ${M(S.maxTo)}.`;h.classList.toggle('bad',!ok)}
+        const x=$('#rr');if(x)x.value=raiseTo;updRaise()};
+      rv.onchange=rv.onblur=()=>{rv.value=rvDisp(raiseTo);const h=$('#rvhint');if(h){h.classList.remove('bad');h.textContent=`Type an amount, or use the slider. Min ${M(S.minTo)}, max ${M(S.maxTo)}.`}};
+      rv.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rv.blur()}};
+      rv.onfocus=()=>setTimeout(()=>rv.select(),0)}
     const rc=$('#rcancel');if(rc)rc.onclick=()=>{raising=false;$('.dock').innerHTML=dock();bindDock()};
     const rg=$('#rgo');if(rg)rg.onclick=()=>raiseTo>=S.maxTo?go('allin'):go('raise',{to:raiseTo});
     const nh=$('#nexth');if(nh)nh.onclick=()=>{nh.disabled=true;send({t:'next'})};
@@ -1279,8 +1311,10 @@ function phone(){
     const aw=$('#away');if(aw)aw.onclick=()=>{aw.disabled=true;send({t:'away',on:!S.away})};
     app.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{preAct=preAct===b.dataset.pre?null:b.dataset.pre;const d=$('.dock');if(d){d.innerHTML=dock();bindDock()}});
     app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>send({t:'react',i:+b.dataset.r}));
+    const cb=$('#chatb');if(cb)cb.onclick=()=>{chatOpen=!chatOpen;store.set('pn-chat',chatOpen?'1':'0');const d=$('.dock');if(d){d.innerHTML=dock();bindDock()}};
   }
-  function updRaise(){const v=$('#rv');if(v)v.textContent=M(raiseTo);const g=$('#rgo');if(g)g.textContent=raiseTo>=S.maxTo?'All-in':(S.curBet?'Raise to ':'Bet ')+M(raiseTo)}
+  function rvDisp(n){return unit==='bb'&&S&&S.blinds?Math.round(n/S.blinds[1]*10)/10:n}
+  function updRaise(){const v=$('#rv');if(v&&document.activeElement!==v)v.value=rvDisp(raiseTo);const g=$('#rgo');if(g)g.textContent=raiseTo>=S.maxTo?'All-in':(S.curBet?'Raise to ':'Bet ')+M(raiseTo)}
   function openCheat(){
     const d=document.createElement('div');d.className='modal';
     d.innerHTML=`<div class="card cheat"><div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1;font-size:18px;color:var(--ink)">Cheat sheet</h2><button id="cc">Close</button></div>${cheatHTML()}<button class="pri" id="cc2" style="margin-top:8px">Got it</button></div>`;
